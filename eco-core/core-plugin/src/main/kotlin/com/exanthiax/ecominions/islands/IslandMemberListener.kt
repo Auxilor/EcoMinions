@@ -1,7 +1,6 @@
 package com.exanthiax.ecominions.islands
 
 import com.exanthiax.ecominions.core.config.SettingsHolder
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.minions.model.MinionSettings
 import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionActivityService
@@ -10,6 +9,8 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.runOwned
 import java.util.UUID
 
 /**
@@ -26,7 +27,7 @@ class IslandMemberListener(
     private val islands: IslandRegistry,
     private val index: IslandMinionIndex,
     private val settings: SettingsHolder<MinionSettings>,
-    private val regions: Regions
+    private val plugin: EcoPlugin
 ) : Listener {
 
     @EventHandler
@@ -36,7 +37,7 @@ class IslandMemberListener(
         }
         val now = System.currentTimeMillis()
         for (minion in sharedMinions(event.player.uniqueId)) {
-            regions.on(minion.entity) {
+            minion.entity.runOwned(plugin) {
                 if (activity.isActive(minion)) {
                     activity.resume(minion, now)
                 }
@@ -52,7 +53,7 @@ class IslandMemberListener(
         val now = System.currentTimeMillis()
         val quitter = event.player.uniqueId
         for (minion in sharedMinions(quitter)) {
-            regions.on(minion.entity) {
+            minion.entity.runOwned(plugin) {
                 if (!activity.isActiveWithout(minion, quitter)) {
                     activity.markIdle(minion, now)
                 }

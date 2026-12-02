@@ -1,13 +1,14 @@
 package com.exanthiax.ecominions.api.impl
 
 import com.exanthiax.ecominions.api.menu.MenusManager
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionService
 import com.exanthiax.ecominions.minions.ui.MainMenu
 import com.exanthiax.ecominions.minions.ui.TypeSelectMenu
 import com.exanthiax.ecominions.upgrades.ui.UpgradeListMenu
 import org.bukkit.entity.Player
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.runOwned
 import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
 
 /**
@@ -20,25 +21,25 @@ class MenusManagerImpl(
     private val upgradeListMenu: UpgradeListMenu,
     private val typeSelectMenu: TypeSelectMenu,
     private val minions: MinionService,
-    private val regions: Regions
+    private val plugin: EcoPlugin
 ) : MenusManager {
 
     override fun openMain(player: Player, minion: ApiMinion) {
         val resolved = resolve(minion)
-        regions.on(player) { mainMenu.open(player, resolved) }
+        player.runOwned(plugin) { mainMenu.open(player, resolved) }
     }
 
     override fun openUpgrades(player: Player, minion: ApiMinion) {
         val resolved = resolve(minion)
-        regions.on(player) { upgradeListMenu.open(player, resolved) }
+        player.runOwned(plugin) { upgradeListMenu.open(player, resolved) }
     }
 
     override fun openTypeSelect(player: Player) {
-        regions.on(player) { typeSelectMenu.open(player) }
+        player.runOwned(plugin) { typeSelectMenu.open(player) }
     }
 
     override fun close(player: Player) {
-        regions.on(player) { player.closeInventory() }
+        player.runOwned(plugin) { player.closeInventory() }
     }
 
     private fun resolve(minion: ApiMinion): Minion =

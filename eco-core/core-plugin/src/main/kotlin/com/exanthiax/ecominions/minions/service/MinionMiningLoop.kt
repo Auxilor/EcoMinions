@@ -2,7 +2,8 @@ package com.exanthiax.ecominions.minions.service
 
 import com.exanthiax.ecominions.core.lifecycle.MinionClock
 import com.exanthiax.ecominions.core.lifecycle.Tickable
-import com.exanthiax.ecominions.core.scheduling.Regions
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.runOwned
 
 /**
  * Ticks every live minion from one repeating task, rather than
@@ -20,7 +21,7 @@ class MinionMiningLoop(
     private val minions: MinionService,
     private val ticker: MinionTicker,
     private val activity: MinionActivityService,
-    private val regions: Regions
+    private val plugin: EcoPlugin
 ) : Tickable {
 
     override val tickInterval = 1L
@@ -33,7 +34,7 @@ class MinionMiningLoop(
             ) {
                 continue
             }
-            regions.on(minion.entity) {
+            minion.entity.runOwned(plugin) {
                 if (activity.reconcile(minion)) {
                     ticker.tick(minion, now)
                 }

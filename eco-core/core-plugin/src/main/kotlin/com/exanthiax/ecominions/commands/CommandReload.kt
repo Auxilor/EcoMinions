@@ -1,7 +1,8 @@
 package com.exanthiax.ecominions.commands
 
-import com.exanthiax.ecominions.core.scheduling.Regions
+import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
+import wiki.ecohub.core.platform.runGlobal
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.stdlib.toNiceString
 import wiki.ecohub.ui.text.StringUtils
@@ -14,12 +15,11 @@ import wiki.ecohub.ui.text.StringUtils
  */
 class CommandReload(
     private val plugin: EcoPlugin,
-    private val regions: Regions,
     private val minionTypeCount: () -> Int
 ) : EcoMinionsSubcommand("reload", "ecominions.command.reload", false) {
 
     override fun onExecute(sender: CommandSender, args: List<String>) {
-        regions.global {
+        Bukkit.getServer().runGlobal(plugin) {
             sender.sendMessage(
                 plugin.langYml.getMessage("reloaded", StringUtils.FormatOption.WITHOUT_PLACEHOLDERS)
                     .replace("%time%", plugin.reloadWithTime().toNiceString())

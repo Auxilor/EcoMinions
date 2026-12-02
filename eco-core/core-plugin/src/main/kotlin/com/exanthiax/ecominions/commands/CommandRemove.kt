@@ -2,12 +2,13 @@ package com.exanthiax.ecominions.commands
 
 import com.exanthiax.ecominions.api.minion.DestroyCause
 import com.exanthiax.ecominions.core.placeholders.TemplateContext
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.core.text.Messages
 import com.exanthiax.ecominions.minions.service.MinionService
 import com.exanthiax.ecominions.minions.service.PlacementService
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.ui.text.StringUtils
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -21,7 +22,7 @@ class CommandRemove(
     private val minions: MinionService,
     private val placement: PlacementService,
     private val messages: Messages,
-    private val regions: Regions
+    private val plugin: EcoPlugin
 ) : EcoMinionsSubcommand("remove", "ecominions.command.remove", false) {
 
     override fun onExecute(sender: CommandSender, args: List<String>) {
@@ -48,7 +49,7 @@ class CommandRemove(
         }
 
         for (minion in owned) {
-            regions.on(minion.entity, onRetired = finish) {
+            minion.entity.runOwned(plugin, onRetired = finish) {
                 if (placement.destroy(minion, DestroyCause.COMMAND, false)) {
                     removed.incrementAndGet()
                 }

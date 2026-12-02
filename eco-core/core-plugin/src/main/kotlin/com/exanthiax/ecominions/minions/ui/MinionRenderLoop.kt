@@ -3,7 +3,6 @@ package com.exanthiax.ecominions.minions.ui
 import com.exanthiax.ecominions.core.config.SettingsHolder
 import com.exanthiax.ecominions.core.lifecycle.MinionClock
 import com.exanthiax.ecominions.core.lifecycle.Tickable
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.minions.model.MinionSettings
 import com.exanthiax.ecominions.minions.model.ParticleSettings
 import com.exanthiax.ecominions.minions.service.Minion
@@ -12,6 +11,9 @@ import com.exanthiax.ecominions.minions.service.MinionService
 import com.exanthiax.ecominions.minions.service.MinionWorkArea
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.isReachable
+import wiki.ecohub.game.entity.runOwned
 
 /**
  * Draws every live minion from one repeating task: pose, hologram and the
@@ -27,7 +29,7 @@ class MinionRenderLoop(
     private val particles: ParticleEmitter,
     private val settings: SettingsHolder<MinionSettings>,
     private val activity: MinionActivityService,
-    private val regions: Regions
+    private val plugin: EcoPlugin
 ) : Tickable {
 
     override val tickInterval = RENDER_INTERVAL_TICKS
@@ -37,7 +39,7 @@ class MinionRenderLoop(
         val hologramInterval = settings.value.hologramRefreshTicks
 
         for (minion in minions.all()) {
-            regions.on(minion.entity) { render(minion, now, hologramInterval) }
+            minion.entity.runOwned(plugin) { render(minion, now, hologramInterval) }
         }
     }
 
@@ -98,7 +100,7 @@ class MinionRenderLoop(
         }
 
         val owner = minion.state.owner?.let { Bukkit.getPlayer(it) } ?: return
-        if (!regions.owns(owner)) {
+        if (!owner.isReachable()) {
             return
         }
         val corner = minion.entity.location.block.location

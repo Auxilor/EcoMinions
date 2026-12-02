@@ -10,7 +10,6 @@ import com.exanthiax.ecominions.api.minion.MinionsManager
 import com.exanthiax.ecominions.api.minion.PickUpResult
 import com.exanthiax.ecominions.api.minion.PlaceResult
 import com.exanthiax.ecominions.core.event.EventDispatcher
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.islands.IslandLimits
 import com.exanthiax.ecominions.islands.MinionAccess
 import com.exanthiax.ecominions.levelling.service.MinionXpService
@@ -32,6 +31,8 @@ import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.game.entity.isReachableOrWarn
+import wiki.ecohub.game.world.isReachableOrWarn
 import java.util.UUID
 import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
 import com.exanthiax.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
@@ -54,7 +55,6 @@ class MinionsManagerImpl(
     private val xp: MinionXpService,
     private val compacting: MinionCompactService,
     private val events: EventDispatcher,
-    private val regions: Regions,
     private val access: MinionAccess,
     private val islandLimits: IslandLimits,
     private val limits: MinionLimits,
@@ -129,12 +129,12 @@ class MinionsManagerImpl(
     override fun countItems(player: Player, type: ApiMinionDefinition): Int = items.count(player, resolve(type))
 
     override fun place(player: Player, type: ApiMinionDefinition, level: Int, location: Location): PlaceResult {
-        regions.warnIfNotOwned(location, PLACING)
+        location.isReachableOrWarn(PLACING)
         return placement.place(player, MinionState(definition = resolve(type), storedLevel = level), location).toPublic()
     }
 
     override fun place(item: ItemStack, location: Location, owner: OfflinePlayer?): PlaceResult {
-        regions.warnIfNotOwned(location, PLACING)
+        location.isReachableOrWarn(PLACING)
         val state = itemFactory.read(item) ?: return PlaceResult(PlaceResult.Status.INVALID_ITEM, null, 0)
         return placement.placeUnattended(state, location, owner).toPublic()
     }
@@ -167,9 +167,9 @@ class MinionsManagerImpl(
 
     /** As [destroyAllOwnedBy], naming why. */
     fun destroyAllOwnedBy(player: OfflinePlayer, cause: DestroyCause): Int =
-        minions.ownedMinions(player.uniqueId).count {
-            regions.warnIfNotOwned(it.entity, CHANGING)
-            placement.destroy(it, cause, false)
+        minions.ownedMinions(player.uniqueId).count { minion ->
+            minion.entity.isReachableOrWarn(CHANGING)
+            placement.destroy(minion, cause, false)
         }
 
     override fun setOwner(minion: ApiMinion, player: OfflinePlayer?): Boolean {
@@ -193,7 +193,7 @@ class MinionsManagerImpl(
 
     /** As [resolve], logging once on Folia if the caller is not on the minion's region. */
     private fun owned(minion: ApiMinion): Minion =
-        resolve(minion).also { regions.warnIfNotOwned(it.entity, CHANGING) }
+        resolve(minion).also { it.entity.isReachableOrWarn(CHANGING) }
 
     private fun resolve(minion: ApiMinion): Minion =
         minions.getByUuid(minion.uuid)

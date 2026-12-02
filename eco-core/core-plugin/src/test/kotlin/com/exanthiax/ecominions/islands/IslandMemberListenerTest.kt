@@ -1,7 +1,6 @@
 package com.exanthiax.ecominions.islands
 
 import com.exanthiax.ecominions.core.config.SettingsHolder
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
 import com.exanthiax.ecominions.minions.model.MinionSettings
 import com.exanthiax.ecominions.minions.model.MinionState
@@ -18,11 +17,11 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.bukkit.Material
 import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.junit.jupiter.api.Test
+import wiki.ecohub.core.plugin.EcoPlugin
 import java.util.UUID
 
 class IslandMemberListenerTest {
@@ -67,10 +66,7 @@ class IslandMemberListenerTest {
         { minionEntries.toList() }, { minionEntries.clear(); minionEntries.addAll(it) },
         { emptyList() }, { }
     ).also { it.record(island, minion.uuid) }
-    private val regions = mockk<Regions>().also {
-        every { it.owns(any<Entity>()) } returns true
-    }
-    private val listener = IslandMemberListener(minionService, activity, registry, index, settings, regions)
+    private val listener = IslandMemberListener(minionService, activity, registry, index, settings, mockk<EcoPlugin>())
 
     private fun player(uuid: UUID) = mockk<Player>().also { every { it.uniqueId } returns uuid }
 

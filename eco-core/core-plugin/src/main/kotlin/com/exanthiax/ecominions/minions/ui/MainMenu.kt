@@ -7,7 +7,6 @@ import com.exanthiax.ecominions.api.minion.MinionType
 import com.exanthiax.ecominions.core.config.SettingsHolder
 import com.exanthiax.ecominions.core.event.EventDispatcher
 import com.exanthiax.ecominions.core.placeholders.TemplateContext
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.core.text.Messages
 import com.exanthiax.ecominions.fuel.service.FuelService
 import com.exanthiax.ecominions.minions.integration.MinionPlaceholders
@@ -26,6 +25,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
+import wiki.ecohub.game.entity.isReachableOrWarn
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.modules.menus.SlotLocation
 import wiki.ecohub.modules.menus.addCustomSlots
@@ -59,7 +59,6 @@ class MainMenu(
     private val upgradeList: UpgradeListMenu,
     private val viewers: MenuViewers,
     private val events: EventDispatcher,
-    private val regions: Regions,
     private val limits: MinionLimits,
     private val input: MinionInput
 ) {
@@ -179,7 +178,7 @@ class MainMenu(
             val takesInput = input.takesInput(minion.state.definition)
             if (takesInput || sample != null) {
                 onLeftClick { event, _, menu ->
-                    if (regions.ownsOrWarn(minion.entity, MENU_ACTION)) {
+                    if (minion.entity.isReachableOrWarn(MENU_ACTION)) {
                         when {
                             event.cursor.type == Material.AIR -> sample?.let { withdraw(player, minion, it) }
                             takesInput -> deposit(player, minion, event.cursor)
@@ -218,7 +217,7 @@ class MainMenu(
             // Refreshed here as well as on the loop so the storage area empties
             // the moment it is clicked, not on the next tick of the loop.
             onLeftClick { _, _, menu ->
-                if (!regions.ownsOrWarn(minion.entity, MENU_ACTION)) {
+                if (!minion.entity.isReachableOrWarn(MENU_ACTION)) {
                     return@onLeftClick
                 }
                 val collected = collector.collect(player, minion) ?: return@onLeftClick
@@ -250,7 +249,7 @@ class MainMenu(
     private fun dropAllSlot(player: Player, minion: Minion, section: Config): Slot =
         slot({ _, _ -> dropAllItem(minion, section) }) {
             onLeftClick { _, _, menu ->
-                if (!regions.ownsOrWarn(minion.entity, MENU_ACTION)) {
+                if (!minion.entity.isReachableOrWarn(MENU_ACTION)) {
                     return@onLeftClick
                 }
                 val dropped = collector.drop(player, minion) ?: return@onLeftClick
@@ -281,7 +280,7 @@ class MainMenu(
             onLeftClick { event, _, menu -> deposit(player, minion, event, menu, whole = true) }
             onRightClick { event, _, menu -> deposit(player, minion, event, menu, whole = false) }
             onShiftLeftClick { _, _, menu ->
-                if (!regions.ownsOrWarn(minion.entity, MENU_ACTION)) {
+                if (!minion.entity.isReachableOrWarn(MENU_ACTION)) {
                     return@onShiftLeftClick
                 }
                 announce(player, fuelService.fuelFrom(player, minion, limit = Int.MAX_VALUE))
@@ -290,7 +289,7 @@ class MainMenu(
         }
 
     private fun deposit(player: Player, minion: Minion, event: InventoryClickEvent, menu: Menu, whole: Boolean) {
-        if (!regions.ownsOrWarn(minion.entity, MENU_ACTION)) {
+        if (!minion.entity.isReachableOrWarn(MENU_ACTION)) {
             return
         }
         val applied = fromCursor(player, minion, event, whole)
@@ -377,7 +376,7 @@ class MainMenu(
 
         return slot(item) {
             onLeftClick { event, _ ->
-                if (!regions.ownsOrWarn(minion.entity, MENU_ACTION)) {
+                if (!minion.entity.isReachableOrWarn(MENU_ACTION)) {
                     return@onLeftClick
                 }
                 val picked = when (val result = placement.pickUp(player, minion)) {
@@ -421,7 +420,7 @@ class MainMenu(
             )
         }) {
             onLeftClick { _, _, menu ->
-                if (!regions.ownsOrWarn(minion.entity, MENU_ACTION)) {
+                if (!minion.entity.isReachableOrWarn(MENU_ACTION)) {
                     return@onLeftClick
                 }
                 val claimed = collector.claimExperience(player, minion)

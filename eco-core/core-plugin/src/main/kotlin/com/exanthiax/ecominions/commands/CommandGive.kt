@@ -1,12 +1,13 @@
 package com.exanthiax.ecominions.commands
 
 import com.exanthiax.ecominions.core.placeholders.TemplateContext
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.core.text.Messages
 import com.exanthiax.ecominions.minions.service.MinionItemService
 import com.exanthiax.ecominions.minions.service.MinionService
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.ui.text.StringUtils
 
 /**
@@ -19,7 +20,7 @@ class CommandGive(
     private val minions: MinionService,
     private val items: MinionItemService,
     private val messages: Messages,
-    private val regions: Regions
+    private val plugin: EcoPlugin
 ) : EcoMinionsSubcommand("give", "ecominions.command.give", false) {
 
     override fun onExecute(sender: CommandSender, args: List<String>) {
@@ -40,7 +41,7 @@ class CommandGive(
             return
         }
 
-        regions.on(target) {
+        target.runOwned(plugin) {
             if (items.give(target, type, 1, 1) > 0) {
                 sender.sendMessage(
                     messages.line(

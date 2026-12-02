@@ -22,7 +22,6 @@ import com.exanthiax.ecominions.core.placeholders.PlaceholderRegistrar
 import com.exanthiax.ecominions.core.placeholders.TemplateContext
 import com.exanthiax.ecominions.core.placeholders.TemplateRenderer
 import com.exanthiax.ecominions.core.registry.ConfigDrivenRegistry
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.core.text.Messages
 import com.exanthiax.ecominions.core.world.EcoBlockLookup
 import com.exanthiax.ecominions.core.world.EcoItemLookup
@@ -147,6 +146,7 @@ import wiki.ecohub.data.PersistentDataKey
 import wiki.ecohub.data.PersistentDataKeyType
 import wiki.ecohub.data.profile.PlayerProfile
 import wiki.ecohub.data.profile.ServerProfile
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.provider.content.ExternalModelService
 import wiki.ecohub.provider.protection.ExternalAntigriefService
@@ -168,7 +168,6 @@ class EcoMinionsPlugin : EcoPlugin() {
     private val messages = Messages(langYml, renderer)
     private val levellingPlaceholders = LevellingPlaceholders { langYml.getFormattedString("infinity") }
     private val worlds = WorldSettings(this)
-    private val regions = Regions(this)
 
     // Settings
     private val minionSettingsLoader = MinionSettingsLoader(configYml, logger::warning)
@@ -362,7 +361,7 @@ class EcoMinionsPlugin : EcoPlugin() {
     private val islandTracker = IslandMinionTracker(islandRegistry, islandIndex, islandMemberCache)
     private val minionService: MinionService = MinionService(
         minionTypes, minionFactory, repository,
-        limits, activityService, minionSettings, events, regions, placedMinions,
+        limits, activityService, minionSettings, events, this, placedMinions,
         onRegister = { minion ->
             minionModels.attach(minion)
             islandTracker.register(minion)
@@ -394,20 +393,18 @@ class EcoMinionsPlugin : EcoPlugin() {
 
     // Presentation
     private val chrome by lazy { MenuChrome(messages) }
-    private val costSelectMenu by lazy {
-        CostSelectMenu(upgradeMenuSettings, messages, chrome, purchases, events, regions)
-    }
+    private val costSelectMenu by lazy { CostSelectMenu(upgradeMenuSettings, messages, chrome, purchases, events) }
     private val upgradeMenu by lazy {
-        UpgradeMenu(upgradeMenuSettings, messages, chrome, upgradeService, purchases, costSelectMenu, events, regions)
+        UpgradeMenu(upgradeMenuSettings, messages, chrome, upgradeService, purchases, costSelectMenu, events)
     }
     private val upgradeListMenu by lazy {
         UpgradeListMenu(upgradeMenuSettings, messages, chrome, upgradeService, upgradeMenu, events)
     }
-    private val menuViewers by lazy { MenuViewers { menu, player -> regions.on(player) { menu.refresh(player) } } }
+    private val menuViewers by lazy { MenuViewers { menu, player -> player.runOwned(this) { menu.refresh(player) } } }
     private val mainMenu by lazy {
         MainMenu(
             menuSettings, messages, chrome, MinionStorageView(messages), placementService, fuelService,
-            minionFuelService, collector, upgradeListMenu, menuViewers, events, regions, minionLimits, minionInput
+            minionFuelService, collector, upgradeListMenu, menuViewers, events, minionLimits, minionInput
         )
     }
     private val typeSelectMenu by lazy {
@@ -418,13 +415,12 @@ class EcoMinionsPlugin : EcoPlugin() {
     private val api by lazy {
         EcoMinionsApiImpl(
             MinionsManagerImpl(
-                minionService, placementService, itemFactory, minionItems, collector,
-                sellService, repository, activityService, xpService, compactService, events, regions, minionAccess,
-                islandLimits, minionLimits
+                minionService, placementService, itemFactory, minionItems, collector, sellService,
+                repository, activityService, xpService, compactService, events, minionAccess, islandLimits, minionLimits
             ) { Bukkit.getOfflinePlayer(it) },
             UpgradesManagerImpl(upgradeService, purchases, minionService),
             FuelsManagerImpl(fuelService, minionFuelService, minionService),
-            MenusManagerImpl(mainMenu, upgradeListMenu, typeSelectMenu, minionService, regions),
+            MenusManagerImpl(mainMenu, upgradeListMenu, typeSelectMenu, minionService, this),
             islandRegistry
         )
     }
@@ -437,11 +433,11 @@ class EcoMinionsPlugin : EcoPlugin() {
         LifecycleManager(
             this,
             listOf(
-                MinionMiningLoop(minionService, ticker, activityService, regions),
+                MinionMiningLoop(minionService, ticker, activityService, this),
                 MinionRenderLoop(
                     minionService, MinionAnimator(minionModels),
                     MinionHologram(messages, minionSettings, activityService),
-                    ParticleEmitter(), minionSettings, activityService, regions
+                    ParticleEmitter(), minionSettings, activityService, this
                 ),
                 menuViewers, minionLimits
             )
@@ -546,18 +542,18 @@ class EcoMinionsPlugin : EcoPlugin() {
         MinionSlayerListener(slayerActivity, minionService),
         MinionBreedListener(minionService, experienceSink, dataKeys.bredBy),
         MinionPistonListener(minionService),
-        MinionOwnerListener(minionService, activityService, regions),
+        MinionOwnerListener(minionService, activityService, this),
         MinionLimitsListener(minionLimits),
-        IslandMemberListener(minionService, activityService, islandRegistry, islandIndex, minionSettings, regions)
+        IslandMemberListener(minionService, activityService, islandRegistry, islandIndex, minionSettings, this)
     ) + MinionSlayerListener.trackingListener(slayerActivity, minionService)
 
     override fun loadPluginCommands(): List<EcoCommand> = listOf(
         minionsCommand(
             typeSelectMenu,
             CommandOpen(typeSelectMenu),
-            CommandGive(minionService, minionItems, messages, regions),
-            CommandReload(this, regions) { minionTypes.values().size },
-            CommandRemove(minionService, placementService, messages, regions),
+            CommandGive(minionService, minionItems, messages, this),
+            CommandReload(this) { minionTypes.values().size },
+            CommandRemove(minionService, placementService, messages, this),
             CommandInfo(minionService, messages)
         )
     )
