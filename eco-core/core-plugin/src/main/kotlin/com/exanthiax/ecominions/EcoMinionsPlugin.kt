@@ -8,7 +8,6 @@ import com.exanthiax.ecominions.api.impl.UpgradesManagerImpl
 import com.exanthiax.ecominions.commands.CommandGive
 import com.exanthiax.ecominions.commands.CommandInfo
 import com.exanthiax.ecominions.commands.CommandOpen
-import com.exanthiax.ecominions.commands.CommandReload
 import com.exanthiax.ecominions.commands.CommandRemove
 import com.exanthiax.ecominions.commands.minionsCommand
 import com.exanthiax.ecominions.compactor.integration.CompactorRecipeLoader
@@ -71,8 +70,6 @@ import com.exanthiax.ecominions.minions.integration.VanillaBlockDefaults
 import com.exanthiax.ecominions.minions.integration.items.EcoItemsIntegrationService
 import com.exanthiax.ecominions.minions.integration.model.EcoModelProvider
 import com.exanthiax.ecominions.minions.integration.shop.ShopIntegrationService
-import com.exanthiax.ecominions.minions.model.MinionBlock
-import com.exanthiax.ecominions.minions.model.MinionDefinition
 import com.exanthiax.ecominions.minions.model.MinionModel
 import com.exanthiax.ecominions.minions.service.BukkitWorkAreaEntities
 import com.exanthiax.ecominions.minions.service.ExperienceSink
@@ -550,9 +547,9 @@ class EcoMinionsPlugin : EcoPlugin() {
     override fun loadPluginCommands(): List<EcoCommand> = listOf(
         minionsCommand(
             typeSelectMenu,
+            { minionTypes.values().size },
             CommandOpen(typeSelectMenu),
             CommandGive(minionService, minionItems, messages, this),
-            CommandReload(this) { minionTypes.values().size },
             CommandRemove(minionService, placementService, messages, this),
             CommandInfo(minionService, messages)
         )
