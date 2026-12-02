@@ -3,7 +3,6 @@ package com.exanthiax.ecominions.minions.integration
 import com.exanthiax.ecominions.api.minion.MinionType
 import com.exanthiax.ecominions.compactor.model.CompactorRecipeDefinition
 import com.exanthiax.ecominions.core.error.LoadContext
-import com.exanthiax.ecominions.core.placeholders.LevelInjectable
 import com.exanthiax.ecominions.core.registry.ConfigLoader
 import com.exanthiax.ecominions.core.world.BlockLookup
 import com.exanthiax.ecominions.core.world.EcoEntityLookup
@@ -29,6 +28,7 @@ import wiki.ecohub.core.platform.NamespacedKeyUtils
 import wiki.ecohub.game.block.lookup.TestableBlock
 import wiki.ecohub.math.evaluateExpression
 import wiki.ecohub.math.evaluateExpressionOrNull
+import wiki.ecohub.modules.progression.LevelInjectable
 import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.holder.Holder

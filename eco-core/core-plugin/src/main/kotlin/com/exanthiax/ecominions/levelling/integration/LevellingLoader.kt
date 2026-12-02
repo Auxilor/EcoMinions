@@ -1,7 +1,6 @@
 package com.exanthiax.ecominions.levelling.integration
 
 import com.exanthiax.ecominions.core.error.LoadContext
-import com.exanthiax.ecominions.core.placeholders.LevelInjectable
 import com.exanthiax.ecominions.levelling.model.LevellingSpec
 import com.exanthiax.ecominions.levelling.model.MinionCounter
 import wiki.ecohub.config.Config
@@ -9,6 +8,7 @@ import wiki.ecohub.config.section.separatorAmbivalent
 import wiki.ecohub.math.evaluateExpression
 import wiki.ecohub.modules.progression.LevelCurve
 import wiki.ecohub.modules.progression.LevelCurves
+import wiki.ecohub.modules.progression.LevelInjectable
 import wiki.ecohub.rules.argument.EffectArguments
 import wiki.ecohub.rules.chain.NormalExecutorFactory
 import wiki.ecohub.rules.condition.Conditions
