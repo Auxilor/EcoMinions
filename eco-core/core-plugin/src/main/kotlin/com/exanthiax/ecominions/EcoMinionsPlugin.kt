@@ -5,10 +5,6 @@ import com.exanthiax.ecominions.api.impl.FuelsManagerImpl
 import com.exanthiax.ecominions.api.impl.MenusManagerImpl
 import com.exanthiax.ecominions.api.impl.MinionsManagerImpl
 import com.exanthiax.ecominions.api.impl.UpgradesManagerImpl
-import com.exanthiax.ecominions.commands.CommandGive
-import com.exanthiax.ecominions.commands.CommandInfo
-import com.exanthiax.ecominions.commands.CommandOpen
-import com.exanthiax.ecominions.commands.CommandRemove
 import com.exanthiax.ecominions.commands.minionsCommand
 import com.exanthiax.ecominions.compactor.integration.CompactorRecipeLoader
 import com.exanthiax.ecominions.compactor.service.CompactorService
@@ -545,14 +541,9 @@ class EcoMinionsPlugin : EcoPlugin() {
     ) + MinionSlayerListener.trackingListener(slayerActivity, minionService)
 
     override fun loadPluginCommands(): List<EcoCommand> = listOf(
-        minionsCommand(
-            typeSelectMenu,
-            { minionTypes.values().size },
-            CommandOpen(typeSelectMenu),
-            CommandGive(minionService, minionItems, messages, this),
-            CommandRemove(minionService, placementService, messages, this),
-            CommandInfo(minionService, messages)
-        )
+        minionsCommand(typeSelectMenu, minionService, minionItems, placementService, messages) {
+            minionTypes.values().size
+        }
     )
 
     /** Menus form a cycle, so navigation is wired here rather than injected. */

@@ -1,5 +1,9 @@
 package com.exanthiax.ecominions.commands
 
+import com.exanthiax.ecominions.core.text.Messages
+import com.exanthiax.ecominions.minions.service.MinionItemService
+import com.exanthiax.ecominions.minions.service.MinionService
+import com.exanthiax.ecominions.minions.service.PlacementService
 import com.exanthiax.ecominions.minions.ui.TypeSelectMenu
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.EcoCommand
@@ -13,11 +17,17 @@ private const val CONSOLE_USAGE = "&eEcoMinions &7- give, reload, remove, info, 
 /** `/minions` - opens the type browser, or lists subcommands from the console. */
 internal fun EcoPlugin.minionsCommand(
     typeSelect: TypeSelectMenu,
-    minionTypeCount: () -> Int,
-    vararg subcommands: EcoMinionsSubcommand
+    minions: MinionService,
+    items: MinionItemService,
+    placement: PlacementService,
+    messages: Messages,
+    minionTypeCount: () -> Int
 ): EcoCommand = command(name = "minions", permission = "ecominions.command.minions") {
     reloadSubcommand("ecominions.command.reload", "count" to minionTypeCount)
-    mount(*subcommands)
+    openCommand(typeSelect)
+    giveCommand(minions, items, messages)
+    removeCommand(minions, placement, messages)
+    infoCommand(minions, messages)
 
     executes {
         val player = sender as? Player

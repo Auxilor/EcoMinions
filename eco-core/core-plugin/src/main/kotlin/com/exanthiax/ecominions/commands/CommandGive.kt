@@ -6,9 +6,10 @@ import com.exanthiax.ecominions.minions.service.MinionItemService
 import com.exanthiax.ecominions.minions.service.MinionService
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
-import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.runOwned
-import wiki.ecohub.ui.text.StringUtils
+
+private const val USAGE = "&cUsage: /minions give <player> <type>"
 
 /**
  * `/minions give <player> <type>`. Minions are always given at level one.
@@ -16,29 +17,22 @@ import wiki.ecohub.ui.text.StringUtils
  * The item goes into the target's inventory on the target's own region, which the
  * console never runs on under Folia.
  */
-class CommandGive(
-    private val minions: MinionService,
-    private val items: MinionItemService,
-    private val messages: Messages,
-    private val plugin: EcoPlugin
-) : EcoMinionsSubcommand("give", "ecominions.command.give", false) {
-
-    override fun onExecute(sender: CommandSender, args: List<String>) {
+internal fun CommandBuilder<CommandSender>.giveCommand(
+    minions: MinionService,
+    items: MinionItemService,
+    messages: Messages
+) = subcommand(name = "give", permission = "ecominions.command.give") {
+    executes {
         if (args.size < 2) {
-            sender.sendMessage(StringUtils.format(USAGE))
-            return
+            reject(USAGE)
         }
 
-        val target = Bukkit.getPlayer(args[0])
-        if (target == null) {
-            sender.sendMessage(messages.line("messages.no-such-player", TemplateContext.of("name" to args[0])))
-            return
+        val target = Bukkit.getPlayer(args[0]) ?: reject {
+            it.sendMessage(messages.line("messages.no-such-player", TemplateContext.of("name" to args[0])))
         }
 
-        val type = minions.getType(args[1].lowercase())
-        if (type == null) {
-            sender.sendMessage(messages.line("messages.no-such-type", TemplateContext.of("id" to args[1])))
-            return
+        val type = minions.getType(args[1].lowercase()) ?: reject {
+            it.sendMessage(messages.line("messages.no-such-type", TemplateContext.of("id" to args[1])))
         }
 
         target.runOwned(plugin) {
@@ -56,13 +50,11 @@ class CommandGive(
         }
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> = when (args.size) {
-        1 -> Bukkit.getOnlinePlayers().map { it.name }.filter { it.startsWith(args[0], true) }
-        2 -> minions.types().map { it.id }.filter { it.startsWith(args[1], true) }
-        else -> emptyList()
-    }
-
-    private companion object {
-        const val USAGE = "&cUsage: /minions give <player> <type>"
+    completes {
+        when (args.size) {
+            1 -> playerNames()
+            2 -> minions.types().map { it.id }
+            else -> emptyList()
+        }
     }
 }
