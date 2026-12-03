@@ -7,6 +7,7 @@ import com.exanthiax.ecominions.minions.model.MinionDefinition
 import com.exanthiax.ecominions.minions.model.MinionState
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.game.entity.player.giveOrDrop
 
 /** Moves minion items in and out of players' inventories. */
 class MinionItemService(
@@ -27,9 +28,7 @@ class MinionItemService(
 
         val item = itemFactory.build(MinionState(definition = type, storedLevel = event.level))
         item.amount = event.amount
-        for (leftover in player.inventory.addItem(item).values) {
-            player.world.dropItemNaturally(player.location, leftover)
-        }
+        player.giveOrDrop(item)
         return event.amount
     }
 

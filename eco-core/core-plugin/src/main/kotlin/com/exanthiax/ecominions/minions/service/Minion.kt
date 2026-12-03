@@ -8,11 +8,11 @@ import com.exanthiax.ecominions.minions.model.MinionStats
 import com.exanthiax.ecominions.minions.model.MinionStorage
 import org.bukkit.Location
 import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.TextDisplay
 import org.bukkit.inventory.ItemStack
 import java.util.UUID
 import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
 import com.exanthiax.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
+import wiki.ecohub.provider.hologram.Hologram
 
 /**
  * A minion that exists in the world: its persisted state, its stand, its storage
@@ -117,8 +117,12 @@ class Minion(
     var blockedReason: String = NO_TARGET
         internal set
 
-    var hologram: TextDisplay? = null
+    /** The label above the minion, while one is shown. */
+    var hologram: Hologram? = null
         internal set
+
+    /** The background [hologram] was made with, so a changed setting makes a new one. */
+    internal var hologramBackground: Int? = null
 
     /** Whether a reconcile has found this minion within its limits since it was loaded. */
     var seenAllowed: Boolean = false

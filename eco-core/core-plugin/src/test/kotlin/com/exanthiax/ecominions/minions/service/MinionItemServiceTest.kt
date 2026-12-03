@@ -5,8 +5,11 @@ import com.exanthiax.ecominions.api.event.MinionTakeEvent
 import com.exanthiax.ecominions.core.event.RecordingEventDispatcher
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
 import com.exanthiax.ecominions.minions.model.MinionState
+import io.mockk.Runs
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.verify
 import org.bukkit.Material
@@ -15,6 +18,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.PlayerInventory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import wiki.ecohub.game.entity.player.giveOrDrop
 
 class MinionItemServiceTest {
 
@@ -36,6 +40,11 @@ class MinionItemServiceTest {
         every { addItem(*anyVararg()) } returns hashMapOf()
     }
     private val player = mockk<Player>(relaxed = true) { every { inventory } returns this@MinionItemServiceTest.inventory }
+
+    init {
+        mockkStatic("wiki.ecohub.game.entity.player.PlayerItemsKt")
+        every { any<Player>().giveOrDrop(any<Collection<ItemStack>>()) } just Runs
+    }
 
     @Test
     fun `giving builds the listener's level and amount`() {

@@ -26,6 +26,7 @@ import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.entity.isReachableOrWarn
+import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.modules.menus.SlotLocation
 import wiki.ecohub.modules.menus.addCustomSlots
@@ -391,9 +392,7 @@ class MainMenu(
                     }
                     PlacementService.PickUpResult.Cancelled -> return@onLeftClick
                 }
-                player.inventory.addItem(picked).values.forEach { leftover ->
-                    player.world.dropItemNaturally(player.location, leftover)
-                }
+                player.giveOrDrop(picked)
                 player.sendMessage(messages.line("messages.picked-up"))
                 event.whoClicked.closeInventory()
             }

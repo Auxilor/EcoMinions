@@ -32,6 +32,7 @@ import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.entity.isReachableOrWarn
+import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.world.isReachableOrWarn
 import java.util.UUID
 import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
@@ -142,9 +143,7 @@ class MinionsManagerImpl(
     override fun pickUp(player: Player, minion: ApiMinion): PickUpResult =
         when (val result = placement.pickUp(player, owned(minion))) {
             is PlacementService.PickUpResult.PickedUp -> {
-                for (leftover in player.inventory.addItem(result.item).values) {
-                    player.world.dropItemNaturally(player.location, leftover)
-                }
+                player.giveOrDrop(result.item)
                 PickUpResult(PickUpResult.Status.PICKED_UP, result.item)
             }
 
