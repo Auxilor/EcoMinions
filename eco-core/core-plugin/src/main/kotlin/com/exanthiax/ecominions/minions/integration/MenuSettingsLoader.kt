@@ -2,17 +2,18 @@ package com.exanthiax.ecominions.minions.integration
 
 import com.exanthiax.ecominions.minions.model.MenuSettings
 import wiki.ecohub.config.Config
+import wiki.ecohub.modules.menus.getGUIRows
 
 /** Reads the `gui` section of `config.yml` into [MenuSettings]. */
 class MenuSettingsLoader(
     private val config: Config
 ) {
     fun load(): MenuSettings = MenuSettings(
-        mainRows = config.getInt("gui.main.rows").coerceIn(1, MAX_ROWS),
+        mainRows = config.getGUIRows("gui.main").coerceIn(1, MAX_ROWS),
         mainTitle = config.getString("gui.main.title"),
         storageDisplay = readStorageDisplay(),
         storageSlots = config.getInt("gui.main.storage-slots").coerceAtLeast(0),
-        typeSelectRows = config.getInt("gui.type-select.rows").coerceIn(1, MAX_ROWS),
+        typeSelectRows = config.getGUIRows("gui.type-select").coerceIn(1, MAX_ROWS),
         typeSelectTitle = config.getString("gui.type-select.title"),
         mainSection = config.getSubsection("gui.main"),
         typeSelectSection = config.getSubsection("gui.type-select"),
