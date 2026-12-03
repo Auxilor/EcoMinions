@@ -9,10 +9,10 @@ import com.exanthiax.ecominions.minions.model.MinionStorage
 import org.bukkit.Location
 import org.bukkit.entity.ArmorStand
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.provider.hologram.Hologram
 import java.util.UUID
 import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
 import com.exanthiax.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
-import wiki.ecohub.provider.hologram.Hologram
 
 /**
  * A minion that exists in the world: its persisted state, its stand, its storage
