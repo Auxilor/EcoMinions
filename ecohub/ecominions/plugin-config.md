@@ -93,7 +93,7 @@ rename:
   max-length: 32 # The longest name a minion can have, in visible characters.
 
 # The layout of each menu.
-# A button's item and location are set here, and its name and lore in lang.yml.
+# A button's item and location are set here, and its name and lore in the language file.
 # A location is a row and a column, counted from the top left corner, which is row 1, column 1.
 # An area is the rectangle from its top-left slot to its bottom-right slot.
 # If you change rows, move the locations and areas so they still fit in the menu.
@@ -123,7 +123,7 @@ gui:
         row: 1
         column: 5
       locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
-    storage-area: # Where the stored items are shown. Empty slots show the filler item from lang.yml.
+    storage-area: # Where the stored items are shown. Empty slots show the filler item from the language file.
       top-left:
         row: 2
         column: 2
@@ -307,7 +307,7 @@ Every limit counts the minions of the minion's owner, whoever places it. `limits
 | `prevent` | The placement is refused with a message. Minions already placed keep working if a cap is lowered. |
 | `inactive` | The minion is placed, but the newest-placed minions over a limit stay idle and earn nothing until there is room. Picking one up lets the next one start. Lowering a cap idles the newest extra minions. |
 
-A minion idled by one limit does not use up room under the other player limits. Idle minions show `hologram.limited` in `lang.yml`, and their menu has a limits button that says which limit holds them back.
+A minion idled by one limit does not use up room under the other player limits. Idle minions show `hologram.limited` in your language file, and their menu has a limits button that says which limit holds them back.
 
 ### Islands
 
@@ -349,14 +349,14 @@ Both permissions are off by default, so they can be sold as a rank perk. Only th
 
 ### Menus
 
-Each menu has a `title` and `rows`: `main` is a minion's menu, `upgrade-list` its upgrades, `upgrade` one upgrade's tiers, `cost-select` the payment chooser, and `type-select` the minion browser opened by `/minions`. Button names and lore live in `lang.yml`. Everything else about the layout is set here.
+Each menu has a `title` and `rows`: `main` is a minion's menu, `upgrade-list` its upgrades, `upgrade` one upgrade's tiers, `cost-select` the payment chooser, and `type-select` the minion browser opened by `/minions`. Button names and lore live in your language file. Everything else about the layout is set here.
 
 | Key | Menus | What it controls |
 |---|---|---|
 | `mask` | all | The background. `items` is a list of items, and each digit in `pattern` places the item at that position in the list. `0` leaves the slot empty. `type-select` ships with an empty background. |
 | `custom-slots` | all | Extra items placed in the menu, each with an `item`, a `location` and optional click actions. A custom slot replaces a built-in item in the same slot, except the page buttons in `type-select`, which stay on top. |
 | `title-item` | `main`, `upgrade` | The item at the top. In `upgrade` only its location can be changed, because it shows the upgrade's own icon. |
-| `storage-area` | `main` | Where the minion's stored items are shown. Left-clicking a stored item with an empty cursor moves one stack of it into the player's inventory. The hint under each stored item is `gui.main.storage-item.withdraw-lore` in `lang.yml`, shown whatever `storage-display` is set to. Empty slots show `gui.filler.material` from `lang.yml`. On minions that players fill (breeders and feeders) they show `gui.input-filler` instead, whose `%accepted%` placeholder lists the items or fuels the minion takes. |
+| `storage-area` | `main` | Where the minion's stored items are shown. Left-clicking a stored item with an empty cursor moves one stack of it into the player's inventory. The hint under each stored item is `gui.main.storage-item.withdraw-lore` in your language file, shown whatever `storage-display` is set to. Empty slots show `gui.filler.material` from your language file. On minions that players fill (breeders and feeders) they show `gui.input-filler` instead, whose `%accepted%` placeholder lists the items or fuels the minion takes. |
 | `collect-all`, `limit`, `fuel`, `pickup`, `stored-xp`, `upgrades`, `info` | `main` | The minion's buttons. While fuel burns, the fuel button shows that fuel's item. `limit` only shows when a limit is on, and its item cannot be changed. |
 | `drop-all` | `main` | Drops every stored item on the ground at the player's feet, for servers where a plugin stores picked up items. Set `enabled: true` to show it. Collector minions never show it. It sits in row 6, column 1, so move it if a custom slot uses that position. |
 | `type-area` | `type-select` | Where the minions are shown. Minions that do not fit go on the next page. |

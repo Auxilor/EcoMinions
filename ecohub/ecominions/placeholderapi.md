@@ -12,7 +12,7 @@ EcoMinions exposes placeholders you can use anywhere PlaceholderAPI is read, e.g
 | `%ecominions_count%` | The amount of minions a player has placed |
 | `%ecominions_count_<minion>%` | The amount of a given minion a player has placed |
 | `%ecominions_total_levels%` | The levels of every minion a player has placed, added together |
-| `%ecominions_limit%` | The most minions a player can place, or `infinity` from `lang.yml` with no limit |
+| `%ecominions_limit%` | The most minions a player can place, or `infinity` from your language file with no limit |
 | `%ecominions_limit_<minion>%` | The most of a given minion a player can place, or `infinity` |
 | `%ecominions_count_type_<type>%` | The amount of minions of a given type a player has placed, e.g. `%ecominions_count_type_miner%` |
 | `%ecominions_limit_type_<type>%` | The most minions of a given type a player can place, or `infinity` |

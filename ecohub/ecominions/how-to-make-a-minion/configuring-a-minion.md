@@ -387,11 +387,11 @@ Leave `limit` out for no cap. A player with `ecominions.minion-limit.<minion>.<n
 
 ### Stored XP
 
-Every minion keeps the XP it earns until its owner claims it from the stored XP button in its menu. The button is set under `gui.main.stored-xp` in `lang.yml`. Set `gui.main.show-stored-xp: false` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to hide it. Set `minion.xp.mode: orb` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to drop XP as orbs instead.
+Every minion keeps the XP it earns until its owner claims it from the stored XP button in its menu. The button is set under `gui.main.stored-xp` in your language file. Set `gui.main.show-stored-xp: false` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to hide it. Set `minion.xp.mode: orb` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to drop XP as orbs instead.
 
 ## Internal placeholders
 
-These work in holograms, `lang.yml`, menu titles and item names, `spawn-item.lore`, and the `args` of any effect on the minion.
+These work in holograms, the language file, menu titles and item names, `spawn-item.lore`, and the `args` of any effect on the minion.
 
 | Placeholder | Value |
 | --- | --- |
@@ -409,7 +409,7 @@ These work in holograms, `lang.yml`, menu titles and item names, `spawn-item.lor
 | `%speed%` | Ticks between actions, after upgrades and any burning fuel. |
 | `%efficiency%` | Ticks each action takes. |
 | `%stored_experience%` | XP the minion has stored that its owner has not claimed. |
-| `%limit_status%` | `gui.main.limit.status-active` or `status-limited` from `lang.yml`. |
+| `%limit_status%` | `gui.main.limit.status-active` or `status-limited` from your language file. |
 | `%limit_name%` | The limit holding the minion back: its name, its type, `total` or `island`. Empty when none does. |
 | `%limit_count%`, `%limit_max%` | Minions placed under that limit, and its cap. Empty when no limit holds it back. |
 | `%minion_count%`, `%minion_limit%` | The owner's minions of this ID, and their cap. |

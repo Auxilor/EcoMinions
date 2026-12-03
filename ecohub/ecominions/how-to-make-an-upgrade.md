@@ -160,7 +160,7 @@ A cost option with no `display` breaks the upgrade menu when it tries to show th
 
 ## Internal placeholders
 
-These work in the upgrade menus in `lang.yml`.
+These work in the upgrade menus in your language file.
 
 | Placeholder | Value |
 | --- | --- |
