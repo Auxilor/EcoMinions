@@ -50,7 +50,7 @@ class IslandMemberListenerTest {
     private val stats = MinionStats(MinionDefinitionFixture.build().baseStats, level = 1)
     private val minion = Minion(
         state = MinionState(definition = MinionDefinitionFixture.build(), owner = owner),
-        entity = mockk<ArmorStand>(relaxed = true),
+        entity = mockk<ArmorStand>(relaxed = true).also { every { it.uniqueId } returns UUID.randomUUID() },
         storage = MinionStorage(stats.storageSize),
         stats = stats
     )
