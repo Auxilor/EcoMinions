@@ -3,8 +3,8 @@ package com.exanthiax.ecominions.islands
 import com.exanthiax.ecominions.api.island.MinionIsland
 import com.exanthiax.ecominions.core.config.SettingsHolder
 import com.exanthiax.ecominions.minions.model.MinionSettings
-import com.exanthiax.ecominions.minions.service.highestPermissionLimit
 import org.bukkit.entity.Player
+import wiki.ecohub.core.platform.highestNumericalPermission
 import java.util.UUID
 
 /**
@@ -26,7 +26,9 @@ class IslandLimits(
         }
         val owner = island.owner?.let(onlinePlayer) ?: return index.cachedLimit(island) ?: current.defaultIslandLimit
         val limit = if (current.islandPermissionOverrides) {
-            highestPermissionLimit(owner, LIMIT_PREFIX, current.defaultIslandLimit)
+            owner.highestNumericalPermission(LIMIT_PREFIX, current.defaultIslandLimit.toDouble())
+                .toInt()
+                .coerceAtLeast(current.defaultIslandLimit)
         } else {
             current.defaultIslandLimit
         }
@@ -37,6 +39,6 @@ class IslandLimits(
     fun isFull(island: MinionIsland): Boolean = index.count(island) >= limitFor(island)
 
     private companion object {
-        const val LIMIT_PREFIX = "ecominions.island-limit."
+        const val LIMIT_PREFIX = "ecominions.island-limit"
     }
 }

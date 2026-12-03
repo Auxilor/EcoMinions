@@ -4,6 +4,7 @@ import com.exanthiax.ecominions.core.config.SettingsHolder
 import com.exanthiax.ecominions.minions.model.MinionSettings
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
+import wiki.ecohub.core.platform.highestNumericalPermission
 
 /** How many minions a player may place. Admins bypass the limit. */
 class PlacementLimits(
@@ -17,12 +18,14 @@ class PlacementLimits(
         if (!current.permissionOverrides || player !is Player) {
             return current.defaultLimit
         }
-        return highestPermissionLimit(player, LIMIT_PREFIX, current.defaultLimit)
+        return player.highestNumericalPermission(LIMIT_PREFIX, current.defaultLimit.toDouble())
+            .toInt()
+            .coerceAtLeast(current.defaultLimit)
     }
 
     companion object {
         const val UNLIMITED = Int.MAX_VALUE
-        private const val LIMIT_PREFIX = "ecominions.limit."
+        private const val LIMIT_PREFIX = "ecominions.limit"
         private const val ADMIN_PERMISSION = "ecominions.admin"
     }
 }
