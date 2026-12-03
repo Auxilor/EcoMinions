@@ -39,7 +39,7 @@ class MenuChrome(
 
     /**
      * The empty-slot item for a minion that players fill, listing what it takes as `%accepted%`,
-     * or [fillerItem] when `lang.yml` has no `gui.input-filler`.
+     * or [fillerItem] when the language file has no `gui.input-filler`.
      */
     fun inputFillerItem(accepted: List<String>): ItemStack {
         if (!messages.has("gui.input-filler")) {
