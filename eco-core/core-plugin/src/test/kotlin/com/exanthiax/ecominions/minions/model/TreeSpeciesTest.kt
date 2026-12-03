@@ -1,7 +1,9 @@
 package com.exanthiax.ecominions.minions.model
 
+import com.exanthiax.ecominions.core.world.BlockLookup
 import com.exanthiax.ecominions.minions.integration.VanillaBlockDefaults
 import com.exanthiax.ecominions.testsupport.FakeBlockLookup
+import org.bukkit.Material
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -79,7 +81,7 @@ class TreeSpeciesTest {
     }
 
     /** A lookup that resolves anything, so the defaults table is fully populated. */
-    private fun everyBlockResolves() = object : com.exanthiax.ecominions.core.world.BlockLookup {
-        override fun lookup(id: String) = FakeBlockLookup.testable(org.bukkit.Material.STONE)
+    private fun everyBlockResolves() = object : BlockLookup {
+        override fun lookup(id: String) = FakeBlockLookup.testable(Material.STONE)
     }
 }
