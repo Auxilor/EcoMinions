@@ -24,7 +24,7 @@ object VanillaWorld {
      * never changed.
      */
     fun drops(material: Material, location: Location): List<ItemStack> =
-        material.takeIf { it.isBlock }?.createBlockData()?.getDropsAt(location).orEmpty()
+        if (material.isBlock) material.createBlockData().getDropsAt(location) else emptyList()
 
     /** Adds to an orb already at the minion, so an unattended minion keeps one orb rather than a pile. */
     fun spawnXpOrb(minion: Minion, amount: Int) {

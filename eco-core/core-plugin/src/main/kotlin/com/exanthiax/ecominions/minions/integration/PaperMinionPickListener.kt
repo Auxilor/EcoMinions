@@ -26,6 +26,6 @@ class PaperMinionPickListener(
     companion object {
         /** Paper added [PlayerPickEntityEvent] in 1.21.5. */
         val isSupported: Boolean
-            get() = Prerequisite.HAS_PAPER.isMet && Prerequisite.hasVersion(1, 21, 5).isMet
+            get() = Prerequisite.HAS_PAPER.isMet && Prerequisite.hasVersion(major = 1, minor = 21, patch = 5).isMet
     }
 }

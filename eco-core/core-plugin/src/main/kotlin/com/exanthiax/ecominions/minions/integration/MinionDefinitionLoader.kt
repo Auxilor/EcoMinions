@@ -17,35 +17,27 @@ import com.exanthiax.ecominions.minions.model.MinionBlock
 import com.exanthiax.ecominions.minions.model.MinionDefinition
 import com.exanthiax.ecominions.minions.model.MinionEquipment
 import com.exanthiax.ecominions.minions.model.MinionModel
-import com.exanthiax.ecominions.minions.model.PlacementSettings
 import com.exanthiax.ecominions.minions.model.PriceList
 import com.exanthiax.ecominions.minions.model.SlayerSettings
 import com.exanthiax.ecominions.minions.model.SpawnItemSpec
-import com.exanthiax.ecominions.minions.model.TargetSet
 import org.bukkit.Material
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.platform.NamespacedKeyUtils
-import wiki.ecohub.game.block.lookup.TestableBlock
-import wiki.ecohub.math.evaluateExpression
-import wiki.ecohub.math.evaluateExpressionOrNull
-import wiki.ecohub.modules.progression.LevelInjectable
 import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.holder.Holder
 import wiki.ecohub.rules.holder.SimpleHolder
-import wiki.ecohub.ui.placeholder.placeholderContext
-import kotlin.math.roundToInt
 
 /** Parses one file in `minions/` into a validated [MinionDefinition]. */
 class MinionDefinitionLoader(
     /** Resolves a configured id to a block on this server, vanilla or custom. */
-    private val blocks: BlockLookup,
+    blocks: BlockLookup,
     /**
      * Looks one entry out of the `blocks/` catalog **by its block id**, not by
      * its file name: `target-blocks` names `OAK_LOG`, while the file that
      * defines it is `oak.yml`.
      */
-    private val blockDefinition: (String) -> MinionBlock?,
+    blockDefinition: (String) -> MinionBlock?,
     /** Resolves a `sell-prices:` key to an item on this server, vanilla or custom. */
     private val items: ItemLookup,
     private val particles: ParticleSettingsLoader,
@@ -53,7 +45,7 @@ class MinionDefinitionLoader(
     /** Whether config.yml lets prices come from EcoShop, making sell-prices optional. */
     private val autoPricingEnabled: () -> Boolean,
     /** config.yml's ceiling on any type's declared slots. Read per load, so reloads apply. */
-    private val hardSlotCap: () -> Int,
+    hardSlotCap: () -> Int,
     /** Looks one entry out of the `compactor-recipes/` catalog. */
     private val compactorRecipe: (String) -> CompactorRecipeDefinition?,
     /** Every catalog id, for the "known: [...]" half of an unresolvable-id violation. */
@@ -70,6 +62,9 @@ class MinionDefinitionLoader(
     private val dropLists = MinionDropListLoader(items)
     private val slayerSettings = SlayerSettingsLoader(entities, dropLists)
     private val fishingSettings = FishingSettingsLoader(dropLists)
+    private val targetBlocks = TargetBlocksLoader(blocks, blockDefinition)
+    private val placementSettings = PlacementSettingsLoader(blocks)
+    private val baseStats = BaseStatsLoader(hardSlotCap)
 
 
     override fun load(id: String, config: Config, context: LoadContext): MinionDefinition? {
@@ -82,15 +77,10 @@ class MinionDefinitionLoader(
             return null
         }
 
-        val targets = if (type.usesTargetBlocks) {
-            readBlockTargets(type, config, context) ?: return null
-        } else {
-            reportUnusedTargets(type, config, context)
-            TargetSet.EMPTY
-        }
+        val targets = targetBlocks.load(type, config, context) ?: return null
 
         val levelling = levelling.load(config, context)
-        val statsValid = validateBaseStats(config, levelling.maxLevel, context)
+        val statsValid = baseStats.validate(config, levelling.maxLevel, context)
 
         val spawnItem = readSpawnItem(config)
         val compactorRecipes = readCompactorRecipes(config, context)
@@ -105,7 +95,7 @@ class MinionDefinitionLoader(
             )
         }
 
-        val placement = readPlacement(id, config, targets, type, context)
+        val placement = placementSettings.load(config, targets, type, context)
         val floorOffset = floorOffset(config.getStringOrNull("placement.floor-offset"), type, context)
         val typeSettings = readTypeSettings(type, config, context) ?: return null
         if (!statsValid) {
@@ -118,7 +108,7 @@ class MinionDefinitionLoader(
             targetBlocks = targets,
             allowedUpgradeIds = allowedUpgrades,
             type = type,
-            baseStats = readBaseStats(config, type, floorOffset),
+            baseStats = baseStats.load(config, type, floorOffset),
             spawnItem = spawnItem,
             crafting = readCrafting(config, context),
             equipment = readEquipment(config),
@@ -164,54 +154,6 @@ class MinionDefinitionLoader(
         }
     }
 
-    /**
-     * Checks every `base-stats` value at level 1 and at the type's top level.
-     *
-     * A value that does not evaluate rejects the type: it would read as 0, and a
-     * speed of 0 is clamped to mining every tick. A value out of range only warns,
-     * because reads clamp it as they always have. Every value is checked before
-     * rejecting, so one reload reports every problem in the file.
-     */
-    private fun validateBaseStats(config: Config, maxLevel: Int, context: LoadContext): Boolean {
-        val stats = context.with("base-stats")
-        val levels = setOf(1, maxLevel)
-        val evaluated = BASE_STAT_MINIMUMS.mapValues { (key, _) ->
-            val raw = config.getStringOrNull("base-stats.$key")?.takeIf { it.isNotBlank() }
-            if (raw == null) {
-                if (key != "height") {
-                    stats.violation(key, "is not set")
-                }
-                return@mapValues emptyList()
-            }
-            levels.map { level ->
-                evaluateExpressionOrNull(raw, placeholderContext(injectable = LevelInjectable(level)))
-                    ?: return@mapValues stats.invalid<List<Double>>(key, raw, "a number or %level% expression")
-            }
-        }
-        for ((key, values) in evaluated) {
-            val minimum = BASE_STAT_MINIMUMS.getValue(key)
-            values.orEmpty().firstOrNull { it < minimum }?.let {
-                stats.violation(key, "evaluates to ${it.toInt()}, below the minimum of $minimum - it is raised to $minimum")
-            }
-        }
-
-        val slots = evaluated.getValue("storage-slots").orEmpty()
-        val maxSlots = evaluated.getValue("max-storage-slots").orEmpty()
-        slots.zip(maxSlots).firstOrNull { (current, max) -> current > max }?.let { (current, max) ->
-            stats.violation(
-                "storage-slots",
-                "${current.toInt()} is above max-storage-slots (${max.toInt()}) - it is lowered to ${max.toInt()}"
-            )
-        }
-        maxSlots.firstOrNull { it > hardSlotCap() }?.let {
-            stats.violation(
-                "max-storage-slots",
-                "${it.toInt()} is above minion.hard-slot-cap (${hardSlotCap()}) - it is lowered to ${hardSlotCap()}"
-            )
-        }
-        return evaluated.values.none { it == null }
-    }
-
     /** Resolves this type's `compactor-recipes:` ids; an unresolvable one is dropped, not fatal. */
     private fun readCompactorRecipes(config: Config, context: LoadContext): List<CompactorRecipeDefinition> =
         config.getStrings("compactor-recipes").mapNotNull { recipeId ->
@@ -232,105 +174,6 @@ class MinionDefinitionLoader(
             Conditions.compile(config.getSubsections("conditions"), violations.with("conditions"))
         )
     }
-
-    /**
-     * @return false if this is a woodcutter aimed at something that is not a tree.
-     *
-     * Fatal rather than a warning, because a woodcutter clears what it breaks
-     * instead of regenerating it. Loading one anyway would let it strip a block
-     * it can never replant - it would eat a player's build and then sit blocked.
-     */
-    private fun rejectUnfellableTargets(
-        type: MinionType,
-        targets: TargetSet,
-        context: LoadContext
-    ): Boolean {
-        if (type != MinionType.WOODCUTTER) {
-            return true
-        }
-
-        val unfellable = targets.definitions.filter { it.plant == null || it.leaves == null }
-        if (unfellable.isEmpty()) {
-            return true
-        }
-
-        context.violation(
-            "target-blocks",
-            unfellable.joinToString(", ") { it.lookup } +
-                " is not a tree - a woodcutter fells what it breaks and never puts it back, so it " +
-                "would destroy this permanently. Give it a 'plant' and 'leaves' in blocks/, or use " +
-                "type: miner."
-        )
-        return false
-    }
-
-    /** Ids as authored - eco resolves them, so a custom block id is as valid as a material. */
-    private fun readTargetBlocks(config: Config): List<String> =
-        config.getStrings("target-blocks").filter { it.isNotBlank() }
-
-    /**
-     * Every configured id, resolved to its `blocks/` definition.
-     *
-     * An id with no definition file gets a plain regen default rather than
-     * being dropped, which is the behaviour `blocks/_example.yml` has always
-     * promised. A definition that promotes - a seed to its crop - is followed
-     * once, and one that is not mineable is dropped with a violation, so a
-     * config asking a minion to farm dripstone says why it will not.
-     */
-    private fun resolveTargets(configured: List<String>, context: LoadContext): TargetSet {
-        val resolved = configured.mapNotNull { id ->
-            val definition = resolve(id, context) ?: return@mapNotNull null
-            val promoted = definition.promotesTo?.let { resolve(it, context) } ?: definition
-
-            if (!promoted.mineable) {
-                return@mapNotNull context.invalid<MinionBlock>(
-                    "target-blocks", id, "a block a minion can mine"
-                )
-            }
-            promoted
-        }
-        return TargetSet(resolved.distinctBy { it.lookup })
-    }
-
-    /** @return [id]'s definition, or a plain regen default if no file defines it. */
-    private fun resolve(id: String, context: LoadContext): MinionBlock? =
-        blockDefinition(id)
-            ?: blocks.lookup(id)?.let {
-                MinionBlock.regenDefault(id = id.lowercase(), lookup = id, block = it)
-                    .copy(vanillaMaterial = Material.matchMaterial(id)?.takeIf { m -> m.isBlock })
-            }
-            ?: context.invalid("target-blocks", id, "a block or custom block id")
-
-    /**
-     * `max-storage-slots`, like every other stat here, may be a `%level%`
-     * expression - it is just rounded rather than truncated, and always clamped
-     * to `minion.hard-slot-cap` on every read, in [MinionDefinition.BaseStats.maxStorageSlotsAt].
-     */
-    private fun readBaseStats(config: Config, type: MinionType, floorOffset: Int): MinionDefinition.BaseStats =
-        MinionDefinition.BaseStats(
-            speedTicks = config.getString("base-stats.speed-ticks"),
-            efficiencyTicks = config.getString("base-stats.efficiency-ticks"),
-            radius = config.getString("base-stats.radius"),
-            height = config.getStringOrNull("base-stats.height")?.takeIf { it.isNotBlank() }
-                ?: MinionDefinition.defaultHeight(type),
-            floorOffset = floorOffset,
-            storageSlots = config.getString("base-stats.storage-slots"),
-            maxStorageSlots = config.getString("base-stats.max-storage-slots"),
-            regenDelayTicks = config.getString("base-stats.regen-delay-ticks"),
-            hardSlotCap = hardSlotCap(),
-            evaluate = { expression, level ->
-                evaluateExpression(
-                    expression,
-                    placeholderContext(injectable = LevelInjectable(level))
-                ).toInt()
-            },
-            evaluateRounded = { expression, level ->
-                evaluateExpression(
-                    expression,
-                    placeholderContext(injectable = LevelInjectable(level))
-                ).roundToInt()
-            }
-        )
 
     private fun readSpawnItem(config: Config): SpawnItemSpec =
         SpawnItemSpec(
@@ -373,140 +216,6 @@ class MinionDefinitionLoader(
         )
     }
 
-    /**
-     * Lift-regen and self-seeding defaults, taken from the blocks being farmed.
-     *
-     * A target that declares a `surface` in `blocks/` wants to be lifted onto
-     * it - that is how a crop lands on farmland without anyone configuring it.
-     * Self-seeding is off unless asked for, except on woodcutters, which have
-     * always planted their own saplings.
-     */
-    private fun readBlockTargets(type: MinionType, config: Config, context: LoadContext): TargetSet? {
-        val configured = readTargetBlocks(config)
-        if (configured.isEmpty()) {
-            context.violation("target-blocks", "no valid blocks - the minion would never mine")
-            return null
-        }
-        val targets = resolveTargets(configured, context)
-        if (targets.isEmpty) {
-            context.violation("target-blocks", "every configured block is an invalid mining target")
-            return null
-        }
-        return targets.takeIf { rejectUnfellableTargets(type, it, context) }
-    }
-
-    private fun reportUnusedTargets(type: MinionType, config: Config, context: LoadContext) {
-        if (readTargetBlocks(config).isNotEmpty()) {
-            context.violation("target-blocks", "is not used by type: ${type.id}")
-        }
-    }
-
-    private fun readPlacement(
-        id: String,
-        config: Config,
-        targets: TargetSet,
-        type: MinionType,
-        context: LoadContext
-    ): PlacementSettings {
-        val section = config.getSubsection("placement")
-        if (!type.usesTargetBlocks) {
-            return PlacementSettings.NONE.copy(selfSeed = section.getBoolOrNull("self-seed") ?: type.selfSeedsByDefault)
-        }
-        val regen = readRegenPlacement(id, section, targets, context)
-        val spacing = readSpacing(section, context)
-
-        if (section.getBoolOrNull("self-seed") ?: type.selfSeedsByDefault) {
-            readSeedBlocks(section, targets, type, context)
-                .takeIf { it.isNotEmpty() }
-                ?.let { return regen.copy(selfSeed = true, seedBlocks = it, spacing = spacing) }
-        }
-        return regen
-    }
-
-    /** Empty blocks between self-seeded plants; 0 packs them side by side. */
-    private fun readSpacing(section: Config, context: LoadContext): Int {
-        val spacing = section.getIntOrNull("spacing") ?: return 0
-        if (spacing < 0) {
-            return context.invalid<Int>("placement.spacing", spacing.toString(), "0 or more") ?: 0
-        }
-        return spacing
-    }
-
-    private fun readRegenPlacement(
-        id: String,
-        section: Config?,
-        targets: TargetSet,
-        context: LoadContext
-    ): PlacementSettings {
-        if (section != null && section.getBoolOrNull("lift-regen") != null) {
-            return readExplicitPlacement(id, section, context)
-        }
-        targets.definitions.firstNotNullOfOrNull { it.surface }
-            ?.let { return PlacementSettings(true, it) }
-        return PlacementSettings.NONE
-    }
-
-    /**
-     * What self-seeding places: whatever was asked for, else what each target
-     * declares as its `plant`, else the target blocks themselves. Every target
-     * is seeded, so a coal minion places deepslate coal as well as coal.
-     *
-     * Seeding the target block back is the point of a self-seeding miner - it
-     * supplies its own ore instead of waiting on a player. What keeps that from
-     * running away is [com.exanthiax.ecominions.minions.service.SeedingService]
-     * seeding only inside the box the minion mines.
-     *
-     * A woodcutter must plant a sapling rather than a log, so a target with no
-     * `plant` gives it nothing to seed and is reported.
-     */
-    private fun readSeedBlocks(
-        section: Config,
-        targets: TargetSet,
-        type: MinionType,
-        context: LoadContext
-    ): List<TestableBlock> {
-        val raw = section.getStringOrNull("seed-block")
-        if (!raw.isNullOrBlank()) {
-            return listOfNotNull(
-                blocks.lookup(raw)
-                    ?: context.invalid("placement.seed-block", raw, "a block or custom block id")
-            )
-        }
-
-        val plants = targets.definitions.mapNotNull { it.plant }
-        val fallback = plants.ifEmpty {
-            if (type == MinionType.WOODCUTTER) emptyList() else targets.definitions.map { it.block }
-        }
-
-        if (fallback.isEmpty()) {
-            context.violation(
-                "placement.self-seed",
-                "self-seed is on but there is nothing to seed - give the target block a " +
-                    "'plant' in blocks/, or set placement.seed-block"
-            )
-        }
-        return fallback
-    }
-
-    private fun readExplicitPlacement(id: String, section: Config, context: LoadContext): PlacementSettings {
-        if (!section.getBool("lift-regen")) {
-            return PlacementSettings.NONE
-        }
-
-        val raw = section.getStringOrNull("surface-block")
-        if (raw.isNullOrBlank()) {
-            context.violation("placement.surface-block", "lift-regen is on but no surface block is set")
-            return PlacementSettings.NONE
-        }
-
-        val surface = blocks.lookup(raw)
-        if (surface == null) {
-            context.violation("placement.surface-block", "'$raw' is not a block or custom block id")
-            return PlacementSettings.NONE
-        }
-        return PlacementSettings(true, surface)
-    }
-
     /** Keys are item ids, so a custom drop is as priceable as a vanilla one. */
     private fun readSellPrices(config: Config, context: LoadContext): PriceList {
         val section = config.getSubsection("sell-prices")
@@ -529,26 +238,6 @@ class MinionDefinitionLoader(
         private const val AUTO_SELL = "auto_sell"
         private const val DEFAULT_SPAWN_ITEM = "ARMOR_STAND"
         private const val NAMESPACE = "ecominions"
-
-        private val BASE_STAT_MINIMUMS = mapOf(
-            "speed-ticks" to 1,
-            "efficiency-ticks" to 0,
-            "radius" to 1,
-            "height" to 1,
-            "storage-slots" to 1,
-            "max-storage-slots" to 1,
-            "regen-delay-ticks" to 1
-        )
-
-        private val MinionType.usesTargetBlocks: Boolean
-            get() = when (this) {
-                MinionType.MINER, MinionType.FARMER, MinionType.WOODCUTTER -> true
-                MinionType.SLAYER, MinionType.FISHING, MinionType.COLLECTOR,
-                MinionType.FEEDER, MinionType.BREEDER -> false
-            }
-
-        private val MinionType.selfSeedsByDefault: Boolean
-            get() = this == MinionType.WOODCUTTER || this == MinionType.SLAYER
 
         /** A blank or missing `id` means no model; an unknown `plugin` is reported and the stand is kept. */
         internal fun model(section: Config?, context: LoadContext): MinionModel? {

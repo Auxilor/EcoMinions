@@ -10,10 +10,10 @@ import com.exanthiax.ecominions.api.minion.LimitScope
 import com.exanthiax.ecominions.api.minion.MinionType
 import com.exanthiax.ecominions.core.config.SettingsHolder
 import com.exanthiax.ecominions.core.event.EventDispatcher
+import com.exanthiax.ecominions.core.islands.IslandRegistry
+import com.exanthiax.ecominions.core.islands.MinionAccess
 import com.exanthiax.ecominions.core.persistence.InventoryCodec
 import com.exanthiax.ecominions.core.world.WorldSettings
-import com.exanthiax.ecominions.islands.IslandRegistry
-import com.exanthiax.ecominions.islands.MinionAccess
 import com.exanthiax.ecominions.libreforge.MinionTriggerDispatch
 import com.exanthiax.ecominions.libreforge.triggers.TriggerMinionPickup
 import com.exanthiax.ecominions.libreforge.triggers.TriggerMinionPlace

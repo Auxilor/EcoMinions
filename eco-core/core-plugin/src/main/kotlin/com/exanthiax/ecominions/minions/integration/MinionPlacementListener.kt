@@ -1,8 +1,8 @@
 package com.exanthiax.ecominions.minions.integration
 
+import com.exanthiax.ecominions.core.islands.MinionAccess
 import com.exanthiax.ecominions.core.placeholders.TemplateContext
 import com.exanthiax.ecominions.core.text.Messages
-import com.exanthiax.ecominions.islands.MinionAccess
 import com.exanthiax.ecominions.libreforge.triggers.TriggerClickMinion
 import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionItemFactory

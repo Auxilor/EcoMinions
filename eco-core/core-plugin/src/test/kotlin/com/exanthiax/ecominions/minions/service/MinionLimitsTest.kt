@@ -5,8 +5,8 @@ import com.exanthiax.ecominions.api.minion.LimitBreach
 import com.exanthiax.ecominions.api.minion.LimitScope
 import com.exanthiax.ecominions.api.minion.MinionType
 import com.exanthiax.ecominions.core.config.SettingsHolder
-import com.exanthiax.ecominions.islands.IslandLimits
-import com.exanthiax.ecominions.islands.IslandMinionIndex
+import com.exanthiax.ecominions.core.islands.IslandLimits
+import com.exanthiax.ecominions.core.islands.IslandMinionIndex
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
 import com.exanthiax.ecominions.minions.model.MinionDefinition
 import com.exanthiax.ecominions.minions.model.MinionSettings

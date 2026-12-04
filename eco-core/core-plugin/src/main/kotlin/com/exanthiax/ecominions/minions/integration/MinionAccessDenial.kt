@@ -1,8 +1,8 @@
 package com.exanthiax.ecominions.minions.integration
 
 import com.exanthiax.ecominions.api.island.IslandPrivilege
+import com.exanthiax.ecominions.core.islands.MinionAccess
 import com.exanthiax.ecominions.core.text.Messages
-import com.exanthiax.ecominions.islands.MinionAccess
 import com.exanthiax.ecominions.minions.service.Minion
 import org.bukkit.entity.Player
 
