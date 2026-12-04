@@ -2,9 +2,8 @@ package com.exanthiax.ecominions.fuel.service
 
 import com.exanthiax.ecominions.api.fuel.FuelsManager
 import com.exanthiax.ecominions.fuel.model.Fuel
-import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionFuelService
-import com.exanthiax.ecominions.minions.service.MinionService
+import com.exanthiax.ecominions.minions.service.MinionResolver
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import com.exanthiax.ecominions.api.fuel.Fuel as ApiFuel
@@ -14,7 +13,7 @@ import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
 class FuelsApiService(
     private val fuels: FuelService,
     private val fuelling: MinionFuelService,
-    private val minions: MinionService
+    private val resolver: MinionResolver
 ) : FuelsManager {
 
     override fun all(): Collection<ApiFuel> = fuels.all()
@@ -29,22 +28,20 @@ class FuelsApiService(
 
     override fun applyFuel(minion: ApiMinion, fuel: ApiFuel): Boolean {
         val internal = resolve(fuel)
-        return fuelling.applyDirect(resolve(minion), internal, fuelling.unitMillis(internal))
+        return fuelling.applyDirect(resolver.minion(minion), internal, fuelling.unitMillis(internal))
     }
 
     override fun applyFuel(minion: ApiMinion, fuel: ApiFuel, durationMillis: Long): Boolean =
-        fuelling.applyDirect(resolve(minion), resolve(fuel), durationMillis)
+        fuelling.applyDirect(resolver.minion(minion), resolve(fuel), durationMillis)
 
-    override fun applyFrom(player: Player, minion: ApiMinion): ApiFuel? =
-        (fuelling.fuelFrom(player, resolve(minion)) as? MinionFuelService.Outcome.Applied)?.application?.fuel
-
-    override fun clearFuel(minion: ApiMinion) {
-        fuelling.clear(resolve(minion))
+    override fun applyFrom(player: Player, minion: ApiMinion): ApiFuel? {
+        val outcome = fuelling.fuelFrom(player, resolver.minion(minion))
+        return if (outcome is MinionFuelService.Outcome.Applied) outcome.application.fuel else null
     }
 
-    private fun resolve(minion: ApiMinion): Minion =
-        minions.getByUuid(minion.uuid)
-            ?: throw IllegalArgumentException("Minion ${minion.uuid} is not loaded")
+    override fun clearFuel(minion: ApiMinion) {
+        fuelling.clear(resolver.minion(minion))
+    }
 
     private fun resolve(fuel: ApiFuel): Fuel =
         fuels.getById(fuel.id) ?: throw IllegalArgumentException("Unknown fuel: ${fuel.id}")

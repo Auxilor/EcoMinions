@@ -3,6 +3,7 @@ package com.exanthiax.ecominions.api.event
 import com.exanthiax.ecominions.api.menu.MinionMenuType
 import com.exanthiax.ecominions.api.minion.DestroyCause
 import com.exanthiax.ecominions.api.minion.Minion
+import com.exanthiax.ecominions.api.upgrade.Upgrade
 import io.mockk.mockk
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -102,5 +103,44 @@ class EventContractTest {
         val reporting = listOf(MinionCloseEvent::class.java, MinionStorageFullEvent::class.java, MinionLevelUpEvent::class.java)
 
         assertTrue(reporting.none { Cancellable::class.java.isAssignableFrom(it) })
+    }
+
+    @Test
+    fun `new events cancel`() {
+        val upgrade = mockk<Upgrade>()
+        val events: List<Cancellable> = listOf(
+            MinionRenameEvent(minion, null, "Bob"),
+            MinionUpgradeToggleEvent(minion, player, upgrade, false),
+            MinionExperienceClaimEvent(minion, player, 3)
+        )
+
+        assertTrue(events.none { it.isCancelled })
+        events.forEach { it.isCancelled = true }
+        assertTrue(events.all { it.isCancelled })
+    }
+
+    @Test
+    fun `new handler lists are shared`() {
+        assertSame(MinionRenameEvent.getHandlerList(), MinionRenameEvent(minion, player, null).handlers)
+        assertSame(
+            MinionUpgradeToggleEvent.getHandlerList(),
+            MinionUpgradeToggleEvent(minion, null, mockk(), true).handlers
+        )
+        assertSame(
+            MinionExperienceClaimEvent.getHandlerList(),
+            MinionExperienceClaimEvent(minion, player, 1).handlers
+        )
+    }
+
+    @Test
+    fun `listeners edit new events`() {
+        val rename = MinionRenameEvent(minion, null, "Bob")
+        val claim = MinionExperienceClaimEvent(minion, player, 3)
+
+        rename.name = null
+        claim.amount = 1
+
+        assertEquals(null, rename.name)
+        assertEquals(1, claim.amount)
     }
 }

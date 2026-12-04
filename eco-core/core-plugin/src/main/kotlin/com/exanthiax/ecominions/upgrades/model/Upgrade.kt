@@ -13,7 +13,7 @@ class Upgrade(
     val iconLookup: String,
     val tiers: Map<Int, UpgradeTier>,
     /** Whether the owner can switch it off once bought. */
-    val toggleable: Boolean = true
+    override val isToggleable: Boolean = true
 ) : ApiUpgrade {
 
     override val maxTier: Int = tiers.keys.maxOrNull() ?: 0
@@ -34,7 +34,7 @@ class Upgrade(
 
     /** @return Whether [state] owns this upgrade and has not switched it off. */
     fun isActiveIn(state: MinionState): Boolean =
-        state.upgradeLevel(id) > 0 && !(toggleable && state.isUpgradeDisabled(id))
+        state.upgradeLevel(id) > 0 && !(isToggleable && state.isUpgradeDisabled(id))
 
     override fun toString(): String = "Upgrade(id=$id)"
 }

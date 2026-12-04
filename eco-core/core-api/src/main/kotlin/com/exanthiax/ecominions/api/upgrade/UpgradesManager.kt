@@ -37,4 +37,13 @@ interface UpgradesManager {
 
     /** Sets every upgrade [minion] owns back to 0. Fires `MinionUpgradeEvent` once per upgrade. */
     fun resetUpgrades(minion: Minion)
+
+    /**
+     * Switches [minion]'s owned [upgrade] on or off, as the upgrade menu's toggle
+     * does. Its tier stays as it is. Fires `MinionUpgradeToggleEvent` with no player.
+     *
+     * @return Whether it changed. False if the upgrade is not owned, is not
+     *         [Upgrade.isToggleable], is already in that state, or the event was cancelled.
+     */
+    fun setEnabled(minion: Minion, upgrade: Upgrade, enabled: Boolean): Boolean
 }

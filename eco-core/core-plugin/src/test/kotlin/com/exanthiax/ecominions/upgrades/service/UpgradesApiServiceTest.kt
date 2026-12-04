@@ -4,6 +4,7 @@ import com.exanthiax.ecominions.api.upgrade.PurchaseResult
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
 import com.exanthiax.ecominions.minions.model.MinionState
 import com.exanthiax.ecominions.minions.service.Minion
+import com.exanthiax.ecominions.minions.service.MinionResolver
 import com.exanthiax.ecominions.minions.service.MinionService
 import com.exanthiax.ecominions.minions.service.MinionUpgradeService
 import com.exanthiax.ecominions.upgrades.model.TierCost
@@ -14,6 +15,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.UUID
 
@@ -38,11 +40,21 @@ class UpgradesApiServiceTest {
         every { uuid } returns this@UpgradesApiServiceTest.uuid
         every { state } answers { this@UpgradesApiServiceTest.state }
         every { upgradeLevels } answers { this@UpgradesApiServiceTest.state.upgrades }
+        every { type } answers { this@UpgradesApiServiceTest.state.definition }
     }
-    private val upgrades = UpgradeService(mockk(relaxed = true) { every { find("speed") } returns speed })
+    private val upgrades = UpgradeService(
+        mockk(relaxed = true) {
+            every { find("speed") } returns speed
+            every { all() } returns listOf(speed)
+        }
+    )
     private val purchases = mockk<MinionUpgradeService>(relaxed = true)
-    private val minions = mockk<MinionService> { every { getByUuid(uuid) } returns minion }
-    private val manager = UpgradesApiService(upgrades, purchases, minions)
+    private val minions = mockk<MinionService> {
+        every { getByUuid(uuid) } returns minion
+        every { types() } returns emptyList()
+    }
+    private val manager =
+        UpgradesApiService(upgrades, UpgradeCatalogue(upgrades, minions), purchases, MinionResolver(minions))
     private val player = mockk<Player>()
 
     @Test
@@ -89,5 +101,30 @@ class UpgradesApiServiceTest {
         manager.resetUpgrades(minion)
 
         verify { purchases.setTier(minion, speed, 0) }
+    }
+
+    @Test
+    fun `catalogue reads delegate`() {
+        state = state.withUpgrade("speed", 1)
+
+        assertEquals(listOf(speed), manager.all())
+        assertEquals(speed, manager.getById("speed"))
+        assertEquals(listOf(speed), manager.allowedFor(minion))
+        assertEquals(1, manager.tierOf(minion, speed))
+        assertEquals(1.0, manager.effectValue(speed, 1))
+    }
+
+    @Test
+    fun `setting a tier is free`() {
+        every { purchases.setTier(minion, speed, 2) } returns true
+
+        assertTrue(manager.setTier(minion, speed, 2))
+    }
+
+    @Test
+    fun `switching off fires no player`() {
+        every { purchases.setEnabled(null, minion, speed, false) } returns true
+
+        assertTrue(manager.setEnabled(minion, speed, false))
     }
 }

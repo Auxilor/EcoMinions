@@ -6,6 +6,7 @@ import com.exanthiax.ecominions.core.placeholders.TemplateContext
 import com.exanthiax.ecominions.core.text.Messages
 import com.exanthiax.ecominions.minions.model.MinionSettings
 import com.exanthiax.ecominions.minions.service.Minion
+import com.exanthiax.ecominions.minions.service.MinionIdentityService
 import com.exanthiax.ecominions.minions.service.MinionService
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.GameMode
@@ -23,6 +24,7 @@ import wiki.ecohub.ui.text.StringUtils
 /** Renames a minion when it is right-clicked with a named name tag. */
 class MinionRenameListener(
     private val minions: MinionService,
+    private val identity: MinionIdentityService,
     private val access: MinionAccess,
     private val settings: SettingsHolder<MinionSettings>,
     private val messages: Messages
@@ -67,8 +69,10 @@ class MinionRenameListener(
         }
     }
 
-    private fun applyName(player: Player, minion: Minion, item: ItemStack, name: String): String {
-        minions.updateState(minion, minion.state.copy(customName = name))
+    private fun applyName(player: Player, minion: Minion, item: ItemStack, name: String): String? {
+        if (!identity.rename(player, minion, name)) {
+            return null
+        }
         if (player.gameMode != GameMode.CREATIVE) {
             item.amount -= 1
         }

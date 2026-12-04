@@ -87,7 +87,7 @@ class UpgradeListMenu(
         return slot(item) {
             onLeftClick { _, _ -> upgradeMenu.open(player, minion, upgrade) }
             onRightClick { _, _ ->
-                if (upgradeMenu.toggle(minion, upgrade)) {
+                if (upgradeMenu.toggle(player, minion, upgrade)) {
                     open(player, minion)
                 }
             }
@@ -95,7 +95,7 @@ class UpgradeListMenu(
     }
 
     private fun toggleLore(minion: Minion, upgrade: Upgrade, tier: Int): List<String> = when {
-        !upgrade.toggleable || tier <= 0 -> emptyList()
+        !upgrade.isToggleable || tier <= 0 -> emptyList()
         minion.state.isUpgradeDisabled(upgrade.id) -> messages.lines("gui.main.upgrade-button.disabled-lore")
         else -> messages.lines("gui.main.upgrade-button.enabled-lore")
     }

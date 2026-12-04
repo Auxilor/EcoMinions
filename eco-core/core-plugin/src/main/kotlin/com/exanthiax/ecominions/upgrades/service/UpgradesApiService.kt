@@ -3,7 +3,7 @@ package com.exanthiax.ecominions.upgrades.service
 import com.exanthiax.ecominions.api.upgrade.PurchaseResult
 import com.exanthiax.ecominions.api.upgrade.UpgradesManager
 import com.exanthiax.ecominions.minions.service.Minion
-import com.exanthiax.ecominions.minions.service.MinionService
+import com.exanthiax.ecominions.minions.service.MinionResolver
 import com.exanthiax.ecominions.minions.service.MinionUpgradeService
 import com.exanthiax.ecominions.upgrades.model.Upgrade
 import org.bukkit.entity.Player
@@ -13,29 +13,29 @@ import com.exanthiax.ecominions.api.upgrade.Upgrade as ApiUpgrade
 /** The public upgrades API, over the upgrade registry and the purchase flow. */
 class UpgradesApiService(
     private val upgrades: UpgradeService,
+    private val catalogue: UpgradeCatalogue,
     private val purchases: MinionUpgradeService,
-    private val minions: MinionService
+    private val resolver: MinionResolver
 ) : UpgradesManager {
 
-    override fun all(): Collection<ApiUpgrade> = upgrades.all() + compactorUpgrades()
+    override fun all(): Collection<ApiUpgrade> = catalogue.all()
 
-    override fun getById(id: String): ApiUpgrade? =
-        upgrades.getById(id) ?: compactorUpgrades().firstOrNull { it.id == id }
+    override fun getById(id: String): ApiUpgrade? = catalogue.getById(id)
 
     override fun allowedFor(minion: ApiMinion): List<ApiUpgrade> =
-        upgrades.allowedFor(minion) + resolve(minion).state.definition.compactorRecipes.map { it.upgrade }
+        upgrades.allowedFor(minion) + catalogue.compactorUpgradesOf(resolver.minion(minion))
 
     override fun tierOf(minion: ApiMinion, upgrade: ApiUpgrade): Int = upgrades.tierOf(minion, upgrade)
 
     override fun effectValue(upgrade: ApiUpgrade, tier: Int): Double? = upgrades.effectValue(upgrade, tier)
 
     override fun setTier(minion: ApiMinion, upgrade: ApiUpgrade, tier: Int): Boolean {
-        val resolved = resolve(minion)
+        val resolved = resolver.minion(minion)
         return purchases.setTier(resolved, resolve(resolved, upgrade), tier)
     }
 
     override fun purchase(player: Player, minion: ApiMinion, upgrade: ApiUpgrade, tier: Int): PurchaseResult {
-        val resolved = resolve(minion)
+        val resolved = resolver.minion(minion)
         val internal = resolve(resolved, upgrade)
         if (tier != upgrades.tierOf(resolved, internal) + 1) {
             return PurchaseResult.INVALID_TIER
@@ -56,30 +56,20 @@ class UpgradesApiService(
     }
 
     override fun resetUpgrades(minion: ApiMinion) {
-        val resolved = resolve(minion)
-        for ((id, tier) in resolved.state.upgrades) {
-            if (tier <= 0) {
-                continue
-            }
-            val upgrade = findUpgrade(resolved, id) ?: continue
-            purchases.setTier(resolved, upgrade, 0)
-        }
+        val resolved = resolver.minion(minion)
+        resolved.state.upgrades
+            .filterValues { it > 0 }
+            .keys
+            .mapNotNull { catalogue.find(resolved, it) }
+            .forEach { purchases.setTier(resolved, it, 0) }
     }
 
-    private fun resolve(minion: ApiMinion): Minion =
-        minions.getByUuid(minion.uuid)
-            ?: throw IllegalArgumentException("Minion ${minion.uuid} is not loaded")
+    override fun setEnabled(minion: ApiMinion, upgrade: ApiUpgrade, enabled: Boolean): Boolean {
+        val resolved = resolver.changing(minion)
+        return purchases.setEnabled(null, resolved, resolve(resolved, upgrade), enabled)
+    }
 
     private fun resolve(minion: Minion, upgrade: ApiUpgrade): Upgrade =
-        findUpgrade(minion, upgrade.id)
+        catalogue.find(minion, upgrade.id)
             ?: throw IllegalArgumentException("Unknown upgrade: ${upgrade.id}")
-
-    /** Every type's compactor recipe upgrades, one per recipe id. */
-    private fun compactorUpgrades(): List<Upgrade> =
-        minions.types().flatMap { type -> type.compactorRecipes.map { it.upgrade } }.distinctBy { it.id }
-
-    /** Compactor upgrades belong to a minion type rather than the registry, so both are searched. */
-    private fun findUpgrade(minion: Minion, id: String): Upgrade? =
-        upgrades.getById(id)
-            ?: minion.state.definition.compactorRecipes.map { it.upgrade }.firstOrNull { it.id == id }
 }

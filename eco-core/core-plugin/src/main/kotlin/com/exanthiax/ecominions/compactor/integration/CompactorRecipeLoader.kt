@@ -47,7 +47,7 @@ class CompactorRecipeLoader : ConfigLoader<CompactorRecipeDefinition> {
                     buyConditions = buyConditions
                 )
             ),
-            toggleable = config.getBoolOrNull("toggleable") != false
+            isToggleable = config.getBoolOrNull("toggleable") != false
         )
 
         return CompactorRecipeDefinition(recipe, upgrade)

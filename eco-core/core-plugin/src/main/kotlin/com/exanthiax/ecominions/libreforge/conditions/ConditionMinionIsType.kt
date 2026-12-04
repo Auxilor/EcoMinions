@@ -1,6 +1,6 @@
 package com.exanthiax.ecominions.libreforge.conditions
 
-import com.exanthiax.ecominions.api.minion.MinionType
+import com.exanthiax.ecominions.minions.model.parseMinionType
 import com.exanthiax.ecominions.minions.service.Minion
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
@@ -35,7 +35,7 @@ object ConditionMinionIsType : Condition<NoCompileData>("minion_is_type") {
         compileData: NoCompileData
     ): Boolean {
         val minion = dispatcher.get<Minion>() ?: return false
-        val wanted = config.getStrings("types").mapNotNull { MinionType.parse(it) }
+        val wanted = config.getStrings("types").mapNotNull { parseMinionType(it) }
         return minion.state.definition.type in wanted
     }
 }

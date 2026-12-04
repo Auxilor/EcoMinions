@@ -1,22 +1,17 @@
 package com.exanthiax.ecominions.minions.service
 
-import com.exanthiax.ecominions.api.event.MinionOwnerChangeEvent
-import com.exanthiax.ecominions.api.minion.DestroyCause
-import com.exanthiax.ecominions.api.minion.PickUpResult
-import com.exanthiax.ecominions.api.minion.PlaceResult
-import com.exanthiax.ecominions.core.event.RecordingEventDispatcher
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
 import com.exanthiax.ecominions.minions.model.MinionState
+import com.exanthiax.ecominions.minions.model.MinionStorage
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import org.bukkit.Location
 import org.bukkit.OfflinePlayer
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
+import org.bukkit.World
+import org.bukkit.entity.ArmorStand
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.UUID
@@ -25,112 +20,56 @@ class MinionsApiServiceTest {
 
     private val type = MinionDefinitionFixture.build()
     private val uuid = UUID.randomUUID()
+    private val world = mockk<World>()
+    private val stand = mockk<ArmorStand>(relaxed = true) {
+        every { location } returns Location(this@MinionsApiServiceTest.world, 1.5, 64.0, 2.5)
+    }
     private val minion = mockk<Minion>(relaxed = true) {
         every { uuid } returns this@MinionsApiServiceTest.uuid
+        every { entity } returns stand
         every { state } returns MinionState(definition = this@MinionsApiServiceTest.type)
     }
+    private val owner = mockk<OfflinePlayer>()
     private val minions = mockk<MinionService>(relaxed = true) {
+        every { all() } returns listOf(minion)
         every { getByUuid(uuid) } returns minion
+        every { getByEntity(stand) } returns minion
+        every { ownedBy(owner) } returns listOf(minion)
+        every { types() } returns listOf(type)
         every { getType(type.id) } returns type
     }
-    private val placement = mockk<PlacementService>(relaxed = true)
-    private val itemFactory = mockk<MinionItemFactory>(relaxed = true)
     private val activity = mockk<MinionActivityService> { every { isActive(minion) } returns true }
-
-    private fun manager(events: RecordingEventDispatcher = RecordingEventDispatcher()) = MinionsApiService(
-        minions, placement, itemFactory, mockk(relaxed = true), mockk(relaxed = true),
-        mockk(relaxed = true), mockk(relaxed = true), activity, mockk(relaxed = true), mockk(relaxed = true), events,
-        mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true)
-    ) { id -> mockk<OfflinePlayer> { every { uniqueId } returns id } }
+    private val manager = MinionsApiService(minions, activity, mockk(relaxed = true), MinionResolver(minions))
 
     @Test
-    fun `placing an item that carries no minion is refused`() {
-        every { itemFactory.read(any()) } returns null
-
-        val result = manager().place(mockk<ItemStack>(), mockk<Location>(), null)
-
-        assertEquals(PlaceResult.Status.INVALID_ITEM, result.status)
-        verify(exactly = 0) { placement.placeUnattended(any(), any(), any()) }
+    fun `lookups delegate`() {
+        assertEquals(listOf(minion), manager.all())
+        assertSame(minion, manager.getByUuid(uuid))
+        assertSame(minion, manager.getByEntity(stand))
+        assertEquals(listOf(minion), manager.ownedBy(owner))
     }
 
     @Test
-    fun `every internal place result maps to a public status`() {
-        val player = mockk<Player>(relaxed = true)
-        val location = mockk<Location>()
-        val cases = mapOf(
-            PlacementService.PlaceResult.Placed(minion) to PlaceResult.Status.PLACED,
-            PlacementService.PlaceResult.WorldDisabled to PlaceResult.Status.WORLD_DISABLED,
-            PlacementService.PlaceResult.LimitReached(3) to PlaceResult.Status.LIMIT_REACHED,
-            PlacementService.PlaceResult.Protected to PlaceResult.Status.PROTECTED,
-            PlacementService.PlaceResult.NoIslandPermission to PlaceResult.Status.NO_ISLAND_PERMISSION,
-            PlacementService.PlaceResult.Cancelled to PlaceResult.Status.CANCELLED
-        )
-
-        for ((internal, expected) in cases) {
-            every { placement.place(player, any(), location) } returns internal
-            assertEquals(expected, manager().place(player, type, 1, location).status)
-        }
+    fun `location matches the block`() {
+        assertSame(minion, manager.getByLocation(Location(world, 1.9, 64.2, 2.1)))
+        assertNull(manager.getByLocation(Location(world, 3.0, 64.0, 2.0)))
     }
 
     @Test
-    fun `the api reports no island permission`() {
-        val player = mockk<Player>(relaxed = true)
-        every { placement.place(any(), any(), any()) } returns PlacementService.PlaceResult.NoIslandPermission
-        every { placement.pickUp(player, minion) } returns PlacementService.PickUpResult.NoIslandPermission
-
-        assertEquals(PlaceResult.Status.NO_ISLAND_PERMISSION, manager().place(player, type, 1, mockk()).status)
-        assertEquals(PickUpResult.Status.NO_ISLAND_PERMISSION, manager().pickUp(player, minion).status)
+    fun `activity comes from the rule`() {
+        assertTrue(manager.isActive(minion))
     }
 
     @Test
-    fun `a limit reached carries the limit`() {
-        val player = mockk<Player>(relaxed = true)
-        every { placement.place(any(), any(), any()) } returns PlacementService.PlaceResult.LimitReached(3)
+    fun `storage is the minion's`() {
+        every { minion.storage } returns MinionStorage(3)
 
-        assertEquals(3, manager().place(player, type, 1, mockk()).limit)
+        assertEquals(3, manager.storage(minion).size)
     }
 
     @Test
-    fun `a cancelled pickup gives nothing`() {
-        val player = mockk<Player>(relaxed = true)
-        every { placement.pickUp(player, minion) } returns PlacementService.PickUpResult.Cancelled
-
-        val result = manager().pickUp(player, minion)
-
-        assertEquals(PickUpResult.Status.CANCELLED, result.status)
-        assertNull(result.item)
-        verify(exactly = 0) { player.inventory.addItem(*anyVararg()) }
-    }
-
-    @Test
-    fun `destroying without a drop delegates with the cause`() {
-        every { placement.destroy(minion, DestroyCause.API, false) } returns true
-
-        assertTrue(manager().destroy(minion, DestroyCause.API))
-    }
-
-    @Test
-    fun `a cancelled owner change leaves the owner alone`() {
-        val changed = manager(RecordingEventDispatcher(allow = false)).setOwner(minion, null)
-
-        assertFalse(changed)
-        verify(exactly = 0) { minions.changeOwner(any(), any()) }
-    }
-
-    @Test
-    fun `a listener's new owner is the one applied`() {
-        val redirected = UUID.randomUUID()
-        val events = RecordingEventDispatcher { event ->
-            (event as? MinionOwnerChangeEvent)?.newOwner = mockk { every { uniqueId } returns redirected }
-        }
-
-        manager(events).setOwner(minion, null)
-
-        verify { minions.changeOwner(minion, redirected) }
-    }
-
-    @Test
-    fun `activity comes from the owner rule`() {
-        assertTrue(manager().isActive(minion))
+    fun `types delegate`() {
+        assertEquals(listOf(type), manager.types())
+        assertSame(type, manager.getType(type.id))
     }
 }

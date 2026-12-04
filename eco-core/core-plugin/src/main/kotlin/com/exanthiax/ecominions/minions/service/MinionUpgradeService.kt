@@ -1,6 +1,7 @@
 package com.exanthiax.ecominions.minions.service
 
 import com.exanthiax.ecominions.api.event.MinionUpgradeEvent
+import com.exanthiax.ecominions.api.event.MinionUpgradeToggleEvent
 import com.exanthiax.ecominions.core.event.EventDispatcher
 import com.exanthiax.ecominions.libreforge.MinionTriggerDispatch
 import com.exanthiax.ecominions.libreforge.toDispatcher
@@ -76,12 +77,22 @@ class MinionUpgradeService(
      *
      * @return Whether it changed. False if the upgrade is not owned or cannot be switched off.
      */
-    fun toggle(minion: Minion, upgrade: Upgrade): Boolean {
-        if (!upgrade.toggleable || minion.state.upgradeLevel(upgrade.id) <= 0) {
+    fun toggle(player: Player?, minion: Minion, upgrade: Upgrade): Boolean =
+        setEnabled(player, minion, upgrade, minion.state.isUpgradeDisabled(upgrade.id))
+
+    /**
+     * Switches an owned [upgrade] on or off for [minion]. Fires `MinionUpgradeToggleEvent`.
+     *
+     * @return Whether it changed. False if the upgrade is not owned, cannot be
+     *         switched off, is already [enabled], or the event was cancelled.
+     */
+    fun setEnabled(player: Player?, minion: Minion, upgrade: Upgrade, enabled: Boolean): Boolean {
+        val owned = upgrade.isToggleable && minion.state.upgradeLevel(upgrade.id) > 0
+        val unchanged = minion.state.isUpgradeDisabled(upgrade.id) != enabled
+        if (!owned || unchanged || !events.dispatch(MinionUpgradeToggleEvent(minion, player, upgrade, enabled))) {
             return false
         }
-        val disabled = !minion.state.isUpgradeDisabled(upgrade.id)
-        minions.updateState(minion, minion.state.withUpgradeDisabled(upgrade.id, disabled))
+        minions.updateState(minion, minion.state.withUpgradeDisabled(upgrade.id, !enabled))
         minions.onLevelChanged(minion)
         return true
     }

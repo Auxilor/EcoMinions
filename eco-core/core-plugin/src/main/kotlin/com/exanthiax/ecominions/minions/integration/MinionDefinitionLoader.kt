@@ -20,6 +20,7 @@ import com.exanthiax.ecominions.minions.model.MinionModel
 import com.exanthiax.ecominions.minions.model.PriceList
 import com.exanthiax.ecominions.minions.model.SlayerSettings
 import com.exanthiax.ecominions.minions.model.SpawnItemSpec
+import com.exanthiax.ecominions.minions.model.parseMinionType
 import org.bukkit.Material
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.platform.NamespacedKeyUtils
@@ -68,7 +69,7 @@ class MinionDefinitionLoader(
 
 
     override fun load(id: String, config: Config, context: LoadContext): MinionDefinition? {
-        val type = MinionType.parse(config.getStringOrNull("type"))
+        val type = parseMinionType(config.getStringOrNull("type"))
         if (type == null) {
             context.violation(
                 "type",

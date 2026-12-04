@@ -29,7 +29,7 @@ class UpgradeLoader : ConfigLoader<Upgrade> {
             name = config.getFormattedString("name"),
             iconLookup = config.getStringOrNull("display.icon") ?: DEFAULT_ICON,
             tiers = tiers,
-            toggleable = config.getBoolOrNull("toggleable") != false
+            isToggleable = config.getBoolOrNull("toggleable") != false
         )
     }
 

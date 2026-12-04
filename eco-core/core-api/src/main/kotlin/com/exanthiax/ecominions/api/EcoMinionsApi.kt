@@ -3,6 +3,10 @@ package com.exanthiax.ecominions.api
 import com.exanthiax.ecominions.api.fuel.FuelsManager
 import com.exanthiax.ecominions.api.island.IslandsManager
 import com.exanthiax.ecominions.api.menu.MenusManager
+import com.exanthiax.ecominions.api.minion.MinionActionsManager
+import com.exanthiax.ecominions.api.minion.MinionItemsManager
+import com.exanthiax.ecominions.api.minion.MinionLimitsManager
+import com.exanthiax.ecominions.api.minion.MinionPlacementManager
 import com.exanthiax.ecominions.api.minion.MinionsManager
 import com.exanthiax.ecominions.api.upgrade.UpgradesManager
 import org.bukkit.Bukkit
@@ -16,6 +20,14 @@ import org.bukkit.Bukkit
  */
 interface EcoMinionsApi {
     fun minions(): MinionsManager
+
+    fun limits(): MinionLimitsManager
+
+    fun items(): MinionItemsManager
+
+    fun placement(): MinionPlacementManager
+
+    fun actions(): MinionActionsManager
 
     fun upgrades(): UpgradesManager
 

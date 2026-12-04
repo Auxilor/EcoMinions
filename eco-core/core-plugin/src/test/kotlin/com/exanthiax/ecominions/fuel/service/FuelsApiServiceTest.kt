@@ -10,10 +10,13 @@ import com.exanthiax.ecominions.minions.model.MinionStats
 import com.exanthiax.ecominions.minions.model.MinionStorage
 import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionFuelService
+import com.exanthiax.ecominions.minions.service.MinionResolver
 import com.exanthiax.ecominions.minions.service.MinionService
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.entity.ArmorStand
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -54,7 +57,7 @@ class FuelsApiServiceTest {
     private fun manager(events: RecordingEventDispatcher) = FuelsApiService(
         fuels,
         MinionFuelService(fuels, mockk(relaxed = true), mockk(relaxed = true), events),
-        minions
+        MinionResolver(minions)
     )
 
     @Test
@@ -101,5 +104,28 @@ class FuelsApiServiceTest {
         val stranger = mockk<ApiMinion> { every { uuid } returns UUID.randomUUID() }
 
         assertThrows<IllegalArgumentException> { manager(RecordingEventDispatcher()).applyFuel(stranger, coal) }
+    }
+
+    @Test
+    fun `catalogue reads delegate`() {
+        val item = mockk<ItemStack>()
+        every { fuels.all() } returns listOf(coal)
+        every { fuels.matching(item) } returns coal
+        every { fuels.activeFuel(minion) } returns coal
+        every { fuels.remainingMillis(minion) } returns 5L
+        val manager = manager(RecordingEventDispatcher())
+
+        assertEquals(listOf(coal), manager.all())
+        assertEquals(coal, manager.getById("coal"))
+        assertEquals(coal, manager.matching(item))
+        assertEquals(coal, manager.activeFuel(minion))
+        assertEquals(5L, manager.remainingMillis(minion))
+    }
+
+    @Test
+    fun `no fuel item burns nothing`() {
+        val player = mockk<Player>(relaxed = true)
+
+        assertNull(manager(RecordingEventDispatcher()).applyFrom(player, minion))
     }
 }

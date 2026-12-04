@@ -152,9 +152,9 @@ class UpgradeMenu(
         }
     }
 
-    /** Switches an owned [upgrade] on or off. @return Whether it changed. */
-    fun toggle(minion: Minion, upgrade: Upgrade): Boolean =
-        minion.entity.isReachableOrWarn(TOGGLE_ACTION) && purchases.toggle(minion, upgrade)
+    /** Switches an owned [upgrade] on or off for [player]. @return Whether it changed. */
+    fun toggle(player: Player, minion: Minion, upgrade: Upgrade): Boolean =
+        minion.entity.isReachableOrWarn(TOGGLE_ACTION) && purchases.toggle(player, minion, upgrade)
 
     /** Tells [player] how buying [tier] went, and reopens the upgrade after a purchase. */
     fun finishPurchase(

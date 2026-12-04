@@ -1,6 +1,7 @@
 package com.exanthiax.ecominions.libreforge.filters
 
 import com.exanthiax.ecominions.api.minion.MinionType
+import com.exanthiax.ecominions.minions.model.parseMinionType
 import com.exanthiax.ecominions.minions.service.Minion
 import org.bukkit.entity.Entity
 import wiki.ecohub.config.ArgType
@@ -44,7 +45,7 @@ class FilterMinionTypes(
         context: ViolationContext,
         values: Collection<String>
     ): Collection<MinionType> = values.mapNotNull { raw ->
-        MinionType.parse(raw).also { type ->
+        parseMinionType(raw).also { type ->
             if (type == null) {
                 context.log(this, ConfigViolation(param = id, message = "Unknown minion type: $raw"))
             }

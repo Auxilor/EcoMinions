@@ -11,6 +11,9 @@ interface Minion {
 
     val type: MinionDefinition
 
+    /** The name a player gave the minion with a name tag, or null if it has never been renamed. */
+    val customName: String?
+
     /**
      * The minion's level.
      *
@@ -32,6 +35,9 @@ interface Minion {
 
     /** Purchased upgrade tiers, keyed by upgrade id. */
     val upgradeLevels: Map<String, Int>
+
+    /** Ids of the owned upgrades switched off in the upgrade menu. They keep their tier but do nothing. */
+    val disabledUpgrades: Set<String>
 
     /** Slots in the minion's storage. */
     val storageSize: Int

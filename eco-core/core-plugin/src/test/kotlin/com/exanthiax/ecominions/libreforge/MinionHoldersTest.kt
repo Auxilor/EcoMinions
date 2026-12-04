@@ -98,7 +98,7 @@ class MinionHoldersTest {
             name = "Speed",
             iconLookup = "sugar",
             tiers = speed.tiers,
-            toggleable = false
+            isToggleable = false
         )
         val type = MinionDefinitionFixture.build(allowedUpgradeIds = listOf("speed"), holder = null)
         val state = MinionState(definition = type, upgrades = mapOf("speed" to 1), disabledUpgrades = setOf("speed"))

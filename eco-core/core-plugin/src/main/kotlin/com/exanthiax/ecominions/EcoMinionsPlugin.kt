@@ -6,6 +6,7 @@ import com.exanthiax.ecominions.commands.minionsCommand
 import com.exanthiax.ecominions.compactor.integration.CompactorRecipeLoader
 import com.exanthiax.ecominions.compactor.service.CompactorService
 import com.exanthiax.ecominions.core.api.EcoMinionsServices
+import com.exanthiax.ecominions.core.api.MinionManagers
 import com.exanthiax.ecominions.core.config.SettingsHolder
 import com.exanthiax.ecominions.core.error.LoadReport
 import com.exanthiax.ecominions.core.event.BukkitEventDispatcher
@@ -68,6 +69,7 @@ import com.exanthiax.ecominions.minions.service.BukkitWorkAreaEntities
 import com.exanthiax.ecominions.minions.service.ExperienceSink
 import com.exanthiax.ecominions.minions.service.FishingLootRoller
 import com.exanthiax.ecominions.minions.service.MiningTargetFinder
+import com.exanthiax.ecominions.minions.service.MinionActionsApiService
 import com.exanthiax.ecominions.minions.service.MinionActivityService
 import com.exanthiax.ecominions.minions.service.MinionBlockIndex
 import com.exanthiax.ecominions.minions.service.MinionCollectService
@@ -75,13 +77,18 @@ import com.exanthiax.ecominions.minions.service.MinionCompactService
 import com.exanthiax.ecominions.minions.service.MinionDropTables
 import com.exanthiax.ecominions.minions.service.MinionFactory
 import com.exanthiax.ecominions.minions.service.MinionFuelService
+import com.exanthiax.ecominions.minions.service.MinionIdentityService
 import com.exanthiax.ecominions.minions.service.MinionInput
 import com.exanthiax.ecominions.minions.service.MinionItemFactory
 import com.exanthiax.ecominions.minions.service.MinionItemService
+import com.exanthiax.ecominions.minions.service.MinionItemsApiService
 import com.exanthiax.ecominions.minions.service.MinionLimits
+import com.exanthiax.ecominions.minions.service.MinionLimitsApiService
 import com.exanthiax.ecominions.minions.service.MinionMiningLoop
 import com.exanthiax.ecominions.minions.service.MinionModels
+import com.exanthiax.ecominions.minions.service.MinionPlacementApiService
 import com.exanthiax.ecominions.minions.service.MinionProtection
+import com.exanthiax.ecominions.minions.service.MinionResolver
 import com.exanthiax.ecominions.minions.service.MinionService
 import com.exanthiax.ecominions.minions.service.MinionStateRepository
 import com.exanthiax.ecominions.minions.service.MinionTicker
@@ -125,6 +132,7 @@ import com.exanthiax.ecominions.upgrades.integration.UpgradeLoader
 import com.exanthiax.ecominions.upgrades.integration.UpgradeMenuSettingsLoader
 import com.exanthiax.ecominions.upgrades.integration.UpgradePlaceholders
 import com.exanthiax.ecominions.upgrades.model.Upgrade
+import com.exanthiax.ecominions.upgrades.service.UpgradeCatalogue
 import com.exanthiax.ecominions.upgrades.service.UpgradeService
 import com.exanthiax.ecominions.upgrades.service.UpgradesApiService
 import com.exanthiax.ecominions.upgrades.ui.CostSelectMenu
@@ -363,6 +371,7 @@ class EcoMinionsPlugin : EcoPlugin() {
     private val purchases = MinionUpgradeService(minionService, triggerDispatch, events)
     private val minionItems = MinionItemService(itemFactory, events)
     private val collector = MinionCollectService(repository, events, ::dispatchMinionWithdraw)
+    private val identity = MinionIdentityService(minionService, events) { Bukkit.getOfflinePlayer(it) }
 
     // Presentation
     private val chrome by lazy { MenuChrome(messages) }
@@ -390,14 +399,18 @@ class EcoMinionsPlugin : EcoPlugin() {
 
     // API
     private val api by lazy {
+        val resolver = MinionResolver(minionService)
         EcoMinionsServices(
-            MinionsApiService(
-                minionService, placementService, itemFactory, minionItems, collector, sellService,
-                repository, activityService, xpService, compactService, events, minionAccess, islandLimits, minionLimits
-            ) { Bukkit.getOfflinePlayer(it) },
-            UpgradesApiService(upgradeService, purchases, minionService),
-            FuelsApiService(fuelService, minionFuelService, minionService),
-            MinionMenus(mainMenu, upgradeListMenu, typeSelectMenu, minionService, this),
+            MinionManagers(
+                MinionsApiService(minionService, activityService, repository, resolver),
+                MinionLimitsApiService(minionService, islandLimits, minionLimits, resolver),
+                MinionItemsApiService(itemFactory, minionItems, resolver),
+                MinionPlacementApiService(minionService, placementService, itemFactory, minionAccess, resolver),
+                MinionActionsApiService(xpService, compactService, sellService, collector, identity, resolver)
+            ),
+            UpgradesApiService(upgradeService, UpgradeCatalogue(upgradeService, minionService), purchases, resolver),
+            FuelsApiService(fuelService, minionFuelService, resolver),
+            MinionMenus(mainMenu, upgradeListMenu, typeSelectMenu, resolver, this),
             islandRegistry
         )
     }
@@ -475,7 +488,7 @@ class EcoMinionsPlugin : EcoPlugin() {
 
     override fun loadListeners(): List<Listener> = listOfNotNull(
         placementListener,
-        MinionRenameListener(minionService, minionAccess, minionSettings, messages),
+        MinionRenameListener(minionService, identity, minionAccess, minionSettings, messages),
         if (PaperMinionAttackListener.isSupported) PaperMinionAttackListener(minionService, placementListener) else null,
         MinionPickListener(minionService),
         if (PaperMinionPickListener.isSupported) PaperMinionPickListener(minionService) else null,

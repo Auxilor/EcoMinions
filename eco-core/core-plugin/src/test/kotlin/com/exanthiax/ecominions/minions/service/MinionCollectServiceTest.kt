@@ -1,5 +1,6 @@
 package com.exanthiax.ecominions.minions.service
 
+import com.exanthiax.ecominions.api.event.MinionExperienceClaimEvent
 import com.exanthiax.ecominions.api.event.MinionExtractEvent
 import com.exanthiax.ecominions.core.event.RecordingEventDispatcher
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
@@ -297,6 +298,30 @@ class MinionCollectServiceTest {
         assertEquals(0, subject.state.storedExperience)
         verify { player.giveExp(12) }
         verify { repository.save(subject) }
+    }
+
+    @Test
+    fun `a cancelled claim keeps xp`() {
+        val subject = minion()
+        subject.state = subject.state.withStoredExperience(12)
+        val player = mockk<Player>(relaxed = true)
+
+        val events = RecordingEventDispatcher(allow = false)
+        assertEquals(0, MinionCollectService(repository, events).claimExperience(player, subject))
+        assertEquals(12, subject.state.storedExperience)
+        verify(exactly = 0) { player.giveExp(any()) }
+    }
+
+    @Test
+    fun `a listener sets the claim`() {
+        val subject = minion()
+        subject.state = subject.state.withStoredExperience(12)
+        val player = mockk<Player>(relaxed = true)
+        val events = RecordingEventDispatcher { (it as? MinionExperienceClaimEvent)?.amount = 4 }
+
+        assertEquals(4, MinionCollectService(repository, events).claimExperience(player, subject))
+        assertEquals(0, subject.state.storedExperience)
+        verify { player.giveExp(4) }
     }
 
     @Test

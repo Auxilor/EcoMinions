@@ -35,12 +35,4 @@ enum class MinionType {
     /** How this type is spelled in a minion's config file. */
     val id: String
         get() = name.lowercase()
-
-    companion object {
-        /** @return The type [raw] names, or null if it is missing, blank or unknown. */
-        fun parse(raw: String?): MinionType? {
-            val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-            return entries.firstOrNull { it.name.equals(trimmed, ignoreCase = true) }
-        }
-    }
 }

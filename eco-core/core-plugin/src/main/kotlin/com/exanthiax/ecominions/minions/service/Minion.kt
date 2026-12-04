@@ -63,6 +63,9 @@ class Minion(
     override val type: ApiMinionDefinition
         get() = state.definition
 
+    override val customName: String?
+        get() = state.customName
+
     override val level: Int
         get() = state.level
 
@@ -77,6 +80,9 @@ class Minion(
 
     override val upgradeLevels: Map<String, Int>
         get() = state.upgrades
+
+    override val disabledUpgrades: Set<String>
+        get() = state.disabledUpgrades
 
     override val storageSize: Int
         get() = storage.size

@@ -9,7 +9,6 @@
     <ID>BracesOnWhenStatements:IslandMinionTracker.kt:IslandMinionTracker$when</ID>
     <ID>BracesOnWhenStatements:MainMenu.kt:MainMenu$when</ID>
     <ID>BracesOnWhenStatements:MinionPlacementListener.kt:MinionPlacementListener$when</ID>
-    <ID>BracesOnWhenStatements:MinionsApiService.kt:MinionsApiService$when</ID>
     <ID>BracesOnWhenStatements:SellService.kt:SellService$when</ID>
     <ID>BracesOnWhenStatements:UpgradeMenu.kt:UpgradeMenu$when</ID>
     <ID>C002:MinionHologram.kt:MinionHologram$display.teleportAsync(anchorOf(minion))</ID>
@@ -22,7 +21,6 @@
     <ID>ComplexCondition:MinionMiningLoop.kt:MinionMiningLoop$minion.state.owner == null || minion.state.shutdownTimestamp != null &amp;&amp; !activity.isActive(minion) &amp;&amp; !activity.needsReconcile(minion)</ID>
     <ID>ComplexCondition:SlayerActivity.kt:SlayerActivity$entity is Player || entity is ArmorStand || (entity is Tameable &amp;&amp; entity.ownerUniqueId != null)</ID>
     <ID>ComplexInterface:Minion.kt:Minion</ID>
-    <ID>ComplexInterface:MinionsManager.kt:MinionsManager</ID>
     <ID>CouldBeSequence:IslandMemberListener.kt:IslandMemberListener$flatMap { index.minionsOn(it) }</ID>
     <ID>CouldBeSequence:MinionLimits.kt:MinionLimits.PermissionCaps.Companion$filter { it.startsWith(TYPE) }</ID>
     <ID>CouldBeSequence:MinionStorageView.kt:StorageContents$sortedByDescending { counts[it] }</ID>
@@ -73,7 +71,6 @@
     <ID>DocumentationOverPrivateFunction:MinionTicker.kt:MinionTicker$private fun checkFuelExpiry</ID>
     <ID>DocumentationOverPrivateFunction:MinionTicker.kt:MinionTicker$private fun pollConditions</ID>
     <ID>DocumentationOverPrivateFunction:MinionXpService.kt:MinionXpService$private fun allowGain: Double?</ID>
-    <ID>DocumentationOverPrivateFunction:MinionsApiService.kt:MinionsApiService$private fun owned: Minion</ID>
     <ID>DocumentationOverPrivateFunction:OfflineProgressService.kt:OfflineProgressService$private fun creditDrops: Int</ID>
     <ID>DocumentationOverPrivateFunction:OfflineProgressService.kt:OfflineProgressService$private fun fueledCycleTicksOf: Int</ID>
     <ID>DocumentationOverPrivateFunction:ParticleEmitter.kt:ParticleEmitter$private fun scatter: List&lt;Location&gt;</ID>
@@ -103,8 +100,6 @@
     <ID>DocumentationOverPrivateFunction:TreeShape.kt:TreeShape$private fun slab: List&lt;TreeBlock&gt;</ID>
     <ID>DocumentationOverPrivateFunction:TreeSpeciesTest.kt:TreeSpeciesTest$private fun everyBlockResolves</ID>
     <ID>DocumentationOverPrivateFunction:UpgradeLoader.kt:UpgradeLoader$private fun compileHolder: Holder?</ID>
-    <ID>DocumentationOverPrivateFunction:UpgradesApiService.kt:UpgradesApiService$private fun compactorUpgrades: List&lt;Upgrade&gt;</ID>
-    <ID>DocumentationOverPrivateFunction:UpgradesApiService.kt:UpgradesApiService$private fun findUpgrade: Upgrade?</ID>
     <ID>DocumentationOverPrivateFunction:VanillaBlockDefaults.kt:VanillaBlockDefaults$private fun column: MinionBlock?</ID>
     <ID>DocumentationOverPrivateFunction:VanillaBlockDefaults.kt:VanillaBlockDefaults$private fun crop: MinionBlock?</ID>
     <ID>DocumentationOverPrivateFunction:VanillaBlockDefaults.kt:VanillaBlockDefaults$private fun grounded: MinionBlock?</ID>
@@ -507,15 +502,6 @@
     <ID>FunctionNameMaxLength:MinionXpServiceTest.kt:MinionXpServiceTest$@Test fun `crossing a requirement levels up and keeps the remainder`</ID>
     <ID>FunctionNameMaxLength:MinionXpServiceTest.kt:MinionXpServiceTest$@Test fun `one grant may cross several levels`</ID>
     <ID>FunctionNameMaxLength:MinionXpServiceTest.kt:MinionXpServiceTest$@Test fun `xp below the requirement banks without levelling`</ID>
-    <ID>FunctionNameMaxLength:MinionsApiServiceTest.kt:MinionsApiServiceTest$@Test fun `a cancelled owner change leaves the owner alone`</ID>
-    <ID>FunctionNameMaxLength:MinionsApiServiceTest.kt:MinionsApiServiceTest$@Test fun `a cancelled pickup gives nothing`</ID>
-    <ID>FunctionNameMaxLength:MinionsApiServiceTest.kt:MinionsApiServiceTest$@Test fun `a limit reached carries the limit`</ID>
-    <ID>FunctionNameMaxLength:MinionsApiServiceTest.kt:MinionsApiServiceTest$@Test fun `a listener's new owner is the one applied`</ID>
-    <ID>FunctionNameMaxLength:MinionsApiServiceTest.kt:MinionsApiServiceTest$@Test fun `activity comes from the owner rule`</ID>
-    <ID>FunctionNameMaxLength:MinionsApiServiceTest.kt:MinionsApiServiceTest$@Test fun `destroying without a drop delegates with the cause`</ID>
-    <ID>FunctionNameMaxLength:MinionsApiServiceTest.kt:MinionsApiServiceTest$@Test fun `every internal place result maps to a public status`</ID>
-    <ID>FunctionNameMaxLength:MinionsApiServiceTest.kt:MinionsApiServiceTest$@Test fun `placing an item that carries no minion is refused`</ID>
-    <ID>FunctionNameMaxLength:MinionsApiServiceTest.kt:MinionsApiServiceTest$@Test fun `the api reports no island permission`</ID>
     <ID>FunctionNameMaxLength:OfflineProgressTest.kt:OfflineProgressTest$@Test fun `a clock that went backwards credits nothing`</ID>
     <ID>FunctionNameMaxLength:OfflineProgressTest.kt:OfflineProgressTest$@Test fun `an implausibly long absence is capped rather than walked forever`</ID>
     <ID>FunctionNameMaxLength:OfflineProgressTest.kt:OfflineProgressTest$@Test fun `disabling efficiency credits nothing`</ID>
@@ -730,7 +716,6 @@
     <ID>LongParameterList:MinionService.kt:MinionService</ID>
     <ID>LongParameterList:MinionTicker.kt:MinionTicker</ID>
     <ID>LongParameterList:MinionTriggerDispatch.kt:MinionTriggerDispatch$fun drops: MinionDrops</ID>
-    <ID>LongParameterList:MinionsApiService.kt:MinionsApiService</ID>
     <ID>LongParameterList:OfflineProgress.kt:OfflineProgress$fun simulate: Result</ID>
     <ID>LongParameterList:PlacementService.kt:PlacementService</ID>
     <ID>LongParameterList:SlayerActivity.kt:SlayerActivity</ID>
@@ -743,7 +728,6 @@
     <ID>LoopWithTooManyJumpStatements:MinionStorageView.kt:StorageContents$for</ID>
     <ID>LoopWithTooManyJumpStatements:OfflineProgress.kt:OfflineProgress$while</ID>
     <ID>LoopWithTooManyJumpStatements:PermissionLimits.kt:for</ID>
-    <ID>LoopWithTooManyJumpStatements:UpgradesApiService.kt:UpgradesApiService$for</ID>
     <ID>LoopWithTooManyJumpStatements:WoodcutterBehaviour.kt:WoodcutterBehaviour$for</ID>
     <ID>LoopWithTooManyJumpStatements:WoodcutterBehaviour.kt:WoodcutterBehaviour$while</ID>
     <ID>MagicNumber:FishingActivity.kt:FishingActivity$0.5</ID>
@@ -760,7 +744,6 @@
     <ID>MaxChainedCallsOnSameLine:MinionPlaceholders.kt:MinionPlaceholders$context.state()?.definition?.type?.id?.replaceFirstChar { it.uppercase() }</ID>
     <ID>MaxChainedCallsOnSameLine:MinionRenderLoop.kt:MinionRenderLoop$minion.state.definition.particles.blockedPlayerRadius.toDouble()</ID>
     <ID>MaxChainedCallsOnSameLine:SlayerActivity.kt:SlayerActivity$minion.state.definition.baseStats.evaluate(settings.maxMobs, minion.level).coerceAtLeast(1)</ID>
-    <ID>MaxChainedCallsOnSameLine:UpgradesApiService.kt:UpgradesApiService$minion.state.definition.compactorRecipes.map { it.upgrade }.firstOrNull { it.id == id }</ID>
     <ID>MaxChainedCallsOnSameLine:WoodcutterBehaviour.kt:WoodcutterBehaviour$minion.state.definition.targetBlocks.definitions.firstOrNull { it.plant != null }</ID>
     <ID>MaxLineLength:BaseStatsLoader.kt:BaseStatsLoader$stats.violation(key, "evaluates to ${it.toInt()}, below the minimum of $minimum - it is raised to $minimum")</ID>
     <ID>MaxLineLength:BlockActivityTest.kt:BlockActivityTest$return BlockActivity(targets, mockk(relaxed = true), mockk(relaxed = true), behaviours, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))</ID>
@@ -828,9 +811,6 @@
     <ID>MaxLineLength:MinionUpgradeServiceTest.kt:MinionUpgradeServiceTest$val result = service.purchase(player, minion(MinionState(definition = type)), speed, speed.tier(1)!!, affordableCost)</ID>
     <ID>MaxLineLength:MinionUpgradeServiceTest.kt:MinionUpgradeServiceTest$val result = service.purchase(player, minion(MinionState(definition = type)), speed, speed.tier(1)!!, unaffordable)</ID>
     <ID>MaxLineLength:MinionXpServiceGrantTest.kt:MinionXpServiceGrantTest$private val minion = mockk&lt;Minion&gt;(relaxed = true) { every { state } answers { this@MinionXpServiceGrantTest.state } }</ID>
-    <ID>MaxLineLength:MinionsApiService.kt:MinionsApiService$is PlacementService.PlaceResult.TypeLimitReached -&gt; PlaceResult(PlaceResult.Status.TYPE_LIMIT_REACHED, null, limit)</ID>
-    <ID>MaxLineLength:MinionsApiService.kt:MinionsApiService$return placement.place(player, MinionState(definition = resolve(type), storedLevel = level), location).toPublic()</ID>
-    <ID>MaxLineLength:MinionsManager.kt:MinionsManager$/** @return The limit holding [minion] back, or null when none does. Only ever set with `limits.over-limit: inactive`. */</ID>
     <ID>MaxLineLength:PlacementService.kt:PlacementService$if</ID>
     <ID>MaxLineLength:PlacementServiceTest.kt:PlacementServiceTest$assertEquals(PlacementService.PlaceResult.TypeLimitReached(MinionType.MINER, 2), placement.place(member, state, location))</ID>
     <ID>MaxLineLength:SeedingService.kt:SeedingService$if (SeedSurface.isPrepared(SeedSurface.below(candidate), expectedSurface)) 0 else UNPREPARED_PENALTY</ID>
@@ -898,8 +878,6 @@
     <ID>OutdatedDocumentation:MinionStorage.kt:MinionStorage</ID>
     <ID>OutdatedDocumentation:MinionStorageView.kt:StorageContents$fun top: List&lt;Pair&lt;ItemStack, Int&gt;&gt;</ID>
     <ID>OutdatedDocumentation:MinionXpService.kt:MinionXpService$LevelUpResult</ID>
-    <ID>OutdatedDocumentation:MinionsManager.kt:MinionsManager$fun destroy: Boolean</ID>
-    <ID>OutdatedDocumentation:MinionsManager.kt:MinionsManager$fun place: PlaceResult</ID>
     <ID>OutdatedDocumentation:OfflineProgress.kt:OfflineProgress$Result</ID>
     <ID>OutdatedDocumentation:OfflineProgress.kt:OfflineProgress$fun simulate: Result</ID>
     <ID>OutdatedDocumentation:OfflineProgressService.kt:OfflineProgressService$fun apply</ID>
@@ -928,7 +906,6 @@
     <ID>PropertyUsedBeforeDeclaration:VanillaFishingTable.kt:VanillaFishingTable$JUNK_PERCENT</ID>
     <ID>ReplaceSafeCallChainWithRun:BlockActivity.kt:BlockActivity$definition?.block?.getDrops(segment, null)</ID>
     <ID>ReplaceSafeCallChainWithRun:EcoMinionsPlugin.kt:EcoMinionsPlugin$item.itemMeta?.persistentDataContainer?.let(repository::isMinion)</ID>
-    <ID>ReplaceSafeCallChainWithRun:FuelsApiService.kt:FuelsApiService$(fuelling.fuelFrom(player, resolve(minion)) as? MinionFuelService.Outcome.Applied)?.application?.fuel</ID>
     <ID>ReplaceSafeCallChainWithRun:IslandMinionIndex.kt:IslandMinionIndex$readLimits().firstOrNull { it.startsWith(prefix(island)) }?.substringAfterLast(SEPARATOR)?.toIntOrNull()</ID>
     <ID>ReplaceSafeCallChainWithRun:LevellingPlaceholders.kt:LevellingPlaceholders$it.state()?.definition?.levelling?.maxLevel?.toString()</ID>
     <ID>ReplaceSafeCallChainWithRun:LevellingPlaceholders.kt:LevellingPlaceholders$it.state()?.level?.toNumeral()</ID>
@@ -958,7 +935,6 @@
     <ID>ReplaceSafeCallChainWithRun:MinionPlaceholders.kt:MinionPlaceholders$it.stats()?.storageSize?.toString()</ID>
     <ID>ReplaceSafeCallChainWithRun:MinionPlaceholders.kt:MinionPlaceholders$limits.breachOf(minion)?.count?.toString()</ID>
     <ID>ReplaceSafeCallChainWithRun:MinionStats.kt:MinionStats$contributions[stat]?.values?.sum()</ID>
-    <ID>ReplaceSafeCallChainWithRun:MinionType.kt:MinionType.Companion$raw?.trim()?.takeIf { it.isNotEmpty() }</ID>
     <ID>ReplaceSafeCallChainWithRun:PlaceholderRegistrar.kt:PlaceholderRegistrar$internal[key]?.resolve?.invoke(context)</ID>
     <ID>ReplaceSafeCallChainWithRun:PlacementService.kt:PlacementService$configured.boots?.toItemStack()?.let { equipment.boots = it }</ID>
     <ID>ReplaceSafeCallChainWithRun:PlacementService.kt:PlacementService$configured.chestplate?.toItemStack()?.let { equipment.chestplate = it }</ID>
@@ -997,7 +973,6 @@
     <ID>ReturnCount:MinionBlockLoader.kt:MinionBlockLoader$override fun load: MinionBlock?</ID>
     <ID>ReturnCount:MinionBlockLoader.kt:MinionBlockLoader$private fun readPromotion: String?</ID>
     <ID>ReturnCount:MinionBlockLoader.kt:MinionBlockLoader$private fun readRestore: RestoreMode?</ID>
-    <ID>ReturnCount:MinionCollectService.kt:MinionCollectService$fun collect: Int?</ID>
     <ID>ReturnCount:MinionCounter.kt:MinionCounter$fun amountFor: Double?</ID>
     <ID>ReturnCount:MinionDefinitionLoader.kt:MinionDefinitionLoader$override fun load: MinionDefinition?</ID>
     <ID>ReturnCount:MinionDefinitionLoader.kt:MinionDefinitionLoader$private fun readCrafting: CraftingSpec?</ID>
@@ -1063,11 +1038,8 @@
     <ID>TooManyFunctions:MinionLimits.kt:MinionLimits : Tickable</ID>
     <ID>TooManyFunctions:MinionService.kt:MinionService</ID>
     <ID>TooManyFunctions:MinionStateRepository.kt:MinionStateRepository</ID>
-    <ID>TooManyFunctions:MinionsApiService.kt:MinionsApiService : MinionsManager</ID>
-    <ID>TooManyFunctions:MinionsManager.kt:MinionsManager</ID>
     <ID>TooManyFunctions:PlacementService.kt:PlacementService</ID>
     <ID>TooManyFunctions:SlayerActivity.kt:SlayerActivity : MinionActivity</ID>
-    <ID>TooManyFunctions:UpgradesApiService.kt:UpgradesApiService : UpgradesManager</ID>
     <ID>UnderscoresInNumericLiterals:BlockPositionsTest.kt:BlockPositionsTest$12345</ID>
     <ID>UnderscoresInNumericLiterals:BlockPositionsTest.kt:BlockPositionsTest$29999999</ID>
     <ID>UnderscoresInNumericLiterals:BlockPositionsTest.kt:BlockPositionsTest$30000</ID>
@@ -1160,7 +1132,6 @@
     <ID>UnnamedParameterUse:MinionStorageView.kt:MinionStorageView$minOf</ID>
     <ID>UnnamedParameterUse:MinionUpgradeService.kt:MinionUpgradeService$coerceIn</ID>
     <ID>UnnamedParameterUse:MinionXpService.kt:MinionXpService$MinionLevelUpEvent</ID>
-    <ID>UnnamedParameterUse:MinionsApiService.kt:MinionsApiService$MinionOwnerChangeEvent</ID>
     <ID>UnnamedParameterUse:OfflineProgress.kt:OfflineProgress$minOf</ID>
     <ID>UnnamedParameterUse:ParticleEmitter.kt:ParticleEmitter$nextDouble</ID>
     <ID>UnnamedParameterUse:ParticleSettingsLoader.kt:ParticleSettingsLoader$invalid</ID>
@@ -1216,11 +1187,7 @@
     <ID>UnnecessaryParentheses:SlayerActivity.kt:SlayerActivity$(entity is Tameable &amp;&amp; entity.ownerUniqueId != null)</ID>
     <ID>UnnecessaryParentheses:TypeSelectMenu.kt:TypeSelectMenu$(position % COLUMNS)</ID>
     <ID>UnnecessaryParentheses:TypeSelectMenu.kt:TypeSelectMenu$(position / COLUMNS)</ID>
-    <ID>UnnecessaryParentheses:UpgradeListMenu.kt:UpgradeListMenu$(index % COLUMNS)</ID>
-    <ID>UnnecessaryParentheses:UpgradeListMenu.kt:UpgradeListMenu$(index / COLUMNS)</ID>
     <ID>UnnecessaryParentheses:UpgradeListMenu.kt:UpgradeListMenu$(nextCosts?.size ?: 0)</ID>
-    <ID>UnnecessaryParentheses:UpgradeMenu.kt:UpgradeMenu$(index % COLUMNS)</ID>
-    <ID>UnnecessaryParentheses:UpgradeMenu.kt:UpgradeMenu$(index / COLUMNS)</ID>
     <ID>UnnecessaryParentheses:WoodcutterBehaviourTest.kt:WoodcutterBehaviourTest$(x1 == x2 &amp;&amp; abs(z1 - z2) == 1)</ID>
     <ID>UnnecessaryParentheses:WoodcutterBehaviourTest.kt:WoodcutterBehaviourTest$(z1 == z2 &amp;&amp; abs(x1 - x2) == 1)</ID>
     <ID>UnnecessaryParentheses:WorkAreaEntities.kt:BukkitWorkAreaEntities$(block.y - base.y)</ID>
@@ -1231,8 +1198,6 @@
     <ID>UnusedImport:MinionActivityServiceTest.kt:import io.mockk.every</ID>
     <ID>UnusedImport:MinionDefinition.kt:import org.bukkit.Material</ID>
     <ID>UnusedImport:MinionDefinitionFixture.kt:import org.bukkit.Material</ID>
-    <ID>UnusedImport:UpgradeListMenu.kt:import com.willfp.eco.core.gui.onClose</ID>
-    <ID>UnusedImport:UpgradeMenu.kt:import com.willfp.eco.core.gui.onClose</ID>
     <ID>UnusedPrivateProperty:IslandMemberListenerTest.kt:IslandMemberListenerTest$private val online = mutableSetOf(owner, member)</ID>
     <ID>UnusedPrivateProperty:MinionDefinitionLoader.kt:MinionDefinitionLoader$private val entities: EntityLookup = EcoEntityLookup()</ID>
     <ID>UnusedPrivateProperty:MinionService.kt:MinionService$private val settings: SettingsHolder&lt;MinionSettings&gt;</ID>
