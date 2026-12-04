@@ -4,10 +4,10 @@ import com.exanthiax.ecominions.api.island.IslandPrivilege
 import com.exanthiax.ecominions.api.minion.MinionType
 import com.exanthiax.ecominions.core.config.SettingsHolder
 import com.exanthiax.ecominions.core.event.EventDispatcher
-import com.exanthiax.ecominions.islands.IslandLimits
-import com.exanthiax.ecominions.islands.IslandMinionIndex
-import com.exanthiax.ecominions.islands.IslandRegistry
-import com.exanthiax.ecominions.islands.MinionAccess
+import com.exanthiax.ecominions.core.islands.IslandLimits
+import com.exanthiax.ecominions.core.islands.IslandMinionIndex
+import com.exanthiax.ecominions.core.islands.IslandRegistry
+import com.exanthiax.ecominions.core.islands.MinionAccess
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
 import com.exanthiax.ecominions.minions.model.MinionSettings
 import com.exanthiax.ecominions.minions.model.MinionState

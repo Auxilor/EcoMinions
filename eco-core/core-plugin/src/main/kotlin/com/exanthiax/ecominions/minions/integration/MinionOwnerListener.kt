@@ -1,12 +1,13 @@
 package com.exanthiax.ecominions.minions.integration
 
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.minions.service.MinionActivityService
 import com.exanthiax.ecominions.minions.service.MinionService
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.runOwned
 
 /**
  * Starts and stops a player's minions as they come and go.
@@ -21,14 +22,14 @@ import org.bukkit.event.player.PlayerQuitEvent
 class MinionOwnerListener(
     private val minions: MinionService,
     private val activity: MinionActivityService,
-    private val regions: Regions
+    private val plugin: EcoPlugin
 ) : Listener {
 
     @EventHandler
     fun onJoin(event: PlayerJoinEvent) {
         val now = System.currentTimeMillis()
         for (minion in minions.ownedMinions(event.player.uniqueId)) {
-            regions.on(minion.entity) { activity.resume(minion, now) }
+            minion.entity.runOwned(plugin) { activity.resume(minion, now) }
         }
     }
 
@@ -37,7 +38,7 @@ class MinionOwnerListener(
         val now = System.currentTimeMillis()
         val quitter = event.player.uniqueId
         for (minion in minions.ownedMinions(quitter)) {
-            regions.on(minion.entity) {
+            minion.entity.runOwned(plugin) {
                 if (!activity.isActiveWithout(minion, quitter)) {
                     activity.markIdle(minion, now)
                 }

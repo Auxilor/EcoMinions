@@ -8,8 +8,8 @@ import com.exanthiax.ecominions.minions.model.MinionStats
 import com.exanthiax.ecominions.minions.model.MinionStorage
 import org.bukkit.Location
 import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.TextDisplay
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.provider.hologram.Hologram
 import java.util.UUID
 import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
 import com.exanthiax.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
@@ -63,6 +63,9 @@ class Minion(
     override val type: ApiMinionDefinition
         get() = state.definition
 
+    override val customName: String?
+        get() = state.customName
+
     override val level: Int
         get() = state.level
 
@@ -77,6 +80,9 @@ class Minion(
 
     override val upgradeLevels: Map<String, Int>
         get() = state.upgrades
+
+    override val disabledUpgrades: Set<String>
+        get() = state.disabledUpgrades
 
     override val storageSize: Int
         get() = storage.size
@@ -117,8 +123,12 @@ class Minion(
     var blockedReason: String = NO_TARGET
         internal set
 
-    var hologram: TextDisplay? = null
+    /** The label above the minion, while one is shown. */
+    var hologram: Hologram? = null
         internal set
+
+    /** The background [hologram] was made with, so a changed setting makes a new one. */
+    internal var hologramBackground: Int? = null
 
     /** Whether a reconcile has found this minion within its limits since it was loaded. */
     var seenAllowed: Boolean = false

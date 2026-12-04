@@ -2,16 +2,18 @@ package com.exanthiax.ecominions.commands
 
 import com.exanthiax.ecominions.api.minion.DestroyCause
 import com.exanthiax.ecominions.core.placeholders.TemplateContext
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.core.text.Messages
+import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionService
 import com.exanthiax.ecominions.minions.service.PlacementService
-import com.willfp.eco.core.EcoPlugin
-import com.willfp.eco.core.command.impl.Subcommand
-import com.willfp.eco.util.StringUtils
-import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.player.findKnownPlayer
+import wiki.ecohub.game.entity.runOwned
 import java.util.concurrent.atomic.AtomicInteger
+
+private const val USAGE = "&cUsage: /minions remove <player>"
 
 /**
  * `/minions remove <player>` - deletes every minion a player owns.
@@ -19,67 +21,60 @@ import java.util.concurrent.atomic.AtomicInteger
  * Each minion is removed on the region that owns its stand, and the count is
  * reported once the last of them is done.
  */
-class CommandRemove(
-    plugin: EcoPlugin,
-    private val minions: MinionService,
-    private val placement: PlacementService,
-    private val messages: Messages,
-    private val regions: Regions
-) : Subcommand(plugin, "remove", "ecominions.command.remove", false) {
-
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        if (args.isEmpty()) {
-            sender.sendMessage(StringUtils.format(USAGE))
-            return
+internal fun CommandBuilder<CommandSender>.removeCommand(
+    minions: MinionService,
+    placement: PlacementService,
+    messages: Messages
+) = subcommand(name = "remove", permission = "ecominions.command.remove") {
+    executes {
+        val targetName = args.firstOrNull() ?: reject(USAGE)
+        val target = findKnownPlayer(targetName) ?: reject {
+            it.sendMessage(messages.line("messages.no-such-player", TemplateContext.of("name" to targetName)))
         }
 
-        val target = Bukkit.getOfflinePlayer(args[0])
-        val name = target.name ?: args[0]
-        val owned = minions.ownedMinions(target.uniqueId)
-        minions.forgetPlaced(target.uniqueId, owned.map { it.uuid }.toSet())
-        if (owned.isEmpty()) {
-            report(sender, name, 0)
-            return
-        }
-
-        val removed = AtomicInteger()
-        val pending = AtomicInteger(owned.size)
-        val finish = {
-            if (pending.decrementAndGet() == 0) {
-                report(sender, name, removed.get())
-            }
-        }
-
-        for (minion in owned) {
-            regions.on(minion.entity, onRetired = finish) {
-                if (placement.destroy(minion, DestroyCause.COMMAND, false)) {
-                    removed.incrementAndGet()
-                }
-                finish()
-            }
-        }
-    }
-
-    private fun report(sender: CommandSender, name: String, count: Int) {
-        sender.sendMessage(
-            messages.line(
-                "messages.remove-success",
-                TemplateContext.of(
-                    "player" to name,
-                    "count" to count
+        val name = target.name ?: targetName
+        val report = { count: Int ->
+            sender.sendMessage(
+                messages.line(
+                    "messages.remove-success",
+                    TemplateContext.of(
+                        "player" to name,
+                        "count" to count
+                    )
                 )
             )
-        )
-    }
-
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> =
-        if (args.size == 1) {
-            Bukkit.getOnlinePlayers().map { it.name }.filter { it.startsWith(args[0], true) }
-        } else {
-            emptyList()
         }
 
-    private companion object {
-        const val USAGE = "&cUsage: /minions remove <player>"
+        val owned = minions.ownedMinions(target.uniqueId)
+        minions.forgetPlaced(target.uniqueId, owned.map { it.uuid }.toSet())
+        plugin.removeAll(owned, placement, report)
+    }
+
+    completes {
+        if (args.size == 1) playerNames() else emptyList()
+    }
+}
+
+private fun EcoPlugin.removeAll(owned: List<Minion>, placement: PlacementService, report: (Int) -> Unit) {
+    if (owned.isEmpty()) {
+        report(0)
+        return
+    }
+
+    val removed = AtomicInteger()
+    val pending = AtomicInteger(owned.size)
+    val finish = {
+        if (pending.decrementAndGet() == 0) {
+            report(removed.get())
+        }
+    }
+
+    for (minion in owned) {
+        minion.entity.runOwned(this, onRetired = finish) {
+            if (placement.destroy(minion, DestroyCause.COMMAND, false)) {
+                removed.incrementAndGet()
+            }
+            finish()
+        }
     }
 }

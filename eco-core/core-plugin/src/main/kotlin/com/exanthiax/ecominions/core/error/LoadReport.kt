@@ -15,7 +15,9 @@ class LoadReport {
      */
     @Volatile
     var quiet: Boolean = false
-    private val loaded = LinkedHashMap<String, Int>()
+
+    @Volatile
+    private var loaded = emptyMap<String, Int>()
 
     val violationCount: Int
         get() = violations.get()
@@ -25,12 +27,12 @@ class LoadReport {
     }
 
     fun recordLoaded(category: String, count: Int) {
-        loaded[category] = count
+        loaded = loaded + (category to count)
     }
 
     fun reset() {
         violations.set(0)
-        loaded.clear()
+        loaded = emptyMap()
     }
 
     /** One line, e.g. `Loaded 15 minion types, 10 upgrades (2 violations - see above)`. */

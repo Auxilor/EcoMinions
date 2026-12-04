@@ -10,4 +10,7 @@ interface Upgrade {
 
     /** Highest tier defined in config. */
     val maxTier: Int
+
+    /** Whether an owned tier can be switched off and on again in the upgrade menu. */
+    val isToggleable: Boolean
 }

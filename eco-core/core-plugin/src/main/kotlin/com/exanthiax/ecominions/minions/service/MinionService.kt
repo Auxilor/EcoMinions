@@ -5,18 +5,19 @@ import com.exanthiax.ecominions.api.event.MinionUnloadEvent
 import com.exanthiax.ecominions.core.config.SettingsHolder
 import com.exanthiax.ecominions.core.event.EventDispatcher
 import com.exanthiax.ecominions.core.registry.ConfigDrivenRegistry
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.libreforge.toDispatcher
+import com.exanthiax.ecominions.minions.model.MinionDefinition
 import com.exanthiax.ecominions.minions.model.MinionSettings
 import com.exanthiax.ecominions.minions.model.MinionState
-import com.exanthiax.ecominions.minions.model.MinionDefinition
-import com.willfp.libreforge.flushHolders
-import com.willfp.libreforge.forceRefreshHolders
-import com.willfp.libreforge.updateEffects
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Entity
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.entity.runOwned
+import wiki.ecohub.game.world.runOwnedAt
+import wiki.ecohub.rules.holder.HolderStates
+import wiki.ecohub.rules.holder.updateEffects
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -32,7 +33,7 @@ class MinionService(
     private val activity: MinionActivityService,
     private val settings: SettingsHolder<MinionSettings>,
     private val events: EventDispatcher,
-    private val regions: Regions,
+    private val plugin: EcoPlugin,
     private val placed: PlacedMinionRegistry,
     private val onRegister: (Minion) -> Unit = {},
     private val onRetire: (Minion) -> Unit = {},
@@ -151,7 +152,7 @@ class MinionService(
      */
     fun refreshAll() {
         for (minion in byUuid.values) {
-            regions.on(minion.entity) { refresh(minion) }
+            minion.entity.runOwned(plugin) { refresh(minion) }
         }
     }
 
@@ -176,9 +177,9 @@ class MinionService(
      */
     fun refreshEffects(minion: Minion) {
         minion.toDispatcher().apply {
-            forceRefreshHolders()
+            HolderStates.forceMarkAllProviders(this)
             updateEffects()
-            flushHolders()
+            HolderStates.flushNow(this)
         }
     }
 
@@ -191,7 +192,7 @@ class MinionService(
      *
      * Runs on the region that owns the minion's stand, as the overflow is dropped there.
      */
-    fun onLevelChanged(minion: Minion) = regions.on(minion.entity) {
+    fun onLevelChanged(minion: Minion) = minion.entity.runOwned(plugin) {
         minion.stats.level = minion.state.level
 
         val overflow = minion.resizeStorage(minion.stats.storageSize)
@@ -209,7 +210,7 @@ class MinionService(
     fun hydrateLoadedWorlds() {
         for (world in Bukkit.getWorlds()) {
             for (chunk in world.loadedChunks) {
-                regions.at(world, chunk.x, chunk.z) {
+                world.runOwnedAt(chunkX = chunk.x, chunkZ = chunk.z, plugin = plugin) {
                     if (world.isChunkLoaded(chunk.x, chunk.z)) {
                         hydrateEntities(chunk.entities.asList())
                     }

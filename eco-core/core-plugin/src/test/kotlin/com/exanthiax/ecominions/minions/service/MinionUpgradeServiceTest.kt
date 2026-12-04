@@ -1,6 +1,7 @@
 package com.exanthiax.ecominions.minions.service
 
 import com.exanthiax.ecominions.api.event.MinionUpgradeEvent
+import com.exanthiax.ecominions.api.event.MinionUpgradeToggleEvent
 import com.exanthiax.ecominions.core.event.RecordingEventDispatcher
 import com.exanthiax.ecominions.libreforge.MinionTriggerDispatch
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
@@ -8,7 +9,6 @@ import com.exanthiax.ecominions.minions.model.MinionState
 import com.exanthiax.ecominions.upgrades.model.TierCost
 import com.exanthiax.ecominions.upgrades.model.Upgrade
 import com.exanthiax.ecominions.upgrades.model.UpgradeTier
-import com.willfp.libreforge.conditions.ConditionList
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
@@ -17,8 +17,10 @@ import io.mockk.verify
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import wiki.ecohub.rules.condition.ConditionList
 
 class MinionUpgradeServiceTest {
 
@@ -144,11 +146,11 @@ class MinionUpgradeServiceTest {
         val (service, minionService) = service()
         val owned = MinionState(definition = type).withUpgrade("speed", 1)
 
-        assertTrue(service.toggle(minion(owned), speed))
+        assertTrue(service.toggle(null, minion(owned), speed))
         verify { minionService.updateState(any(), owned.withUpgradeDisabled("speed", true)) }
 
         val disabled = owned.withUpgradeDisabled("speed", true)
-        assertTrue(service.toggle(minion(disabled), speed))
+        assertTrue(service.toggle(null, minion(disabled), speed))
         verify { minionService.updateState(any(), owned) }
     }
 
@@ -156,7 +158,7 @@ class MinionUpgradeServiceTest {
     fun `toggle needs an owned tier`() {
         val (service, minionService) = service()
 
-        assertFalse(service.toggle(minion(MinionState(definition = type)), speed))
+        assertFalse(service.toggle(null, minion(MinionState(definition = type)), speed))
         verify(exactly = 0) { minionService.updateState(any(), any()) }
     }
 
@@ -168,10 +170,38 @@ class MinionUpgradeServiceTest {
             name = "Speed",
             iconLookup = "sugar",
             tiers = speed.tiers,
-            toggleable = false
+            isToggleable = false
         )
 
-        assertFalse(service.toggle(minion(MinionState(definition = type).withUpgrade("speed", 1)), locked))
+        assertFalse(service.toggle(null, minion(MinionState(definition = type).withUpgrade("speed", 1)), locked))
         verify(exactly = 0) { minionService.updateState(any(), any()) }
+    }
+
+    @Test
+    fun `a cancelled toggle stays`() {
+        val (service, minionService) = service(RecordingEventDispatcher(allow = false))
+        val owned = MinionState(definition = type).withUpgrade("speed", 1)
+
+        assertFalse(service.setEnabled(player, minion(owned), speed, false))
+        verify(exactly = 0) { minionService.updateState(any(), any()) }
+    }
+
+    @Test
+    fun `enabling an enabled one fails`() {
+        val (service, _) = service()
+        val owned = MinionState(definition = type).withUpgrade("speed", 1)
+
+        assertFalse(service.setEnabled(null, minion(owned), speed, true))
+    }
+
+    @Test
+    fun `a toggle names its player`() {
+        val events = RecordingEventDispatcher()
+        val (service, _) = service(events)
+
+        service.toggle(player, minion(MinionState(definition = type).withUpgrade("speed", 1)), speed)
+
+        assertSame(player, events.last<MinionUpgradeToggleEvent>().player)
+        assertFalse(events.last<MinionUpgradeToggleEvent>().enabled)
     }
 }

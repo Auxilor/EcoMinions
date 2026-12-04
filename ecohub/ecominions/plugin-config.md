@@ -10,7 +10,7 @@ This is the server-wide config for EcoMinions, `config.yml`, found at `/plugins/
 ```yaml
 # EcoMinions main config
 
-# Worlds that EcoMinions should be disabled in
+# Worlds that EcoMinions should be disabled in.
 disabled-in-worlds: []
 
 limits:
@@ -19,9 +19,9 @@ limits:
   # inactive: the minion is placed, and the newest-placed minions over the limit stay idle until there is room.
   over-limit: prevent
   per-player:
-    enabled: true
-    default: 5
-    permission-overrides: true
+    enabled: true # If players have a cap on placed minions.
+    default: 5 # The cap for every player.
+    permission-overrides: true # If ecominions.limit.<number> can raise a player's cap.
   per-island:
     enabled: false # If islands have a cap on placed minions. Needs an island plugin.
     default: 10 # The cap for every island.
@@ -37,54 +37,40 @@ islands:
   privileges: true # If island ranks decide who may place, use and pick up minions. Needs an island plugin.
   active-while-member-online: false # If a minion on an island keeps working while any island member is online, not only its owner.
 
+# A minion is idle while its owner is offline or its chunk is unloaded.
+# When it wakes up, the idle time is simulated and paid out in one go.
 unloaded-calculation:
-  enabled: true
-  # Multiplier applied to offline drops relative to live mining.
-  # 1.0 = full parity, 0.75 = 75% of live rate while offline.
-  offline-efficiency: 1.0
+  enabled: true # If idle time is paid out at all.
+  offline-efficiency: 1.0 # Multiplier on simulated drops. 1.0 is the live rate, 0.75 is 75% of it.
 
 sell-pricing:
-  # Pull sell prices from EcoShop for any material with no explicit price in a
-  # minion's sell-prices section. Requires EcoShop to be installed.
-  auto-from-ecoshop: true
-  # Scales EcoShop-sourced prices only. Explicit sell-prices are never scaled.
-  sell-price-multiplier: 1.0
+  auto-from-ecoshop: true # If items with no sell-prices entry use the EcoShop sell price. Needs EcoShop.
+  sell-price-multiplier: 1.0 # Scales EcoShop prices only. A minion's own sell-prices are never scaled.
 
 minion:
-  # Hologram offset above the minion (Y axis blocks)
-  hologram-offset: 1.6
-  # How often (in ticks) to refresh the hologram contents
-  hologram-refresh-ticks: 20
-  # The colour behind the hologram text: default, transparent or a quoted ARGB
-  # hex such as "80FF0000", where the first two digits are the opacity.
-  hologram-background: default
-  # Sets the invulnerable flag on the minion's armour stand. Minions always
-  # ignore damage, whatever this is set to.
-  invulnerable: true
+  hologram-offset: 1.6 # How far above the minion the hologram floats, in blocks.
+  hologram-refresh-ticks: 20 # How often the hologram updates, in ticks.
+  hologram-background: default # The colour behind the hologram text: default, transparent or a quoted ARGB hex such as "80FF0000".
+  invulnerable: true # If the minion's armour stand cannot be damaged.
 
-  # Block regen visual: replace block with cobblestone briefly during regen?
-  # If false, block disappears entirely until regen tick.
-  show-regen-marker: true
-  # Block to place when a minion is picked up and regen markers haven't fired yet.
-  # Replaces any cobblestone regen markers left behind. Use AIR to simply remove them.
-  regen-marker-fallback-block: AIR
+  show-regen-marker: true # If a block waiting to regenerate shows as cobblestone. If false, it is air until it regenerates.
+  regen-marker-fallback-block: AIR # Replaces any cobblestone markers left when a minion is picked up.
 
   # What happens to the blocks a minion placed (seeded ores and crops, saplings,
-  # grown trees and the water it laid) when it is picked up or removed:
-  #   mine  - they stay in the world for players to mine
-  #   clear - they are removed, unless a player has since replaced them
+  # grown trees and the water it laid) when it is picked up or removed.
+  # mine: they stay in the world for players to mine.
+  # clear: they are removed, unless a player has since replaced them.
   seeded-blocks-on-pickup: mine
 
-  # Upper bound on any minion type's storage-slots and max-storage-slots.
-  # Minion storage is virtual and is never opened as a chest, so this is a
-  # sanity guard against typos, not a Minecraft limit. Raise it if your types
-  # need more.
+  # The most storage-slots and max-storage-slots any minion can have.
+  # Minion storage is never opened as a chest, so this only guards against
+  # typos. Raise it if your minions need more.
   hard-slot-cap: 54
 
   xp:
     # Where the XP a minion earns goes.
-    # store - kept on the minion and claimed from its menu.
-    # orb - dropped as an orb at the minion.
+    # store: kept on the minion and claimed from its menu.
+    # orb: dropped as an orb at the minion.
     mode: store
 
 # Players with ecominions.rename can right-click their minion with a named name tag to rename it.
@@ -93,7 +79,7 @@ rename:
   max-length: 32 # The longest name a minion can have, in visible characters.
 
 # The layout of each menu.
-# A button's item and location are set here, and its name and lore in lang.yml.
+# A button's item and location are set here, and its name and lore in the language file.
 # A location is a row and a column, counted from the top left corner, which is row 1, column 1.
 # An area is the rectangle from its top-left slot to its bottom-right slot.
 # If you change rows, move the locations and areas so they still fit in the menu.
@@ -123,7 +109,7 @@ gui:
         row: 1
         column: 5
       locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
-    storage-area: # Where the stored items are shown. Empty slots show the filler item from lang.yml.
+    storage-area: # Where the stored items are shown. Empty slots show the filler item from the language file.
       top-left:
         row: 2
         column: 2
@@ -307,7 +293,7 @@ Every limit counts the minions of the minion's owner, whoever places it. `limits
 | `prevent` | The placement is refused with a message. Minions already placed keep working if a cap is lowered. |
 | `inactive` | The minion is placed, but the newest-placed minions over a limit stay idle and earn nothing until there is room. Picking one up lets the next one start. Lowering a cap idles the newest extra minions. |
 
-A minion idled by one limit does not use up room under the other player limits. Idle minions show `hologram.limited` in `lang.yml`, and their menu has a limits button that says which limit holds them back.
+A minion idled by one limit does not use up room under the other player limits. Idle minions show `hologram.limited` in your language file, and their menu has a limits button that says which limit holds them back.
 
 ### Islands
 
@@ -349,14 +335,14 @@ Both permissions are off by default, so they can be sold as a rank perk. Only th
 
 ### Menus
 
-Each menu has a `title` and `rows`: `main` is a minion's menu, `upgrade-list` its upgrades, `upgrade` one upgrade's tiers, `cost-select` the payment chooser, and `type-select` the minion browser opened by `/minions`. Button names and lore live in `lang.yml`. Everything else about the layout is set here.
+Each menu has a `title` and `rows`: `main` is a minion's menu, `upgrade-list` its upgrades, `upgrade` one upgrade's tiers, `cost-select` the payment chooser, and `type-select` the minion browser opened by `/minions`. Button names and lore live in your language file. Everything else about the layout is set here.
 
 | Key | Menus | What it controls |
 |---|---|---|
 | `mask` | all | The background. `items` is a list of items, and each digit in `pattern` places the item at that position in the list. `0` leaves the slot empty. `type-select` ships with an empty background. |
 | `custom-slots` | all | Extra items placed in the menu, each with an `item`, a `location` and optional click actions. A custom slot replaces a built-in item in the same slot, except the page buttons in `type-select`, which stay on top. |
 | `title-item` | `main`, `upgrade` | The item at the top. In `upgrade` only its location can be changed, because it shows the upgrade's own icon. |
-| `storage-area` | `main` | Where the minion's stored items are shown. Left-clicking a stored item with an empty cursor moves one stack of it into the player's inventory. The hint under each stored item is `gui.main.storage-item.withdraw-lore` in `lang.yml`, shown whatever `storage-display` is set to. Empty slots show `gui.filler.material` from `lang.yml`. On minions that players fill (breeders and feeders) they show `gui.input-filler` instead, whose `%accepted%` placeholder lists the items or fuels the minion takes. |
+| `storage-area` | `main` | Where the minion's stored items are shown. Left-clicking a stored item with an empty cursor moves one stack of it into the player's inventory. The hint under each stored item is `gui.main.storage-item.withdraw-lore` in your language file, shown whatever `storage-display` is set to. Empty slots show `gui.filler.material` from your language file. On minions that players fill (breeders and feeders) they show `gui.input-filler` instead, whose `%accepted%` placeholder lists the items or fuels the minion takes. |
 | `collect-all`, `limit`, `fuel`, `pickup`, `stored-xp`, `upgrades`, `info` | `main` | The minion's buttons. While fuel burns, the fuel button shows that fuel's item. `limit` only shows when a limit is on, and its item cannot be changed. |
 | `drop-all` | `main` | Drops every stored item on the ground at the player's feet, for servers where a plugin stores picked up items. Set `enabled: true` to show it. Collector minions never show it. It sits in row 6, column 1, so move it if a custom slot uses that position. |
 | `type-area` | `type-select` | Where the minions are shown. Minions that do not fit go on the next page. |

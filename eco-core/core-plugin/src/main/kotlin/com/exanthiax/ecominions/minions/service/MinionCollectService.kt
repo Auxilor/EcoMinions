@@ -1,5 +1,6 @@
 package com.exanthiax.ecominions.minions.service
 
+import com.exanthiax.ecominions.api.event.MinionExperienceClaimEvent
 import com.exanthiax.ecominions.api.event.MinionExtractEvent
 import com.exanthiax.ecominions.core.event.EventDispatcher
 import org.bukkit.entity.Player
@@ -72,15 +73,18 @@ class MinionCollectService(
     }
 
     /**
-     * Gives [player] the XP [minion] has stored, and empties the store.
+     * Gives [player] the XP [minion] has stored, and empties the store. Fires `MinionExperienceClaimEvent`;
+     * a listener may change the amount.
      *
      * @return How much was given.
      */
     fun claimExperience(player: Player, minion: Minion): Int {
-        val amount = minion.state.storedExperience
-        if (amount <= 0) {
+        val stored = minion.state.storedExperience
+        val event = MinionExperienceClaimEvent(minion, player, stored)
+        if (stored <= 0 || !events.dispatch(event)) {
             return 0
         }
+        val amount = event.amount.coerceAtLeast(0)
         minion.state = minion.state.withStoredExperience(0)
         player.giveExp(amount)
         repository.save(minion)

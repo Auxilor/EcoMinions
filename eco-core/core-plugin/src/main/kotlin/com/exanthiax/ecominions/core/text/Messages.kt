@@ -2,10 +2,10 @@ package com.exanthiax.ecominions.core.text
 
 import com.exanthiax.ecominions.core.placeholders.TemplateContext
 import com.exanthiax.ecominions.core.placeholders.TemplateRenderer
-import com.willfp.eco.core.config.interfaces.Config
+import wiki.ecohub.config.Config
 
 /**
- * Reads admin-authored text out of `lang.yml` and renders it.
+ * Reads admin-authored text out of the language file and renders it.
  *
  * The only route from a lang path to a finished string; edges never format text
  * themselves.
@@ -20,11 +20,11 @@ class Messages(
     fun lines(path: String, context: TemplateContext = TemplateContext.EMPTY): List<String> =
         renderer.render(lang.getStrings(path), context)
 
-    /** Renders text that came from somewhere other than `lang.yml`, e.g. a menu title. */
+    /** Renders text that came from somewhere other than the language file, e.g. a menu title. */
     fun render(text: String, context: TemplateContext = TemplateContext.EMPTY): String =
         renderer.render(text, context)
 
-    /** @return Whether `lang.yml` defines [path], so optional buttons and lines can be left out. */
+    /** @return Whether the language file defines [path], so optional buttons and lines can be left out. */
     fun has(path: String): Boolean = lang.has(path)
 
     /** Unrendered text, for callers that need the raw template. */

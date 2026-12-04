@@ -11,4 +11,4 @@ val Minion.storage: MinionStorage
 
 /** @return Whether this minion was removed. */
 fun Minion.destroy(cause: DestroyCause = DestroyCause.API): Boolean =
-    EcoMinionsApi.get().minions().destroy(this, cause)
+    EcoMinionsApi.get().placement().destroy(this, cause)

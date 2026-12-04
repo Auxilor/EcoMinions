@@ -6,7 +6,6 @@ import com.exanthiax.ecominions.api.menu.MinionMenuType
 import com.exanthiax.ecominions.core.config.SettingsHolder
 import com.exanthiax.ecominions.core.event.EventDispatcher
 import com.exanthiax.ecominions.core.placeholders.TemplateContext
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.core.text.Messages
 import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionUpgradeService
@@ -19,19 +18,19 @@ import com.exanthiax.ecominions.upgrades.model.Upgrade
 import com.exanthiax.ecominions.upgrades.model.UpgradeMenuSettings
 import com.exanthiax.ecominions.upgrades.model.UpgradeTier
 import com.exanthiax.ecominions.upgrades.service.UpgradeService
-import com.willfp.eco.core.gui.SlotLocation
-import com.willfp.eco.core.gui.addCustomSlots
-import com.willfp.eco.core.gui.component.addComponent
-import com.willfp.eco.core.gui.getSlotLocations
-import com.willfp.eco.core.gui.menu
-import com.willfp.eco.core.gui.onClose
-import com.willfp.eco.core.gui.slot
-import com.willfp.eco.core.gui.slot.Slot
-import com.willfp.eco.core.items.Items
-import com.willfp.eco.util.toNumeral
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.game.entity.isReachableOrWarn
+import wiki.ecohub.game.item.Items
+import wiki.ecohub.math.toNumeral
+import wiki.ecohub.modules.menus.SlotLocation
+import wiki.ecohub.modules.menus.addCustomSlots
+import wiki.ecohub.modules.menus.component.addComponent
+import wiki.ecohub.modules.menus.getSlotLocations
+import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.slot.Slot
 
 /** One upgrade's tier ladder, and the buy action for the next rung. */
 class UpgradeMenu(
@@ -41,8 +40,7 @@ class UpgradeMenu(
     private val upgrades: UpgradeService,
     private val purchases: MinionUpgradeService,
     private val costSelect: CostSelectMenu,
-    private val events: EventDispatcher,
-    private val regions: Regions
+    private val events: EventDispatcher
 ) {
     /** Set by the composition root: where the back button leads. */
     var onBack: ((Player, Minion) -> Unit)? = null
@@ -88,7 +86,7 @@ class UpgradeMenu(
     }
 
     private fun titleItem(upgrade: Upgrade, context: TemplateContext): ItemStack {
-        val item = Items.lookup(upgrade.iconLookup).item.clone()
+        val item = Items.lookup(upgrade.iconLookup).getItem().clone()
         item.itemMeta?.let { meta ->
             meta.setDisplayName(messages.line("gui.upgrade.title-item.name", context))
             meta.lore = messages.lines("gui.upgrade.title-item.lore", context)
@@ -143,7 +141,7 @@ class UpgradeMenu(
         when (tier.costs.size) {
             0 -> player.sendMessage(messages.line("messages.no-payment-method"))
             1 -> {
-                if (!regions.ownsOrWarn(minion.entity, MENU_ACTION)) {
+                if (!minion.entity.isReachableOrWarn(MENU_ACTION)) {
                     return
                 }
                 val result = purchases.purchase(player, minion, upgrade, tier, tier.costs.first())
@@ -154,9 +152,9 @@ class UpgradeMenu(
         }
     }
 
-    /** Switches an owned [upgrade] on or off. @return Whether it changed. */
-    fun toggle(minion: Minion, upgrade: Upgrade): Boolean =
-        regions.ownsOrWarn(minion.entity, TOGGLE_ACTION) && purchases.toggle(minion, upgrade)
+    /** Switches an owned [upgrade] on or off for [player]. @return Whether it changed. */
+    fun toggle(player: Player, minion: Minion, upgrade: Upgrade): Boolean =
+        minion.entity.isReachableOrWarn(TOGGLE_ACTION) && purchases.toggle(player, minion, upgrade)
 
     /** Tells [player] how buying [tier] went, and reopens the upgrade after a purchase. */
     fun finishPurchase(

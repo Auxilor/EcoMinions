@@ -7,34 +7,43 @@ import com.exanthiax.ecominions.minions.integration.MinionPlaceholders
 import com.exanthiax.ecominions.minions.model.MinionSettings
 import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionActivityService
-import com.willfp.eco.core.Prerequisite
-import com.willfp.eco.util.StringUtils
-import net.kyori.adventure.text.Component
-import org.bukkit.Color
-import org.bukkit.entity.Display
-import org.bukkit.entity.TextDisplay
+import wiki.ecohub.provider.hologram.HologramManager
+import wiki.ecohub.provider.hologram.HologramOptions
 
-/** The floating label above a minion. */
+/**
+ * The floating label above a minion: an eco hologram, sent to nearby players as packets, so it
+ * follows the minion without a real entity to lose on a chunk unload or orphan on a crash.
+ */
 class MinionHologram(
     private val messages: Messages,
     private val settings: SettingsHolder<MinionSettings>,
     private val activity: MinionActivityService
 ) {
-    /**
-     * Folia has no synchronous teleport, so the label is moved with `teleportAsync` there.
-     *
-     * A label removed with its chunk is spawned again rather than moved, or the
-     * minion would carry a dead label and show none.
-     */
     fun refresh(minion: Minion) {
-        val display = minion.hologram?.takeIf { it.isValid } ?: spawn(minion) ?: return
-        if (Prerequisite.HAS_FOLIA.isMet) {
-            display.teleportAsync(anchorOf(minion))
-        } else {
-            display.teleport(anchorOf(minion))
+        val background = settings.value.hologramBackground
+        val existing = minion.hologram
+
+        if (existing != null && minion.hologramBackground == background) {
+            existing.setContents(linesFor(minion))
+            existing.setLocation(anchorOf(minion))
+            return
         }
-        display.text(StringUtils.toComponent(textFor(minion)))
-        display.backgroundColor = Color.fromARGB(settings.value.hologramBackground)
+
+        existing?.remove()
+
+        if (minion.entity.isDead) {
+            minion.hologram = null
+            return
+        }
+
+        minion.hologram = HologramManager.createHologram(
+            anchorOf(minion),
+            HologramOptions.builder()
+                .contents(linesFor(minion))
+                .backgroundColor(background)
+                .build()
+        )
+        minion.hologramBackground = background
     }
 
     fun remove(minion: Minion) {
@@ -42,26 +51,10 @@ class MinionHologram(
         minion.hologram = null
     }
 
-    private fun spawn(minion: Minion): TextDisplay? {
-        if (minion.entity.isDead) {
-            return null
-        }
-        val display = minion.entity.world.spawn(anchorOf(minion), TextDisplay::class.java) { textDisplay ->
-            // Never looked up by identity - always re-spawned from minion.hologram in
-            // memory. Persisting it just leaves an orphan behind on an ungraceful
-            // stop (crash, kill), which stacks up over repeated restarts.
-            textDisplay.isPersistent = false
-            textDisplay.billboard = Display.Billboard.CENTER
-            textDisplay.text(Component.empty())
-        }
-        minion.hologram = display
-        return display
-    }
-
     private fun anchorOf(minion: Minion) =
         minion.entity.location.clone().add(0.0, settings.value.hologramOffset, 0.0)
 
-    private fun textFor(minion: Minion): String {
+    private fun linesFor(minion: Minion): List<String> {
         val context = TemplateContext.of(MinionPlaceholders.MINION to minion)
         val lines = mutableListOf(
             messages.line("hologram.line-1", context),
@@ -72,23 +65,16 @@ class MinionHologram(
             .takeWhile { messages.has(it) }
             .forEach { lines += messages.line(it, context) }
 
-        if (activity.isLimited(minion)) {
-            lines += messages.line("hologram.limited", context)
-            return lines.joinToString("\n")
-        }
-
-        if (!activity.isActive(minion)) {
-            lines += messages.line("hologram.idle", context)
-            return lines.joinToString("\n")
-        }
-
-        when {
-            minion.animation == Minion.AnimationState.FULL -> lines += messages.line("hologram.full", context)
+        val status = when {
+            activity.isLimited(minion) -> "hologram.limited"
+            !activity.isActive(minion) -> "hologram.idle"
+            minion.animation == Minion.AnimationState.FULL -> "hologram.full"
             minion.animation == Minion.AnimationState.BLOCKED || minion.blockedReason != Minion.NO_TARGET ->
-                lines += messages.line(statusPath(minion), context)
+                statusPath(minion)
+            else -> null
         }
 
-        return lines.joinToString("\n")
+        return lines + listOfNotNull(status?.let { messages.line(it, context) })
     }
 
     /** A reason with no lang line falls back to the original "No Blocks to Mine" text. */

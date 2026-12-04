@@ -6,7 +6,6 @@ import com.exanthiax.ecominions.api.menu.MinionMenuType
 import com.exanthiax.ecominions.core.config.SettingsHolder
 import com.exanthiax.ecominions.core.event.EventDispatcher
 import com.exanthiax.ecominions.core.placeholders.TemplateContext
-import com.exanthiax.ecominions.core.scheduling.Regions
 import com.exanthiax.ecominions.core.text.Messages
 import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionUpgradeService
@@ -15,13 +14,13 @@ import com.exanthiax.ecominions.upgrades.model.TierCost
 import com.exanthiax.ecominions.upgrades.model.Upgrade
 import com.exanthiax.ecominions.upgrades.model.UpgradeMenuSettings
 import com.exanthiax.ecominions.upgrades.model.UpgradeTier
-import com.willfp.eco.core.gui.addCustomSlots
-import com.willfp.eco.core.gui.menu
-import com.willfp.eco.core.gui.onClose
-import com.willfp.eco.core.gui.slot
-import com.willfp.eco.core.gui.slot.Slot
 import org.bukkit.Material
 import org.bukkit.entity.Player
+import wiki.ecohub.game.entity.isReachableOrWarn
+import wiki.ecohub.modules.menus.addCustomSlots
+import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.slot.Slot
 
 /** Shown when a tier can be paid for in more than one way. */
 class CostSelectMenu(
@@ -29,8 +28,7 @@ class CostSelectMenu(
     private val messages: Messages,
     private val chrome: MenuChrome,
     private val purchases: MinionUpgradeService,
-    private val events: EventDispatcher,
-    private val regions: Regions
+    private val events: EventDispatcher
 ) {
     /** Set by the composition root: announces a purchase attempt and reopens the upgrade on success. */
     var onResult: ((Player, Minion, Upgrade, UpgradeTier, MinionUpgradeService.Result) -> Unit)? = null
@@ -91,7 +89,7 @@ class CostSelectMenu(
 
         return slot(item) {
             onLeftClick { _, _ ->
-                if (!regions.ownsOrWarn(minion.entity, MENU_ACTION)) {
+                if (!minion.entity.isReachableOrWarn(MENU_ACTION)) {
                     return@onLeftClick
                 }
                 val result = purchases.purchase(player, minion, upgrade, tier, cost)

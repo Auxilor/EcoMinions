@@ -1,0 +1,237 @@
+# Turkish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  # EcoMinions messages are written in full, so the prefix is only a colour reset.
+  # eco needs prefix, no-permission and not-player, and adds the prefix to the
+  # two messages below, which it sends itself.
+  prefix: "&r"
+  no-permission: "&cBunu yapmaya iznin yok."
+  not-player: "&cBu komut yalnızca bir oyuncu tarafından kullanılabilir."
+  placed: "&aMinyon yerleştirildi!"
+  picked-up: "&7Minyon toplandı."
+  limit-reached-player: "&cMinyon sınırına ulaştın (&e%limit%&c)."
+  limit-reached-island: "&cBu ada minyon sınırına ulaştı (&e%limit%&c)."
+  limit-reached-type: "&c%type% minyon sınırına ulaştın (&e%limit%&c)."
+  limit-reached-minion: "&c%minion_name% sınırına ulaştın (&e%limit%&c)."
+  placed-inactive: "&eBu minyon %limit_name% sınırını aşıyor, bu yüzden yer açılana kadar etkin olmayacak."
+  world-disabled: "&cMinyonlar bu dünyada devre dışı."
+  cannot-place-here: "&cBuraya minyon yerleştiremezsin."
+  not-owner: "&cBu minyonun sahibi sen değilsin."
+  no-island-permission: "&cBu adada bunu yapmaya iznin yok."
+  no-such-type: "&c&e%id%&c kimlikli bir minyon türü yok."
+  no-such-player: "&c&e%name%&c adında bir oyuncu yok."
+  reloaded: "%time%ms içinde yeniden yüklendi! %count% minyon türü yüklendi."
+  give-success: "&a&e%player% &aadlı oyuncuya 1x &e%type%&a verildi."
+  remove-success: "&a&e%player%&a adlı oyuncunun &e%count% &aminyonu kaldırıldı."
+  info-no-target: "&cBir minyona bakmıyorsun."
+  info-header: "&e%minion_name% &7(Sv. %level%) &8| &7Sahibi: &f%owner%"
+  inventory-full: "&cEnvanterin dolu!"
+  collected: "&a&e%count% &aeşya toplandı."
+  dropped: "&a&e%count% &aeşya yere atıldı."
+  claimed-xp: "&a&e%amount% &aXP alındı."
+  no-stored-xp: "&cBu minyonda biriken XP yok."
+  upgrade-purchased: "&a&e%upgrade% &a&e%tier%&a. kademeye yükseltildi."
+  upgrade-cant-afford: "&cBu yükseltmeye paran yetmiyor."
+  upgrade-conditions-not-met: "&cBu yükseltmeyi satın almak için gereken koşulları karşılamıyorsun."
+  upgrade-already-max: "&cBu yükseltme zaten en yüksek kademede."
+  no-payment-method: "&cGeçerli bir ödeme seçeneği yok."
+  no-fuel: "&cEnvanterinde hiç yakıt yok."
+  input-not-accepted: "&cBu minyon o eşyayı kabul etmiyor."
+  input-storage-full: "&cBu minyonun deposu dolu."
+  fuel-applied: "&a&e%count%x %fuel_name%&a ile yakıt verildi."
+  level-up: "&a&e%minion_name% &aminyonun &e%level%&a. seviyeye ulaştı!"
+  rename-success: "&aMinyonunun adı &f%minion_name%&a olarak değiştirildi."
+  rename-no-permission: "&cMinyonları yeniden adlandırma iznin yok."
+  rename-too-long: "&cBu ad çok uzun. En fazla &e%max% &ckarakter olabilir."
+
+infinity: "&7∞"
+
+hologram:
+  line-1: "&f%minion_name%"
+  line-2: "&7Seviye &e%level%"
+  # Uncomment for a progress line on levelling minions.
+  # line-3: "&7XP &e%xp%&7/&e%xp_required% &8(&7%progress%%&8)"
+  full: "&c&lENVANTER DOLU"
+  no-target: "&e&l%diameter%x%height%x%diameter% Alanda Kazılacak Blok Yok"
+  nothing-to-collect: "&e&l%diameter%x%height%x%diameter% Alanda Toplanacak Bir Şey Yok"
+  no-mobs: "&e&l%diameter%x%height%x%diameter% Alanda Yaratık Yok"
+  no-water: "&e&l%diameter%x%height%x%diameter% Alanda Su Yok"
+  nothing-to-feed: "&e&l%diameter%x%height%x%diameter% Alanda Beslenecek Bir Şey Yok"
+  no-fuel-stored: "&e&lDepoda Yakıt Yok"
+  nothing-to-breed: "&e&l%diameter%x%height%x%diameter% Alanda Üretilecek Bir Şey Yok"
+  no-food-stored: "&e&lDepoda Yiyecek Yok"
+  pen-full: "&e&lAğıl Dolu"
+  idle: "&7&lBEKLEMEDE &8- &7Sahibi çevrimdışı"
+  limited: "&c&lETKİN DEĞİL &8- &7%limit_name% sınırı aşıldı"
+
+limit-names:
+  player: "toplam"
+  island: "ada"
+
+gui:
+  main:
+    title-item:
+      name: "&f%minion_name% &7(Sv. %level%)"
+      lore:
+        - "&7Tür: &f%kind%"
+        - "&7Sahibi: &f%owner%"
+    storage-item:
+      name: "&f%item_name% &7x %count%"
+      lore:
+        - "&7Miktar: &f%count%"
+      withdraw-lore:
+        - ""
+        - "&eBir yığın almak için tıkla"
+    collect-all:
+      name: "&aHepsini Topla &8(%used%&8/&7%total% yuva&8)"
+      lore:
+        - "&7Tüm eşyaları envanterine"
+        - "&7almak için tıkla."
+    drop-all:
+      name: "&cHepsini At &8(%used%&8/&7%total% yuva&8)"
+      lore:
+        - "&7Tüm eşyaları ayaklarının"
+        - "&7dibine atmak için tıkla."
+    pickup:
+      name: "&cMinyonu Topla"
+      lore:
+        - "&7Bu minyonu kaldırır ve"
+        - "&7sana eşya olarak geri verir."
+    fuel:
+      name: "&6Yakıt"
+      idle-lore:
+        - "&7Etkin yakıt yok."
+        - "&7Envanterinden bir yakıt"
+        - "&7vermek için tıkla."
+        - "&7Hepsini vermek için Shift-tıkla."
+        - "&7Ya da buraya bir yığın bırak."
+      active-lore:
+        - "&7Etkin: &f%fuel_name%"
+        - "&7Hız: &f%multiplier%"
+        - "&7Kalan: &f%seconds%s"
+        - ""
+        - "&7Bir tane daha vermek için tıkla."
+        - "&7Hepsini vermek için Shift-tıkla."
+        - "&7Ya da buraya bir yığın bırak."
+    stored-xp:
+      name: "&aBiriken XP: &f%stored_experience%"
+      lore:
+        - "&7Almak için tıkla."
+    info:
+      name: "&bMinyon Bilgisi"
+      lore:
+        - "&7Hız: &f%speed%"
+        - "&7Verim: &f%efficiency%"
+        - "&7Yarıçap: &f%radius%"
+        - "&7Yükseklik: &f%height%"
+        - "&7Kapasite: &f%capacity%"
+    limit:
+      name: "&eSınırlar"
+      status-active: "&a&lÇalışıyor"
+      status-limited: "&c&lEtkin Değil"
+      active-lore:
+        - "%limit_status%"
+        - ""
+        - "&7%minion_name%: &f%minion_count%&7/&f%minion_limit%"
+        - "&7%kind%: &f%type_count%&7/&f%type_limit%"
+        - "&7Toplam: &f%player_count%&7/&f%player_limit%"
+      limited-lore:
+        - "%limit_status%"
+        - "&7%limit_name% sınırını aşıyor"
+        - "&7(&f%limit_count%&7/&f%limit_max%&7)."
+        - ""
+        - "&7Buna yer açmak için"
+        - "&7başka bir minyonu topla."
+    upgrades-button:
+      name: "&eYükseltmeler"
+      lore:
+        - "&7Tüm yükseltmeleri görmek için tıkla."
+    upgrade-button:
+      name: "&e%upgrade_name% &7(Kademe %tier%/%max_tier%)"
+      lore:
+        - "&7Sonraki: &f%next_cost%"
+        - "%multi_pay_indicator%"
+        - ""
+        - "&7Yükseltmek için tıkla"
+      enabled-lore:
+        - "&7Kapatmak için sağ tıkla"
+      disabled-lore:
+        - "&cKapalı"
+        - "&7Açmak için sağ tıkla"
+      cost-separator: " &7veya &f"
+      maxed: "&aEn Üst Seviye"
+    multi-pay-indicator: "&8(Birden fazla ödeme seçeneği)"
+
+  upgrade:
+    title-item:
+      name: "&e%upgrade_name%"
+      lore:
+        - "&7Mevcut kademe: &e%tier%/%max_tier%"
+    tier:
+      current-prefix: "&a&l✓ "
+      next-prefix: "&e&l▶ "
+      locked-prefix: "&7"
+      cost-line: "&8 - &7%cost%"
+      stat-delta-line: "&7Etki: &f%delta%"
+    back:
+      name: "&fGeri"
+
+  type-select:
+    title-item:
+      name: "&f%type_name%"
+      lore:
+        - "&7Hedef: &f%targets%"
+        - "&7Hız: &f%speed%"
+        - "&7Kapasite: &f%capacity%"
+    previous-page:
+      name: "&fÖnceki Sayfa"
+    next-page:
+      name: "&fSonraki Sayfa"
+
+  cost-select:
+    option:
+      name: "&e%display%"
+      lore:
+        - "%status%"
+      affordable: "&a&lÖdemek için tıkla"
+      not-affordable: "&c&lYetersiz"
+
+  filler:
+    material: "black_stained_glass_pane"
+    name: " "
+
+  input-filler: # Empty storage slots on minions that players fill, such as breeders and feeders.
+    material: "lime_stained_glass_pane"
+    name: "&aEşyaları buraya koy"
+    lore:
+      - "&7Eklemek için imlecinde bir eşyayla tıkla."
+      - "&7Kabul eder: &f%accepted%"
+
+action-bar:
+  interact: "&f%minion_name% &7Sv. %level% &8| &7Envanter &f%used%&7/&f%total%"
+
+configs:
+  config:
+    gui:
+      main:
+        title: "&8%minion_name% &8(&7Sv. %level%&8)"
+      upgrade:
+        title: "&8Yükseltme: &f%upgrade_name%"
+      type-select:
+        title: "&8Bir Minyon Seç"
+      upgrade-list:
+        title: "&8Yükseltmeler: &f%minion_name%"
+      cost-select:
+        title: "&8Ödeme Seç"
