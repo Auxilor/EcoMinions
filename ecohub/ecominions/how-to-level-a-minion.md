@@ -140,7 +140,7 @@ A minion can level up while its owner is offline. Effects that act on the player
 :::
 
 :::info
-EcoMinions also sends the owner the `messages.level-up` message from `lang.yml` on every level up, if they are online. Edit or empty it there.
+EcoMinions also sends the owner the `messages.level-up` message from `lang.yml` on every level up, if they are online. It can use `%minion_name%`, `%level%` and `%level_numeral%`. Edit it there, or set it to `""` to turn it off.
 :::
 
 ## Internal placeholders

@@ -144,6 +144,7 @@ import com.willfp.eco.core.data.keys.PersistentDataKeyType
 import com.willfp.eco.core.integrations.antigrief.AntigriefManager
 import com.willfp.eco.core.integrations.model.ModelManager
 import com.willfp.eco.core.items.Items
+import com.willfp.eco.util.toNumeral
 import com.willfp.libreforge.loader.LibreforgePlugin
 import com.willfp.libreforge.loader.configs.ConfigCategory
 import org.bukkit.Bukkit
@@ -223,15 +224,17 @@ class EcoMinionsPlugin : LibreforgePlugin() {
         onLevelChanged = { minion -> minionService.onLevelChanged(minion) },
         events = events,
         notifyLevelUp = { minion, level ->
-            minion.ownerPlayer()?.sendMessage(
-                messages.line(
-                    "messages.level-up",
-                    TemplateContext.of(
-                        "minion_name" to minion.state.name,
-                        "level" to level
-                    )
+            val message = messages.line(
+                "messages.level-up",
+                TemplateContext.of(
+                    "minion_name" to minion.state.name,
+                    "level" to level,
+                    "level_numeral" to level.toNumeral()
                 )
             )
+            if (message.isNotBlank()) {
+                minion.ownerPlayer()?.sendMessage(message)
+            }
         }
     )
     private val triggerDispatch = MinionTriggerDispatch(xpService)
