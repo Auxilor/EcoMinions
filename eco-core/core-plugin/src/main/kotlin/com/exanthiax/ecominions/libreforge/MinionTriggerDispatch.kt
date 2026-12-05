@@ -173,14 +173,11 @@ class MinionTriggerDispatch(
         return leftovers
     }
 
-    /**
-     * Dispatches [TriggerMinionFuelStart] for [fuelId].
-     *
-     * Goes straight to the trigger, as it always has, so XP gain does not see it.
-     */
+    /** Dispatches [TriggerMinionFuelStart] for [fuelId]. */
     fun fuelStarted(minion: Minion, fuelId: String) {
-        TriggerMinionFuelStart.dispatch(
-            minion.toDispatcher(),
+        dispatch(
+            minion,
+            TriggerMinionFuelStart,
             TriggerData(
                 dispatcher = minion.toDispatcher(),
                 player = minion.ownerPlayer(),
@@ -190,14 +187,11 @@ class MinionTriggerDispatch(
         )
     }
 
-    /**
-     * Dispatches [TriggerMinionUpgrade] for [tier] of [upgradeId].
-     *
-     * Goes straight to the trigger, as it always has, so XP gain does not see it.
-     */
+    /** Dispatches [TriggerMinionUpgrade] for [tier] of [upgradeId]. */
     fun upgraded(minion: Minion, upgradeId: String, tier: Int) {
-        TriggerMinionUpgrade.dispatch(
-            minion.toDispatcher(),
+        dispatch(
+            minion,
+            TriggerMinionUpgrade,
             TriggerData(
                 dispatcher = minion.toDispatcher(),
                 player = minion.ownerPlayer(),
