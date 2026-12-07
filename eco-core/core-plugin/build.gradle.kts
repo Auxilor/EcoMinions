@@ -30,7 +30,7 @@ dependencies {
     compileOnly("com.willfp:EcoShop:2026.41.1")
     compileOnly("com.willfp:EcoItems:2026.41.1")
     compileOnly("com.bgsoftware:SuperiorSkyblockAPI:2026.3")
-    compileOnly("world.bentobox:bentobox:2.7.0")
+    compileOnly("world.bentobox:bentobox:3.25.1")
     compileOnly("com.iridium:IridiumSkyblock:4.1.5")
     compileOnly("com.github.angeschossen:LandsAPI:7.25.4") { isTransitive = false }
 
