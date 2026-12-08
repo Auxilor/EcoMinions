@@ -82,12 +82,11 @@ rename:
 # A button's item and location are set here, and its name and lore in the language file.
 # A location is a row and a column, counted from the top left corner, which is row 1, column 1.
 # An area is the rectangle from its top-left slot to its bottom-right slot.
-# If you change rows, move the locations and areas so they still fit in the menu.
-# A mask pattern needs exactly one line for each row, or the menu will not open.
+# A menu has one row for each line of its mask pattern.
+# If you add or remove pattern lines, move the locations and areas so they still fit in the menu.
 gui:
   main: # A minion's own menu.
     title: "&8%minion_name% &8(&7Lvl %level%&8)"
-    rows: 6
     storage-display: lore # How stored item counts are shown: title, lore or both.
     storage-slots: 9 # The most item types shown in the storage area, highest count first.
     show-stored-xp: true # If the stored XP button is shown.
@@ -166,7 +165,6 @@ gui:
       locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
   upgrade: # One upgrade's tiers.
     title: "&8Upgrade: &f%upgrade_name%"
-    rows: 6
     # The background. Each digit in pattern is the item at that position in items, and 0 is empty.
     mask:
       items:
@@ -199,7 +197,6 @@ gui:
       locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
   type-select: # The minion browser opened by /minions.
     title: "&8Choose a Minion"
-    rows: 6
     # The background, set on every page. Each digit in pattern is the item at that position in items, and 0 is empty.
     mask:
       items:
@@ -233,7 +230,6 @@ gui:
       locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
   upgrade-list: # A minion's upgrades.
     title: "&8Upgrades: &f%minion_name%"
-    rows: 6
     # The background. Each digit in pattern is the item at that position in items, and 0 is empty.
     mask:
       items:
@@ -261,7 +257,6 @@ gui:
       locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
   cost-select: # The payment chooser.
     title: "&8Choose Payment"
-    rows: 3
     # The background. Each digit in pattern is the item at that position in items, and 0 is empty.
     mask:
       items:
@@ -335,7 +330,7 @@ Both permissions are off by default, so they can be sold as a rank perk. Only th
 
 ### Menus
 
-Each menu has a `title` and `rows`: `main` is a minion's menu, `upgrade-list` its upgrades, `upgrade` one upgrade's tiers, `cost-select` the payment chooser, and `type-select` the minion browser opened by `/minions`. Button names and lore live in your language file. Everything else about the layout is set here.
+Each menu has a `title`, and one row for each line of its `mask.pattern`: `main` is a minion's menu, `upgrade-list` its upgrades, `upgrade` one upgrade's tiers, `cost-select` the payment chooser, and `type-select` the minion browser opened by `/minions`. Button names and lore live in your language file. Everything else about the layout is set here.
 
 | Key | Menus | What it controls |
 |---|---|---|
@@ -359,7 +354,7 @@ A button can also have `locations`, a list of `row` and `column` pairs. When it 
 An area is the rectangle from its `top-left` slot to its `bottom-right` slot.
 
 :::warning
-The shipped locations and areas fit the shipped `rows`. If you change `rows`, move them too, and give `mask.pattern` exactly one line for each row, or the menu will not open.
+The shipped locations and areas fit the shipped patterns. If you add or remove pattern lines, move them too.
 :::
 
 <hr/>
