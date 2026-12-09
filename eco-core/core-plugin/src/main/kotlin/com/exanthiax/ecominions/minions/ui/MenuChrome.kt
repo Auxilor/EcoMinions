@@ -7,11 +7,11 @@ import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.item.Items
-import wiki.ecohub.modules.menus.SlotLocation
+import wiki.ecohub.modules.menus.helper.SlotLocation
 import wiki.ecohub.modules.menus.component.ConfigButton
 import wiki.ecohub.modules.menus.component.PagedAreaComponent
 import wiki.ecohub.modules.menus.component.addPagedArea
-import wiki.ecohub.modules.menus.getFillerMask
+import wiki.ecohub.modules.menus.helper.getFillerMask
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.menu.MenuBuilder
 import wiki.ecohub.modules.menus.slot.Slot

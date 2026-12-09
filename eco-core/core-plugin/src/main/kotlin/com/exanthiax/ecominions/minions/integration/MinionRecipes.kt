@@ -4,7 +4,7 @@ import com.exanthiax.ecominions.minions.model.MinionState
 import com.exanthiax.ecominions.minions.service.MinionItemFactory
 import com.exanthiax.ecominions.minions.service.MinionService
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.modules.recipe.Recipes
+import wiki.ecohub.modules.recipe.crafting.Recipes
 import wiki.ecohub.modules.recipe.crafting.CraftingRecipe
 
 /**

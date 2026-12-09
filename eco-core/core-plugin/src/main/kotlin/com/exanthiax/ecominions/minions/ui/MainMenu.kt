@@ -20,14 +20,14 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.entity.isReachableOrWarn
 import wiki.ecohub.game.entity.player.giveOrDrop
-import wiki.ecohub.modules.menus.SlotLocation
-import wiki.ecohub.modules.menus.addCustomSlots
+import wiki.ecohub.modules.menus.helper.SlotLocation
+import wiki.ecohub.modules.menus.helper.addCustomSlots
 import wiki.ecohub.modules.menus.component.PagedAreaComponent
-import wiki.ecohub.modules.menus.getSlotLocations
-import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.helper.getSlotLocations
+import wiki.ecohub.modules.menus.helper.menu
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.menu.MenuBuilder
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.Slot
 
 /**

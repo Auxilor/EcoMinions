@@ -15,7 +15,7 @@ import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.entity.isReachableOrWarn
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.Slot
 
 /** The main menu's storage area slots and the buttons that empty the storage. */

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ViolationContext
-import wiki.ecohub.modules.progression.LevelCurve
+import wiki.ecohub.modules.progression.curve.LevelCurve
 
 /**
  * Exercises [LevellingLoader.readCurve] directly rather than [LevellingLoader.load]:

@@ -2,7 +2,7 @@ package com.exanthiax.ecominions.minions.integration
 
 import com.exanthiax.ecominions.minions.model.MenuSettings
 import wiki.ecohub.config.Config
-import wiki.ecohub.modules.menus.getGUIRows
+import wiki.ecohub.modules.menus.helper.getGUIRows
 
 /** Reads the `gui` section of `config.yml` into [MenuSettings]. */
 class MenuSettingsLoader(

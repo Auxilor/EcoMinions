@@ -18,10 +18,10 @@ import com.exanthiax.ecominions.upgrades.model.UpgradeMenuSettings
 import com.exanthiax.ecominions.upgrades.service.UpgradeService
 import org.bukkit.entity.Player
 import wiki.ecohub.game.item.Items
-import wiki.ecohub.modules.menus.addCustomSlots
+import wiki.ecohub.modules.menus.helper.addCustomSlots
 import wiki.ecohub.modules.menus.component.addComponent
-import wiki.ecohub.modules.menus.menu
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.menu
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.Slot
 
 /** Every upgrade a minion is allowed to buy. */

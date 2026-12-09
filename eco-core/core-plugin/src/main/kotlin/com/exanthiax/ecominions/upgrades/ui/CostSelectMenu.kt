@@ -17,9 +17,9 @@ import com.exanthiax.ecominions.upgrades.model.UpgradeTier
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import wiki.ecohub.game.entity.isReachableOrWarn
-import wiki.ecohub.modules.menus.addCustomSlots
-import wiki.ecohub.modules.menus.menu
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.addCustomSlots
+import wiki.ecohub.modules.menus.helper.menu
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.Slot
 
 /** Shown when a tier can be paid for in more than one way. */

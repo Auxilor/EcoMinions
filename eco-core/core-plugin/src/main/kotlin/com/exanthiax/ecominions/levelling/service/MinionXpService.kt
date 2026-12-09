@@ -10,8 +10,8 @@ import com.exanthiax.ecominions.libreforge.toDispatcher
 import com.exanthiax.ecominions.libreforge.triggers.TriggerMinionLevelUp
 import com.exanthiax.ecominions.minions.model.MinionState
 import com.exanthiax.ecominions.minions.service.Minion
-import wiki.ecohub.modules.progression.LevelProgression
-import wiki.ecohub.modules.progression.LevelUpDispatcher
+import wiki.ecohub.modules.progression.curve.LevelProgression
+import wiki.ecohub.modules.progression.level.LevelUpDispatcher
 import wiki.ecohub.rules.holder.EmptyProvidedHolder
 import wiki.ecohub.rules.trigger.DispatchedTrigger
 import wiki.ecohub.rules.trigger.TriggerData

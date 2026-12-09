@@ -6,9 +6,9 @@ import com.exanthiax.ecominions.levelling.model.MinionCounter
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.section.separatorAmbivalent
 import wiki.ecohub.math.evaluateExpression
-import wiki.ecohub.modules.progression.LevelCurve
-import wiki.ecohub.modules.progression.LevelCurves
-import wiki.ecohub.modules.progression.LevelInjectable
+import wiki.ecohub.modules.progression.curve.LevelCurve
+import wiki.ecohub.modules.progression.curve.LevelCurves
+import wiki.ecohub.modules.progression.level.LevelInjectable
 import wiki.ecohub.rules.argument.EffectArguments
 import wiki.ecohub.rules.chain.NormalExecutorFactory
 import wiki.ecohub.rules.condition.Conditions

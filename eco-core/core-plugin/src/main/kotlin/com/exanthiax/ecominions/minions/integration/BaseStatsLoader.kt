@@ -6,7 +6,7 @@ import com.exanthiax.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.config.Config
 import wiki.ecohub.math.evaluateExpression
 import wiki.ecohub.math.evaluateExpressionOrNull
-import wiki.ecohub.modules.progression.LevelInjectable
+import wiki.ecohub.modules.progression.level.LevelInjectable
 import wiki.ecohub.ui.placeholder.placeholderContext
 import kotlin.math.roundToInt
 

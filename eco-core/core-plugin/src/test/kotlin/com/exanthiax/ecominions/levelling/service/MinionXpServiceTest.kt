@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import wiki.ecohub.modules.progression.LevelCurve
+import wiki.ecohub.modules.progression.curve.LevelCurve
 import wiki.ecohub.rules.condition.ConditionList
 
 class MinionXpServiceTest {

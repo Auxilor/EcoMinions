@@ -14,7 +14,7 @@ import wiki.ecohub.config.Config
 import wiki.ecohub.game.entity.isReachableOrWarn
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.modules.menus.menu.Menu
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.Slot
 
 /**

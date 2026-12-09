@@ -8,7 +8,7 @@ import com.exanthiax.ecominions.minions.integration.MinionPlaceholders
 import com.exanthiax.ecominions.minions.model.MinionState
 import com.exanthiax.ecominions.minions.service.Minion
 import wiki.ecohub.math.toNumeral
-import wiki.ecohub.modules.progression.ProgressionPlaceholders
+import wiki.ecohub.modules.progression.placeholder.ProgressionPlaceholders
 
 private const val PERCENT = 100
 /**

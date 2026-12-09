@@ -1,6 +1,6 @@
 package com.exanthiax.ecominions.levelling.model
 
-import wiki.ecohub.modules.progression.LevelCurve
+import wiki.ecohub.modules.progression.curve.LevelCurve
 import wiki.ecohub.rules.chain.Chain
 import wiki.ecohub.rules.condition.ConditionList
 
