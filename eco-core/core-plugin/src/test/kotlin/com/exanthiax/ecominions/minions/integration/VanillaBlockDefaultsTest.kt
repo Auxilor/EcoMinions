@@ -4,6 +4,7 @@ import com.exanthiax.ecominions.testsupport.FakeBlockLookup
 import org.bukkit.Material
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class VanillaBlockDefaultsTest {
@@ -24,7 +25,8 @@ class VanillaBlockDefaultsTest {
     }
 
     @Test
-    fun `stone has no built in definition`() {
+    @DisplayName("stone has no built in definition")
+    fun stoneNoBuiltDefinition() {
         assertNull(defaults.forId("STONE"))
     }
 }

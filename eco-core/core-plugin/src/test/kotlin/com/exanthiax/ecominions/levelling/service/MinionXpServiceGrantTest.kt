@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.modules.progression.LevelCurve
 import wiki.ecohub.rules.condition.ConditionList
@@ -35,7 +36,9 @@ class MinionXpServiceGrantTest {
     )
 
     private var state = MinionState(definition = laddered)
-    private val minion = mockk<Minion>(relaxed = true) { every { state } answers { this@MinionXpServiceGrantTest.state } }
+    private val minion = mockk<Minion>(relaxed = true) {
+        every { state } answers { this@MinionXpServiceGrantTest.state }
+    }
 
     private val listener = RegisteredListener(
         object : Listener {},
@@ -62,7 +65,8 @@ class MinionXpServiceGrantTest {
     )
 
     @Test
-    fun `a listener's amount is the one banked`() {
+    @DisplayName("a listener's amount is the one banked")
+    fun listenerAmountOneBanked() {
         val events = RecordingEventDispatcher { (it as? MinionXpGainEvent)?.amount = 10.0 }
 
         assertTrue(service(events).grant(minion, 40.0))
@@ -78,7 +82,8 @@ class MinionXpServiceGrantTest {
     }
 
     @Test
-    fun `a type that cannot level fires nothing`() {
+    @DisplayName("a type that cannot level fires nothing")
+    fun typeCannotLevelFiresNothing() {
         state = MinionState(definition = MinionDefinitionFixture.build())
         val events = RecordingEventDispatcher()
 
@@ -88,7 +93,8 @@ class MinionXpServiceGrantTest {
     }
 
     @Test
-    fun `setting a level clears banked xp`() {
+    @DisplayName("setting a level clears banked xp")
+    fun settingLevelClearsBankedXp() {
         state = state.withXp(50.0, 1)
 
         assertTrue(service(RecordingEventDispatcher()).setLevel(minion, 3))
@@ -98,7 +104,8 @@ class MinionXpServiceGrantTest {
     }
 
     @Test
-    fun `a level past the top is refused`() {
+    @DisplayName("a level past the top is refused")
+    fun levelPastTopRefused() {
         assertFalse(service(RecordingEventDispatcher()).setLevel(minion, 99))
     }
 }

@@ -5,11 +5,12 @@ import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class StorageContentsTest {
 
-    /** Stacks of one material merge, which is what a plain vanilla drop does. */
+    // Stacks of one material merge, which is what a plain vanilla drop does.
     private val byMaterial: (ItemStack, ItemStack) -> Boolean = { a, b -> a.type == b.type }
 
     private fun storage(
@@ -28,7 +29,8 @@ class StorageContentsTest {
         StorageContents.top(this, limit, similar).map { (sample, count) -> sample.type to count }
 
     @Test
-    fun `counts are summed per item and ordered by size`() {
+    @DisplayName("counts are summed per item and ordered by size")
+    fun countsSummedPerItemOrderedSize() {
         val contents = storage(
             ItemStack(Material.DIAMOND, 2),
             ItemStack(Material.COBBLESTONE, 64),
@@ -39,14 +41,16 @@ class StorageContentsTest {
     }
 
     @Test
-    fun `an item with no sell price is still shown`() {
+    @DisplayName("an item with no sell price is still shown")
+    fun itemNoSellPriceStillShown() {
         val contents = storage(ItemStack(Material.DIRT, 3)).contents(limit = 9)
 
         assertEquals(listOf(Material.DIRT to 3), contents)
     }
 
     @Test
-    fun `the limit keeps the largest entries`() {
+    @DisplayName("the limit keeps the largest entries")
+    fun limitKeepsLargestEntries() {
         val contents = storage(
             ItemStack(Material.DIRT, 1),
             ItemStack(Material.DIAMOND, 5),
@@ -61,10 +65,11 @@ class StorageContentsTest {
         assertTrue(storage().contents(limit = 9).isEmpty())
     }
 
+    // Stands in for a compacted item: same material as the raw drop, but
+    // meta that keeps the two from stacking.
     @Test
-    fun `two items of one material that do not stack are shown separately`() {
-        // Stands in for a compacted item: same material as the raw drop, but
-        // meta that keeps the two from stacking.
+    @DisplayName("two items of one material that do not stack are shown separately")
+    fun twoItemsOneMaterialNotStack() {
         val plain = ItemStack(Material.COBBLESTONE, 5)
         val compacted = ItemStack(Material.COBBLESTONE, 2)
         val identity: (ItemStack, ItemStack) -> Boolean = { a, b -> a === b }
@@ -75,7 +80,8 @@ class StorageContentsTest {
     }
 
     @Test
-    fun `the sample is a copy of the stored item, not the stored item itself`() {
+    @DisplayName("the sample is a copy of the stored item, not the stored item itself")
+    fun sampleCopyStoredItemNotStored() {
         val stored = ItemStack(Material.DIAMOND, 4)
         val storage = storage(stored)
 

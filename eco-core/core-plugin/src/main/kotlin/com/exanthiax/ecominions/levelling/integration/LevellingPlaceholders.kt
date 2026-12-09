@@ -10,6 +10,7 @@ import com.exanthiax.ecominions.minions.service.Minion
 import wiki.ecohub.math.toNumeral
 import wiki.ecohub.modules.progression.ProgressionPlaceholders
 
+private const val PERCENT = 100
 /**
  * The levelling slice's internal placeholders.
  *
@@ -22,18 +23,15 @@ class LevellingPlaceholders(
 ) : PlaceholderSource {
 
     override fun internalPlaceholders(): List<InternalPlaceholder> = listOf(
-        InternalPlaceholder("xp") { it.state()?.xp?.toInt()?.toString() },
+        InternalPlaceholder("xp") { it.state()?.run { xp.toInt().toString() } },
         InternalPlaceholder("xp_required") { context ->
-            val state = context.state() ?: return@InternalPlaceholder null
-            requiredFor(state)?.toInt()?.toString() ?: infinityText()
+            context.state()?.let(::requiredText)
         },
         InternalPlaceholder("progress") { context ->
-            val state = context.state() ?: return@InternalPlaceholder null
-            val required = requiredFor(state) ?: return@InternalPlaceholder "100"
-            ((state.xp / required) * 100).toInt().coerceIn(0, 100).toString()
+            context.state()?.let { state -> progressOf(state) }
         },
-        InternalPlaceholder("max_level") { it.state()?.definition?.levelling?.maxLevel?.toString() },
-        InternalPlaceholder("level_numeral") { it.state()?.level?.toNumeral() },
+        InternalPlaceholder("max_level") { it.state()?.run { definition.levelling.maxLevel.toString() } },
+        InternalPlaceholder("level_numeral") { it.state()?.run { level.toNumeral() } },
         InternalPlaceholder("previous_level") { it.state()?.let { state -> (state.level - 1).toString() } },
         InternalPlaceholder("previous_level_numeral") { it.state()?.let { state -> (state.level - 1).toNumeral() } }
     )
@@ -47,19 +45,27 @@ class LevellingPlaceholders(
      */
     override fun dynamicPlaceholders(): List<DynamicInternalPlaceholder> = listOf(
         DynamicInternalPlaceholder { key, context ->
-            val state = context.state() ?: return@DynamicInternalPlaceholder null
-            ProgressionPlaceholders.resolveOffset(key, "level", state.level)
+            context.state()?.let { state ->
+                ProgressionPlaceholders.resolveOffset(args = key, type = "level", value = state.level)
+            }
         }
     )
 
-    /** @return XP needed for the next level, or null when there is no next level. */
+    // Returns XP needed for the next level, or null when there is no next level.
     private fun requiredFor(state: MinionState): Double? {
         val levelling = state.definition.levelling
-        if (!levelling.enabled || state.isAtMaxLevel) {
-            return null
-        }
-        val required = levelling.curve?.xpToReach(state.level + 1) ?: return null
-        return required.takeIf { it.isFinite() && it > 0.0 }
+        val curve = levelling.curve?.takeIf { levelling.enabled && !state.isAtMaxLevel }
+        return curve?.run { xpToReach(state.level + 1).takeIf { it.isFinite() && it > 0.0 } }
+    }
+
+    private fun requiredText(state: MinionState): String {
+        val required = requiredFor(state) ?: return infinityText()
+        return required.toInt().toString()
+    }
+
+    private fun progressOf(state: MinionState): String {
+        val required = requiredFor(state) ?: return PERCENT.toString()
+        return (state.xp / required * PERCENT).toInt().coerceIn(minimumValue = 0, maximumValue = PERCENT).toString()
     }
 
     private fun TemplateContext.state(): MinionState? =

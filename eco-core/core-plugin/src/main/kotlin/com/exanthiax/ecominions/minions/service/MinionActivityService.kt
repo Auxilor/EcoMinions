@@ -37,7 +37,10 @@ class MinionActivityService(
     /** Whether a limit is holding [minion] back. */
     fun isLimited(minion: Minion): Boolean = minion.state.limitedSince != null
 
-    /** Records that [minion] was loaded within its limits, so the idle window it carries is paid if a limit later holds it back. */
+    /**
+     * Records that [minion] was loaded within its limits, so the idle window it
+     * carries is paid if a limit later holds it back.
+     */
     fun noteLoaded(minion: Minion) {
         if (!isLimited(minion) && limitBreach(minion) == null) {
             minion.seenAllowed = true
@@ -45,17 +48,18 @@ class MinionActivityService(
     }
 
     /** Whether [minion]'s limit status changed since it was last reconciled. */
-    fun needsReconcile(minion: Minion): Boolean = (limitBreach(minion) != null) != isLimited(minion)
+    fun needsReconcile(minion: Minion): Boolean {
+        val breached = limitBreach(minion) != null
+        return breached != isLimited(minion)
+    }
 
     private fun isActiveWhere(minion: Minion, online: (UUID) -> Boolean): Boolean {
-        val owner = minion.state.owner ?: return false
-        if (limitBreach(minion) != null) {
-            return false
+        val owner = minion.state.owner
+        return when {
+            owner == null || limitBreach(minion) != null -> false
+            online(owner) -> true
+            else -> settings.value.activeWhileMemberOnline && islandMembers(minion).any(online)
         }
-        if (online(owner)) {
-            return true
-        }
-        return settings.value.activeWhileMemberOnline && islandMembers(minion).any(online)
     }
 
     /**
@@ -70,13 +74,23 @@ class MinionActivityService(
      * @return Whether [minion] is active.
      */
     fun reconcile(minion: Minion, now: Long = System.currentTimeMillis()): Boolean {
-        if (minion.state.owner == null) {
-            return false
+        return when {
+            minion.state.owner == null -> {
+                false
+            }
+
+            limitBreach(minion) != null -> {
+                markLimited(minion, now)
+                false
+            }
+
+            else -> {
+                reconcileAllowed(minion, now)
+            }
         }
-        if (limitBreach(minion) != null) {
-            markLimited(minion, now)
-            return false
-        }
+    }
+
+    private fun reconcileAllowed(minion: Minion, now: Long): Boolean {
         if (isLimited(minion)) {
             minion.state = minion.state.copy(limitedSince = null, shutdownTimestamp = now)
             repository.clearLimited(minion)
@@ -107,10 +121,8 @@ class MinionActivityService(
         repository.markShutdown(minion, now)
     }
 
-    /**
-     * Stamps [minion] as held back by a limit, if it is not already. An idle window that ran
-     * while it was within its limits is paid up to [now]; nothing after it ever is.
-     */
+    // Stamps [minion] as held back by a limit, if it is not already. An idle window that ran
+    // while it was within its limits is paid up to [now]; nothing after it ever is.
     private fun markLimited(minion: Minion, now: Long) {
         if (isLimited(minion)) {
             return
@@ -134,18 +146,16 @@ class MinionActivityService(
         if (isLimited(minion)) {
             return
         }
+        val idleSince = minion.state.shutdownTimestamp
         if (limitBreach(minion) != null) {
             markLimited(minion, now)
-            return
+        } else if (idleSince != null) {
+            if (settings.value.offlineEnabled) {
+                offlineProgress.apply(minion, idleSince, now)
+            }
+            minion.state = minion.state.copy(shutdownTimestamp = null)
+            minion.thawFuel(now)
+            repository.clearShutdown(minion)
         }
-        val idleSince = minion.state.shutdownTimestamp ?: return
-
-        if (settings.value.offlineEnabled) {
-            offlineProgress.apply(minion, idleSince, now)
-        }
-
-        minion.state = minion.state.copy(shutdownTimestamp = null)
-        minion.thawFuel(now)
-        repository.clearShutdown(minion)
     }
 }

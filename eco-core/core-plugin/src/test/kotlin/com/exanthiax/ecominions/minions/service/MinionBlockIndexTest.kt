@@ -10,17 +10,26 @@ import org.bukkit.block.Block
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinionBlockIndexTest {
 
-    /** No vanilla defaults, so each test sees only what it declares. */
+    // No vanilla defaults, so each test sees only what it declares.
     private fun index(definitions: List<MinionBlock>) =
         MinionBlockIndex({ definitions }, VanillaBlockDefaults(FakeBlockLookup()))
 
 
-    private val oak = MinionBlock.regenDefault("oak", "OAK_LOG", FakeBlockLookup.testable(Material.OAK_LOG))
-    private val wheat = MinionBlock.regenDefault("wheat", "WHEAT", FakeBlockLookup.testable(Material.WHEAT))
+    private val oak = MinionBlock.regenDefault(
+        id = "oak",
+        lookup = "OAK_LOG",
+        block = FakeBlockLookup.testable(Material.OAK_LOG)
+    )
+    private val wheat = MinionBlock.regenDefault(
+        id = "wheat",
+        lookup = "WHEAT",
+        block = FakeBlockLookup.testable(Material.WHEAT)
+    )
 
     @Test
     fun `finds a definition by lookup`() {
@@ -30,24 +39,28 @@ class MinionBlockIndexTest {
     }
 
     @Test
-    fun `returns null for an undefined lookup`() {
+    @DisplayName("returns null for an undefined lookup")
+    fun returnsNullUndefinedLookup() {
         assertNull(index(listOf(oak)).forLookup("DIAMOND_ORE"))
     }
 
     @Test
-    fun `finds a definition for a world block`() {
+    @DisplayName("finds a definition for a world block")
+    fun findsDefinitionWorldBlock() {
         val index = index(listOf(oak, wheat))
 
         assertEquals(wheat, index.forBlock(blockOf(Material.WHEAT)))
     }
 
     @Test
-    fun `returns null for a world block nothing defines`() {
+    @DisplayName("returns null for a world block nothing defines")
+    fun returnsNullWorldBlockNothing() {
         assertNull(index(listOf(oak)).forBlock(blockOf(Material.STONE)))
     }
 
     @Test
-    fun `sees definitions added after construction`() {
+    @DisplayName("sees definitions added after construction")
+    fun seesDefinitionsAddedAfter() {
         var definitions = listOf(oak)
         val index = MinionBlockIndex({ definitions }, VanillaBlockDefaults(FakeBlockLookup()))
         assertNull(index.forLookup("WHEAT"))
@@ -59,7 +72,8 @@ class MinionBlockIndexTest {
     }
 
     @Test
-    fun `falls back to a built-in definition when nothing authored defines the block`() {
+    @DisplayName("falls back to a built-in definition when nothing authored defines the block")
+    fun fallsBackBuiltDefinition() {
         val defaults = VanillaBlockDefaults(
             FakeBlockLookup(
                 mapOf(
@@ -75,7 +89,8 @@ class MinionBlockIndexTest {
     }
 
     @Test
-    fun `an authored definition overrides the built-in one`() {
+    @DisplayName("an authored definition overrides the built-in one")
+    fun authoredDefinitionOverrides() {
         val defaults = VanillaBlockDefaults(
             FakeBlockLookup(mapOf("OAK_LOG" to FakeBlockLookup.testable(Material.OAK_LOG)))
         )

@@ -1,6 +1,7 @@
 package com.exanthiax.ecominions.core.text
 
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.yaml.snakeyaml.Yaml
 
@@ -12,7 +13,8 @@ import org.yaml.snakeyaml.Yaml
 class LangResourceTest {
 
     @Test
-    fun `lang yml carries the keys eco requires`() {
+    @DisplayName("lang yml carries the keys eco requires")
+    fun langYmlCarriesKeysEcoRequires() {
         val lang = checkNotNull(javaClass.classLoader.getResourceAsStream("lang/english.yml")).use {
             Yaml().load<Map<String, Any?>>(it)
         }

@@ -19,6 +19,9 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * The caps one owner places under. [PlacementLimits.UNLIMITED] means no cap.
  *
+ * @property total The most minions the owner may place.
+ * @property types The most of each [MinionType] the owner may place.
+ * @property minions The most of each minion id the owner may place.
  * @property known Whether the owner's permissions have ever been read. Owner limits never hold back
  *           the minions of an owner who has not been seen online since, as their caps could be higher.
  */
@@ -62,7 +65,9 @@ class MinionLimits(
     private val islandRanks = ConcurrentHashMap<String, Map<UUID, LimitBreach>>()
     private val minionIslands = ConcurrentHashMap<UUID, List<MinionIsland>>()
 
-    override fun tick() = invalidateAll()
+    override fun tick() {
+        invalidateAll()
+    }
 
     fun capsFor(owner: UUID): OwnerCaps {
         val permissions = onlinePlayer(owner)?.let(::refreshPermissions)
@@ -87,41 +92,46 @@ class MinionLimits(
     /**
      * The first limit placing one more [definition] for [owner] would pass, in the order player, island, type, minion.
      *
+     * @param placer The player placing it; admins skip the island limit.
+     * @param owner Who will own the minion.
+     * @param definition The minion type being placed.
      * @param island Looked up only when island limits are on.
      */
-    fun checkPlacement(placer: Player, owner: UUID, definition: MinionDefinition, island: () -> MinionIsland?): LimitBreach? {
+    fun checkPlacement(
+        placer: Player,
+        owner: UUID,
+        definition: MinionDefinition,
+        island: () -> MinionIsland?
+    ): LimitBreach? {
         val caps = capsFor(owner)
-        val placedCount = countOf(owner, LimitScope.PLAYER, definition)
-        if (placedCount >= caps.total) {
-            return LimitBreach(LimitScope.PLAYER, placedCount + 1, caps.total)
+        return scopedBreach(owner, definition, LimitScope.PLAYER, caps.total)
+            ?: islandPlacementBreach(placer, island)
+            ?: scopedBreach(owner, definition, LimitScope.TYPE, caps.typeCap(definition.type))
+            ?: scopedBreach(owner, definition, LimitScope.MINION, caps.minionCap(definition.id))
+    }
+
+    private fun scopedBreach(owner: UUID, definition: MinionDefinition, scope: LimitScope, max: Int): LimitBreach? {
+        val count = countOf(owner, scope, definition)
+        return if (count >= max) LimitBreach(scope = scope, count = count + 1, max = max) else null
+    }
+
+    private fun islandPlacementBreach(placer: Player, island: () -> MinionIsland?): LimitBreach? {
+        val checked = settings.value.islandLimitsEnabled && !placer.hasPermission(ADMIN_PERMISSION)
+        val full = if (checked) island()?.takeIf { islandLimits.isFull(it) } else null
+        return full?.let {
+            LimitBreach(scope = LimitScope.ISLAND, count = islandIndex.count(it) + 1, max = islandLimits.limitFor(it))
         }
-        if (settings.value.islandLimitsEnabled && !placer.hasPermission(ADMIN_PERMISSION)) {
-            island()?.takeIf { islandLimits.isFull(it) }?.let {
-                return LimitBreach(LimitScope.ISLAND, islandIndex.count(it) + 1, islandLimits.limitFor(it))
-            }
-        }
-        val typeCount = countOf(owner, LimitScope.TYPE, definition)
-        if (typeCount >= caps.typeCap(definition.type)) {
-            return LimitBreach(LimitScope.TYPE, typeCount + 1, caps.typeCap(definition.type))
-        }
-        val minionCount = countOf(owner, LimitScope.MINION, definition)
-        if (minionCount >= caps.minionCap(definition.id)) {
-            return LimitBreach(LimitScope.MINION, minionCount + 1, caps.minionCap(definition.id))
-        }
-        return null
     }
 
     /** The limit holding [minion] back, or null when none does or the mode is `prevent`. */
     fun breachOf(minion: Minion): LimitBreach? {
-        if (settings.value.overLimit != OverLimitMode.INACTIVE) {
-            return null
+        val owner = minion.state.owner?.takeIf { settings.value.overLimit == OverLimitMode.INACTIVE }
+        val ownerBreach = owner?.let { ownerRanks.computeIfAbsent(it, ::rankOwner)[minion.uuid] }
+        return when {
+            owner == null -> null
+            ownerBreach?.scope == LimitScope.PLAYER -> ownerBreach
+            else -> islandBreachOf(minion) ?: ownerBreach
         }
-        val owner = minion.state.owner ?: return null
-        val ownerBreach = ownerRanks.computeIfAbsent(owner, ::rankOwner)[minion.uuid]
-        if (ownerBreach?.scope == LimitScope.PLAYER) {
-            return ownerBreach
-        }
-        return islandBreachOf(minion) ?: ownerBreach
     }
 
     fun inactiveCount(owner: UUID): Int {
@@ -134,7 +144,9 @@ class MinionLimits(
     /** Whether any limit beyond the per-player and per-island caps, or `inactive` mode, is in use. */
     fun inUse(): Boolean {
         val current = settings.value
-        return current.overLimit == OverLimitMode.INACTIVE || current.typeLimitsEnabled || allTypes().any { it.limit != null }
+        return current.overLimit == OverLimitMode.INACTIVE ||
+            current.typeLimitsEnabled ||
+            allTypes().any { it.limit != null }
     }
 
     fun invalidate(owner: UUID) {
@@ -149,18 +161,22 @@ class MinionLimits(
     }
 
     private fun islandBreachOf(minion: Minion): LimitBreach? {
-        if (!settings.value.islandLimitsEnabled) {
-            return null
+        val island = if (settings.value.islandLimitsEnabled) {
+            minionIslands.computeIfAbsent(minion.uuid) { listOfNotNull(islandAt(minion.entity.location)) }.firstOrNull()
+        } else {
+            null
         }
-        val island = minionIslands.computeIfAbsent(minion.uuid) { listOfNotNull(islandAt(minion.entity.location)) }
-            .firstOrNull() ?: return null
-        return islandRanks.computeIfAbsent("${island.provider}:${island.id}") { rankIsland(island) }[minion.uuid]
+        return island?.let { found ->
+            islandRanks.computeIfAbsent("${found.provider}:${found.id}") { rankIsland(found) }[minion.uuid]
+        }
     }
 
     private fun rankIsland(island: MinionIsland): Map<UUID, LimitBreach> {
         val minions = islandIndex.minionsOn(island)
         val cap = islandLimits.limitFor(island)
-        return minions.drop(cap).associateWith { LimitBreach(LimitScope.ISLAND, minions.size, cap) }
+        return minions.drop(cap).associateWith {
+            LimitBreach(scope = LimitScope.ISLAND, count = minions.size, max = cap)
+        }
     }
 
     private fun rankOwner(owner: UUID): Map<UUID, LimitBreach> {
@@ -179,12 +195,24 @@ class MinionLimits(
         for (entry in entries) {
             val definition = types(entry.typeId)
             val breach = when {
-                allowedTotal >= caps.total -> LimitBreach(LimitScope.PLAYER, entries.size, caps.total)
+                allowedTotal >= caps.total -> LimitBreach(
+                    scope = LimitScope.PLAYER,
+                    count = entries.size,
+                    max = caps.total
+                )
                 definition == null -> null
-                (allowedTypes[definition.type] ?: 0) >= caps.typeCap(definition.type) ->
-                    LimitBreach(LimitScope.TYPE, typeCounts.getValue(definition.type), caps.typeCap(definition.type))
-                (allowedMinions[definition.id] ?: 0) >= caps.minionCap(definition.id) ->
-                    LimitBreach(LimitScope.MINION, minionCounts.getValue(definition.id), caps.minionCap(definition.id))
+                allowedTypes.getOrDefault(definition.type, 0) >= caps.typeCap(definition.type) ->
+                    LimitBreach(
+                        scope = LimitScope.TYPE,
+                        count = typeCounts.getValue(definition.type),
+                        max = caps.typeCap(definition.type)
+                    )
+                allowedMinions.getOrDefault(definition.id, 0) >= caps.minionCap(definition.id) ->
+                    LimitBreach(
+                        scope = LimitScope.MINION,
+                        count = minionCounts.getValue(definition.id),
+                        max = caps.minionCap(definition.id)
+                    )
                 else -> null
             }
             if (breach != null) {
@@ -214,19 +242,20 @@ class MinionLimits(
         }
         val current = settings.value
         val total = if (current.limitsEnabled) {
-            maxOf(current.defaultLimit, permissions?.total?.takeIf { current.permissionOverrides } ?: 0)
+            maxOf(a = current.defaultLimit, b = permissions?.total?.takeIf { current.permissionOverrides } ?: 0)
         } else {
             PlacementLimits.UNLIMITED
         }
         val typeCaps = if (current.typeLimitsEnabled) {
             current.typeLimits.mapValues { (type, cap) ->
-                maxOf(cap, permissions?.types?.get(type)?.takeIf { current.typeLimitOverrides } ?: 0)
+                maxOf(a = cap, b = permissions?.run { types[type] }?.takeIf { current.typeLimitOverrides } ?: 0)
             }
         } else {
             emptyMap()
         }
         val minionCaps = allTypes().mapNotNull { definition ->
-            definition.limit?.let { definition.id to maxOf(it, permissions?.minions?.get(definition.id) ?: 0) }
+            val override = permissions?.minions?.get(definition.id) ?: 0
+            definition.limit?.let { definition.id to maxOf(a = it, b = override) }
         }.toMap()
         return OwnerCaps(total, typeCaps, minionCaps, known = permissions != null)
     }
@@ -259,13 +288,18 @@ class MinionLimits(
                         continue
                     }
                     val permission = info.permission
+                    val limit = permission.removePrefix(LIMIT_PREFIX).toIntOrNull()
+                    val typeCap = permission.removePrefix(TYPE_LIMIT_PREFIX).splitCap()
+                    val minionCap = permission.removePrefix(MINION_LIMIT_PREFIX).splitCap()
                     when {
-                        permission.startsWith(LIMIT_PREFIX) ->
-                            permission.removePrefix(LIMIT_PREFIX).toIntOrNull()?.let { total = maxOf(total ?: 0, it) }
-                        permission.startsWith(TYPE_LIMIT_PREFIX) -> permission.removePrefix(TYPE_LIMIT_PREFIX).splitCap()
-                            ?.let { (id, cap) -> MinionType.entries.firstOrNull { it.id == id }?.let { types.merge(it, cap, ::maxOf) } }
-                        permission.startsWith(MINION_LIMIT_PREFIX) -> permission.removePrefix(MINION_LIMIT_PREFIX).splitCap()
-                            ?.let { (id, cap) -> minions.merge(id, cap, ::maxOf) }
+                        permission.startsWith(LIMIT_PREFIX) && limit != null ->
+                            total = maxOf(a = total ?: 0, b = limit)
+
+                        permission.startsWith(TYPE_LIMIT_PREFIX) && typeCap != null ->
+                            typeOf(typeCap.first)?.let { types.merge(it, typeCap.second, ::maxOf) }
+
+                        permission.startsWith(MINION_LIMIT_PREFIX) && minionCap != null ->
+                            minions.merge(minionCap.first, minionCap.second, ::maxOf)
                     }
                 }
                 return PermissionCaps(player.hasPermission(ADMIN_PERMISSION), total, types, minions)
@@ -277,12 +311,18 @@ class MinionLimits(
                 }
                 return PermissionCaps(
                     admin = ADMIN in entries,
-                    total = entries.firstOrNull { it.startsWith(TOTAL) }?.removePrefix(TOTAL)?.toIntOrNull(),
-                    types = entries.filter { it.startsWith(TYPE) }.mapNotNull { it.removePrefix(TYPE).splitCap(":") }
-                        .mapNotNull { (id, cap) -> MinionType.entries.firstOrNull { it.id == id }?.let { it to cap } }.toMap(),
-                    minions = entries.filter { it.startsWith(MINION) }.mapNotNull { it.removePrefix(MINION).splitCap(":") }.toMap()
+                    total = entries.firstOrNull { it.startsWith(TOTAL) }?.run { removePrefix(TOTAL).toIntOrNull() },
+                    types = entries.filter { it.startsWith(TYPE) }
+                        .mapNotNull { it.removePrefix(TYPE).splitCap(":") }
+                        .mapNotNull { (id, cap) -> typeOf(id)?.let { it to cap } }
+                        .toMap(),
+                    minions = entries.filter { it.startsWith(MINION) }
+                        .mapNotNull { it.removePrefix(MINION).splitCap(":") }
+                        .toMap()
                 )
             }
+
+            private fun typeOf(id: String): MinionType? = MinionType.entries.firstOrNull { it.id == id }
 
             private fun String.splitCap(separator: String = "."): Pair<String, Int>? =
                 substringAfterLast(separator).toIntOrNull()?.let { substringBeforeLast(separator) to it }

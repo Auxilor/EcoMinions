@@ -26,11 +26,11 @@ class IslandProviderRegistrar(
         if (Bukkit.getPluginManager().getPlugin(SUPERIOR_SKYBLOCK) != null) {
             runCatching { SuperiorSkyblockIslandProvider.registerPrivileges() }
                 .onSuccess { superiorSkyblockPrivilegesRegistered = true }
-                .onFailure { plugin.logger.warning("SuperiorSkyblock2 support disabled: ${it.message}") }
+                .onFailure { plugin.logger.warning("SuperiorSkyblock2 support disabled: ${it.message.orEmpty()}") }
         }
         if (Bukkit.getPluginManager().getPlugin(LANDS) != null) {
             runCatching { landsProvider = LandsIslandProvider.create(plugin, plugin.logger::warning) }
-                .onFailure { plugin.logger.warning("Lands support disabled: ${it.message}") }
+                .onFailure { plugin.logger.warning("Lands support disabled: ${it.message.orEmpty()}") }
         }
     }
 
@@ -41,25 +41,25 @@ class IslandProviderRegistrar(
             runCatching {
                 registry.register(SuperiorSkyblockIslandProvider(plugin.logger::warning, privilegesEnabled))
                 SuperiorSkyblockIslandProvider.listenForNewIslands(plugin, privilegesEnabled)
-            }.onFailure { plugin.logger.warning("SuperiorSkyblock2 support disabled: ${it.message}") }
+            }.onFailure { plugin.logger.warning("SuperiorSkyblock2 support disabled: ${it.message.orEmpty()}") }
         }
         if (pluginManager.isPluginEnabled(BENTO_BOX)) {
             runCatching {
                 registry.register(BentoBoxIslandProvider(plugin.logger::warning).also(BentoBoxIslandProvider::register))
-            }.onFailure { plugin.logger.warning("BentoBox support disabled: ${it.message}") }
+            }.onFailure { plugin.logger.warning("BentoBox support disabled: ${it.message.orEmpty()}") }
         }
         if (pluginManager.isPluginEnabled(IRIDIUM_SKYBLOCK)) {
             runCatching {
                 registry.register(
                     IridiumSkyblockIslandProvider(plugin.logger::warning).also(IridiumSkyblockIslandProvider::register)
                 )
-            }.onFailure { plugin.logger.warning("IridiumSkyblock support disabled: ${it.message}") }
+            }.onFailure { plugin.logger.warning("IridiumSkyblock support disabled: ${it.message.orEmpty()}") }
         }
         landsProvider?.takeIf { pluginManager.isPluginEnabled(LANDS) }?.let { provider ->
             runCatching {
                 registry.register(provider)
                 provider.listenForNewLands(plugin)
-            }.onFailure { plugin.logger.warning("Lands support disabled: ${it.message}") }
+            }.onFailure { plugin.logger.warning("Lands support disabled: ${it.message.orEmpty()}") }
         }
     }
 

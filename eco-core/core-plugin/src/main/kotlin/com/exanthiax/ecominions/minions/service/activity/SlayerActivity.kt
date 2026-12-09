@@ -58,38 +58,45 @@ class SlayerActivity(
     private val pendingDeaths: MutableMap<UUID, Minion> = ConcurrentHashMap()
 
     override fun onTick(minion: Minion, now: Long) {
-        val target = minion.mining.pendingKill ?: return
-        if (now < minion.mining.breakAt) {
+        val target = minion.mining.pendingKill
+        if (target == null || now < minion.mining.breakAt) {
             return
         }
         minion.mining.pendingKill = null
-        if (!target.isValid || target.isDead) {
-            return
+        if (target.isValid && !target.isDead) {
+            pendingDeaths[target.uniqueId] = minion
+            if (minion.state.definition.slayer?.creditOwner == true && Platform.current.isPaper) {
+                ownerOf(minion)?.let(target::setKiller)
+            }
+            target.health = 0.0
         }
-        pendingDeaths[target.uniqueId] = minion
-        if (minion.state.definition.slayer?.creditOwner == true && Platform.current.isPaper) {
-            ownerOf(minion)?.let(target::setKiller)
-        }
-        target.health = 0.0
     }
 
     override fun act(minion: Minion, now: Long): ActivityResult {
-        val settings = minion.state.definition.slayer ?: return ActivityResult.BLOCKED
-        val target = targets(minion, settings).randomOrNull(random)
-        if (target != null) {
-            minion.mining.pendingKill = target
-            minion.mining.breakAt = now + minion.stats.efficiencyTicks
-            return ActivityResult.WORKED
-        }
+        val settings = minion.state.definition.slayer
+        val target = settings?.let { targets(minion, it).randomOrNull(random) }
+        return when {
+            settings == null -> {
+                ActivityResult.BLOCKED
+            }
 
-        minion.blockedReason = NO_MOBS
-        if (!minion.state.definition.placement.selfSeed) {
-            return ActivityResult.BLOCKED
+            target != null -> {
+                minion.mining.pendingKill = target
+                minion.mining.breakAt = now + minion.stats.efficiencyTicks
+                ActivityResult.WORKED
+            }
+
+            else -> {
+                minion.blockedReason = NO_MOBS
+                replenish(minion, settings)
+            }
         }
-        if (minion.mining.spawnedMobs.size < maxMobs(minion, settings) && spawn(minion, settings)) {
-            return ActivityResult.SEEDED
-        }
-        return ActivityResult.BUSY
+    }
+
+    private fun replenish(minion: Minion, settings: SlayerSettings): ActivityResult = when {
+        !minion.state.definition.placement.selfSeed -> ActivityResult.BLOCKED
+        minion.mining.spawnedMobs.size < maxMobs(minion, settings) && spawn(minion, settings) -> ActivityResult.SEEDED
+        else -> ActivityResult.BUSY
     }
 
     override fun hasWork(minion: Minion): Boolean {
@@ -107,8 +114,12 @@ class SlayerActivity(
         val entity = event.entity
         val minion = pendingDeaths.remove(entity.uniqueId) ?: return false
         minion.mining.spawnedMobs -= entity.uniqueId
-        val settings = minion.state.definition.slayer ?: return true
+        minion.state.definition.slayer?.let { settings -> creditKill(event, minion, settings) }
+        return true
+    }
 
+    private fun creditKill(event: EntityDeathEvent, minion: Minion, settings: SlayerSettings) {
+        val entity = event.entity
         val configured = settings.drops.takeUnless { it.isEmpty }?.roll(random)
         val kill = MinionKillEvent(
             minion,
@@ -119,7 +130,7 @@ class SlayerActivity(
         event.drops.clear()
         event.droppedExp = 0
         if (listening(MinionKillEvent.getHandlerList()) && !events.dispatch(kill)) {
-            return true
+            return
         }
 
         val result = dispatch.drops(
@@ -136,7 +147,6 @@ class SlayerActivity(
         minion.state = minion.state.withKillSample(
             KillSample.append(minion.state.killSample, KillRecord(kill.drops.map { it.clone() }, kill.experience))
         )
-        return true
     }
 
     /** Rebuilds [minion]'s live count from the tagged mobs in its box. */
@@ -156,12 +166,12 @@ class SlayerActivity(
         if (entity.uniqueId in pendingDeaths) {
             return
         }
-        spawnerOf(entity, minionOf)?.mining?.spawnedMobs?.remove(entity.uniqueId)
+        spawnerOf(entity, minionOf)?.run { mining.spawnedMobs.remove(entity.uniqueId) }
     }
 
     /** Counts a tagged mob that came back into the world with its chunk. */
     fun track(entity: Entity, minionOf: (UUID) -> Minion?) {
-        spawnerOf(entity, minionOf)?.mining?.spawnedMobs?.add(entity.uniqueId)
+        spawnerOf(entity, minionOf)?.run { mining.spawnedMobs.add(entity.uniqueId) }
     }
 
     fun isSpawned(entity: Entity): Boolean = entity.persistentDataContainer.has(spawnedByKey)
@@ -175,36 +185,43 @@ class SlayerActivity(
         entities.find(minion, LivingEntity::class.java).filter { isTarget(minion, it, settings) }
 
     private fun isTarget(minion: Minion, entity: LivingEntity, settings: SlayerSettings): Boolean {
-        if (!entity.isValid || entity.isDead || entity.uniqueId in pendingDeaths) {
-            return false
-        }
-        if (entity is Player || entity is ArmorStand || entity.isOwnedPet()) {
-            return false
-        }
+        return entity.isValid &&
+            !entity.isDead &&
+            entity.uniqueId !in pendingDeaths &&
+            entity !is Player &&
+            entity !is ArmorStand &&
+            !entity.isOwnedPet() &&
+            !isClaimedElsewhere(minion, entity) &&
+            settings.targets.any { it.matches(entity) } &&
+            canWork(minion, entity.location.block)
+    }
+
+    // A mob another minion spawned, or a named mob no minion spawned.
+    private fun isClaimedElsewhere(minion: Minion, entity: LivingEntity): Boolean {
         val spawnedBy = entity.persistentDataContainer.get(spawnedByKey, PersistentDataType.STRING)
-        if (spawnedBy != null && spawnedBy != minion.uuid.toString()) {
-            return false
-        }
-        if (spawnedBy == null && entity.customName != null) {
-            return false
-        }
-        return settings.targets.any { it.matches(entity) } && canWork(minion, entity.location.block)
+        return if (spawnedBy == null) entity.customName != null else spawnedBy != minion.uuid.toString()
     }
 
     private fun LivingEntity.isOwnedPet(): Boolean = this is Tameable && owner != null
 
     private fun maxMobs(minion: Minion, settings: SlayerSettings): Int =
-        minion.state.definition.baseStats.evaluate(settings.maxMobs, minion.level).coerceAtLeast(1)
+        minion.state.definition.baseStats
+            .evaluate(settings.maxMobs, minion.level)
+            .coerceAtLeast(1)
 
     private fun spawn(minion: Minion, settings: SlayerSettings): Boolean {
-        val spot = MinionWorkArea.blocks(minion).filter { isOpenSpot(it) && canWork(minion, it) }.randomOrNull(random) ?: return false
-        val mob = spawner(settings.targets.random(random), spot.location.add(0.5, 0.0, 0.5)) ?: return false
-        mob.setAI(false)
-        mob.isPersistent = true
-        mob.removeWhenFarAway = false
-        mob.persistentDataContainer.set(spawnedByKey, PersistentDataType.STRING, minion.uuid.toString())
-        minion.mining.spawnedMobs += mob.uniqueId
-        return true
+        val spot = MinionWorkArea.blocks(minion)
+            .filter { isOpenSpot(it) && canWork(minion, it) }
+            .randomOrNull(random)
+        val mob = spot?.let { spawner(settings.targets.random(random), it.location.add(0.5, 0.0, 0.5)) }
+        if (mob != null) {
+            mob.setAI(false)
+            mob.isPersistent = true
+            mob.removeWhenFarAway = false
+            mob.persistentDataContainer.set(spawnedByKey, PersistentDataType.STRING, minion.uuid.toString())
+            minion.mining.spawnedMobs += mob.uniqueId
+        }
+        return mob != null
     }
 
     private fun isOpenSpot(block: Block): Boolean =

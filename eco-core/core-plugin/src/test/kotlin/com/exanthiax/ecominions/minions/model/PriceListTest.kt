@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class PriceListTest {
@@ -17,7 +18,7 @@ class PriceListTest {
         vanillaMaterial = material
     )
 
-    /** An entry eco resolved but no material names, as a custom item would be. */
+    // An entry eco resolved but no material names, as a custom item would be.
     private fun custom(matching: Material, price: Double) = PriceList.Entry(
         item = FakeItemLookup.testable(matching),
         price = price,
@@ -32,19 +33,22 @@ class PriceListTest {
     }
 
     @Test
-    fun `has no price for an unlisted item`() {
+    @DisplayName("has no price for an unlisted item")
+    fun noPriceUnlistedItem() {
         assertNull(PriceList(listOf(vanilla(Material.COAL, 2.5))).priceOf(ItemStack(Material.IRON_INGOT)))
     }
 
     @Test
-    fun `prices a custom item by matching rather than by material`() {
+    @DisplayName("prices a custom item by matching rather than by material")
+    fun pricesCustomItemMatchingRather() {
         val prices = PriceList(listOf(custom(Material.DIAMOND, 99.0)))
 
         assertEquals(99.0, prices.priceOf(ItemStack(Material.DIAMOND)))
     }
 
     @Test
-    fun `prefers the material index over scanning custom entries`() {
+    @DisplayName("prefers the material index over scanning custom entries")
+    fun prefersMaterialIndexOver() {
         val prices = PriceList(listOf(custom(Material.COAL, 99.0), vanilla(Material.COAL, 2.5)))
 
         assertEquals(2.5, prices.priceOf(ItemStack(Material.COAL)))

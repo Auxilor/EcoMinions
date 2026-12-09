@@ -53,7 +53,7 @@ data class TreeShape(
     fun blocks(): List<TreeBlock> = trunk() + canopy() + cap()
 
     private fun trunk(): List<TreeBlock> =
-        (0 until trunk).map { TreeBlock(0, it, 0, TreeBlock.Kind.LOG) }
+        (0 until trunk).map { TreeBlock(x = 0, y = it, z = 0, kind = TreeBlock.Kind.LOG) }
 
     private fun canopy(): List<TreeBlock> = when (style) {
         Style.ROUND -> round()
@@ -61,11 +61,11 @@ data class TreeShape(
         Style.FLAT -> slab(trunk - 1, radius)
     }
 
+    // The topmost layer loses its corners, which is what stops a
+    // rounded canopy reading as a cube.
     private fun round(): List<TreeBlock> =
         (0 until layers).flatMap { layer ->
             val y = trunk - 1 - layer
-            // The topmost layer loses its corners, which is what stops a
-            // rounded canopy reading as a cube.
             slab(y, radius, trimCorners = layer == 0)
         }
 
@@ -75,14 +75,14 @@ data class TreeShape(
             slab(y, (radius - (layers - 1 - layer)).coerceAtLeast(1))
         }
 
-    /** One flat level of leaves, minus the trunk column running through it. */
+    // One flat level of leaves, minus the trunk column running through it.
+    // A one-block canopy trimmed of its corners is just a plus,
+    // which reads as a shrub rather than a small tree.
     private fun slab(y: Int, radius: Int, trimCorners: Boolean = false): List<TreeBlock> =
         (-radius..radius).flatMap { x ->
             (-radius..radius).mapNotNull { z ->
                 when {
                     x == 0 && z == 0 -> null
-                    // A one-block canopy trimmed of its corners is just a plus,
-                    // which reads as a shrub rather than a small tree.
                     trimCorners && radius >= 2 &&
                         kotlin.math.abs(x) == radius && kotlin.math.abs(z) == radius -> null
                     else -> TreeBlock(x, y, z, TreeBlock.Kind.LEAF)
@@ -90,7 +90,7 @@ data class TreeShape(
             }
         }
 
-    /** The crown sitting on top of the trunk: a single leaf, or a plus for a wider tree. */
+    // The crown sitting on top of the trunk: a single leaf, or a plus for a wider tree.
     private fun cap(): List<TreeBlock> {
         val reach = if (radius <= 1) 0 else 1
         return (-reach..reach).flatMap { x ->

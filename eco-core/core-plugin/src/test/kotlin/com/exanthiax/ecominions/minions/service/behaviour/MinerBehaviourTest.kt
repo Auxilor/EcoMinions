@@ -12,6 +12,7 @@ import org.bukkit.Material
 import org.bukkit.block.Block
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinerBehaviourTest {
@@ -21,7 +22,8 @@ class MinerBehaviourTest {
     private val behaviour = MinerBehaviour(regen, seeding)
 
     @Test
-    fun `queues a regen for the block it broke`() {
+    @DisplayName("queues a regen for the block it broke")
+    fun queuesRegenBlockBroke() {
         val minion = mockk<Minion>()
         val block = mockk<Block>()
 
@@ -31,10 +33,15 @@ class MinerBehaviourTest {
     }
 
     @Test
-    fun `regenerates even when the block could be replanted`() {
+    @DisplayName("regenerates even when the block could be replanted")
+    fun regeneratesEvenBlockCould() {
         val minion = mockk<Minion>()
         val block = mockk<Block>()
-        val wheat = MinionBlock.regenDefault("wheat", "WHEAT", FakeBlockLookup.testable(Material.WHEAT))
+        val wheat = MinionBlock.regenDefault(
+            id = "wheat",
+            lookup = "WHEAT",
+            block = FakeBlockLookup.testable(Material.WHEAT)
+        )
             .copy(plant = FakeBlockLookup.testable(Material.WHEAT))
 
         behaviour.onBlockBroken(minion, block, wheat, Material.WHEAT, now = 100L)
@@ -52,7 +59,8 @@ class MinerBehaviourTest {
     }
 
     @Test
-    fun `leaves the cycle to mining when nothing is left to seed`() {
+    @DisplayName("leaves the cycle to mining when nothing is left to seed")
+    fun leavesCycleMiningNothingLeft() {
         val minion = mockk<Minion>()
         every { seeding.tick(minion) } returns false
 
@@ -60,7 +68,8 @@ class MinerBehaviourTest {
     }
 
     @Test
-    fun `is busy while a seed is still on the way`() {
+    @DisplayName("is busy while a seed is still on the way")
+    fun busyWhileSeedStillWay() {
         val minion = mockk<Minion>()
         every { seeding.isPending(minion) } returns true
 
@@ -68,7 +77,8 @@ class MinerBehaviourTest {
     }
 
     @Test
-    fun `is blocked when there is nothing left to seed`() {
+    @DisplayName("is blocked when there is nothing left to seed")
+    fun blockedThereNothingLeftSeed() {
         val minion = mockk<Minion>()
         every { seeding.isPending(minion) } returns false
 

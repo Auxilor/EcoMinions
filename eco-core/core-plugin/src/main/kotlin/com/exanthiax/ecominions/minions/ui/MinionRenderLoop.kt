@@ -10,6 +10,7 @@ import com.exanthiax.ecominions.minions.service.MinionActivityService
 import com.exanthiax.ecominions.minions.service.MinionService
 import com.exanthiax.ecominions.minions.service.MinionWorkArea
 import org.bukkit.Bukkit
+import org.bukkit.Location
 import org.bukkit.entity.Player
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.isReachable
@@ -43,14 +44,14 @@ class MinionRenderLoop(
         }
     }
 
+    // An idle minion keeps its nameplate so it does not look broken, but
+    // it must not bob, swing or emit its full-storage particles - it is
+    // doing nothing. It gets its own idle particles instead.
     private fun render(minion: Minion, now: Long, hologramInterval: Int) {
         if (minion.entity.isDead) {
             return
         }
 
-        // An idle minion keeps its nameplate so it does not look broken, but
-        // it must not bob, swing or emit its full-storage particles - it is
-        // doing nothing. It gets its own idle particles instead.
         val active = activity.isActive(minion)
         if (active) {
             animator.apply(minion, now)
@@ -70,7 +71,7 @@ class MinionRenderLoop(
         }
     }
 
-    /** Only drawn while storage is full, and only when someone is there to see it. */
+    // Only drawn while storage is full, and only when someone is there to see it.
     private fun emitFullParticles(minion: Minion, now: Long) {
         if (minion.animation != Minion.AnimationState.FULL) {
             return
@@ -79,41 +80,46 @@ class MinionRenderLoop(
         emitNearby(minion, now, layer, minion.state.definition.particles.fullPlayerRadius)
     }
 
-    /** Only drawn while the minion is idle, and only when someone is there to see it. */
+    // Only drawn while the minion is idle, and only when someone is there to see it.
     private fun emitIdleParticles(minion: Minion, now: Long) {
         val layer = minion.state.definition.particles.idle ?: return
         emitNearby(minion, now, layer, minion.state.definition.particles.idlePlayerRadius)
     }
 
-    /**
-     * Outlines the mining box while the minion has nothing to mine, so its owner
-     * can see the area that needs clearing. Only the owner sees it: a stalled farm
-     * would otherwise blanket every passer-by in outlines.
-     */
+    // Outlines the mining box while the minion has nothing to mine, so its owner
+    // can see the area that needs clearing. Only the owner sees it: a stalled farm
+    // would otherwise blanket every passer-by in outlines.
     private fun emitBoundaryBox(minion: Minion, now: Long) {
-        if (minion.animation != Minion.AnimationState.BLOCKED) {
-            return
+        val layer = if (minion.animation == Minion.AnimationState.BLOCKED) {
+            minion.state.definition.particles.blocked
+                ?.takeIf { now % it.intervalTicks.coerceAtLeast(1) < RENDER_INTERVAL_TICKS }
+        } else {
+            null
         }
-        val layer = minion.state.definition.particles.blocked ?: return
-        if (now % layer.intervalTicks.coerceAtLeast(1) >= RENDER_INTERVAL_TICKS) {
-            return
-        }
-
-        val owner = minion.state.owner?.let { Bukkit.getPlayer(it) } ?: return
-        if (!owner.isReachable()) {
-            return
-        }
-        val corner = minion.entity.location.block.location
-        if (owner.world != corner.world) {
-            return
-        }
-        val watchRadius = minion.state.definition.particles.blockedPlayerRadius.toDouble()
-        if (owner.location.distanceSquared(corner) > watchRadius * watchRadius) {
+        val corner = layer?.let { minion.entity.location.block.location }
+        val owner = corner?.let { boundaryWatcher(minion, it) }
+        if (layer == null || corner == null || owner == null) {
             return
         }
 
-        for (offset in BoundaryBox.edges(minion.stats.radius, minion.stats.height, MinionWorkArea.floorOffset(minion))) {
+        val edges = BoundaryBox.edges(
+            radius = minion.stats.radius,
+            height = minion.stats.height,
+            floorOffset = MinionWorkArea.floorOffset(minion)
+        )
+        for (offset in edges) {
             particles.emitTo(owner, corner.clone().add(offset), layer)
+        }
+    }
+
+    // The owner, when online, reachable and close enough to the corner to see the box.
+    private fun boundaryWatcher(minion: Minion, corner: Location): Player? {
+        val particles = minion.state.definition.particles
+        val watchRadius = particles.blockedPlayerRadius.toDouble()
+        return minion.state.owner?.let { Bukkit.getPlayer(it) }?.takeIf { owner ->
+            owner.isReachable() &&
+                owner.world == corner.world &&
+                owner.location.distanceSquared(corner) <= watchRadius * watchRadius
         }
     }
 

@@ -24,7 +24,7 @@ class MinionAccess(
         if (isAdmin(player) || !settings.value.islandPrivileges) {
             return true
         }
-        return island()?.isAllowed(player, IslandPrivilege.PLACE) ?: true
+        return island()?.isAllowed(player, IslandPrivilege.PLACE) != false
     }
 
     fun canUse(player: Player, minion: Minion): Boolean = canAccess(player, minion, IslandPrivilege.USE)
@@ -33,21 +33,16 @@ class MinionAccess(
 
     /** Whether [privilege] is the only thing keeping [player] from [minion], so the island message fits. */
     fun deniedByIsland(player: Player, minion: Minion, privilege: IslandPrivilege): Boolean {
-        if (isAdmin(player) || ownsOrUnowned(player, minion) || !settings.value.islandPrivileges) {
-            return false
-        }
-        val island = islands.islandAt(minion.location) ?: return false
-        return !island.isAllowed(player, privilege)
+        val bypass = isAdmin(player) || ownsOrUnowned(player, minion) || !settings.value.islandPrivileges
+        return !bypass && islands.islandAt(minion.location)?.isAllowed(player, privilege) == false
     }
 
     private fun canAccess(player: Player, minion: Minion, privilege: IslandPrivilege): Boolean {
-        if (isAdmin(player) || ownsOrUnowned(player, minion)) {
-            return true
+        return when {
+            isAdmin(player) || ownsOrUnowned(player, minion) -> true
+            !settings.value.islandPrivileges -> false
+            else -> islands.islandAt(minion.location)?.isAllowed(player, privilege) == true
         }
-        if (!settings.value.islandPrivileges) {
-            return false
-        }
-        return islands.islandAt(minion.location)?.isAllowed(player, privilege) ?: false
     }
 
     private fun ownsOrUnowned(player: Player, minion: Minion): Boolean =

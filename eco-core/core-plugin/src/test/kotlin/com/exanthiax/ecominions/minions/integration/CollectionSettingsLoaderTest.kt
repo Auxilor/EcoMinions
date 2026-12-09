@@ -10,16 +10,20 @@ import org.bukkit.Material
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ConfigViolation
 import wiki.ecohub.config.ViolationContext
 
 class CollectionSettingsLoaderTest {
-    private val loader = CollectionSettingsLoader(FakeItemLookup(mapOf("cobblestone" to FakeItemLookup.testable(Material.COBBLESTONE))))
+    private val loader = CollectionSettingsLoader(
+        FakeItemLookup(mapOf("cobblestone" to FakeItemLookup.testable(Material.COBBLESTONE)))
+    )
 
     @Test
-    fun `defaults collect everything including xp`() {
+    @DisplayName("defaults collect everything including xp")
+    fun defaultsCollectEverything() {
         val config = mockk<Config>(relaxed = true) { every { getBoolOrNull("collect-xp") } returns null }
         val settings = loader.load(config, context())
 
@@ -28,7 +32,8 @@ class CollectionSettingsLoaderTest {
     }
 
     @Test
-    fun `an unknown target item is reported and skipped`() {
+    @DisplayName("an unknown target item is reported and skipped")
+    fun unknownTargetItemReported() {
         val violations = mutableListOf<String>()
         val config = mockk<Config>(relaxed = true) {
             every { getStrings("target-items") } returns listOf("cobblestone", "nope")

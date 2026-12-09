@@ -23,17 +23,13 @@ object PlantSpacing {
         val baseY = minion.entity.location.block.y
         val heights = MinionWorkArea.verticalOffsets(minion)
 
-        for (distance in 1..spacing) {
-            for ((dx, dz) in DIRECTIONS) {
-                for (y in heights) {
-                    val block = world.getBlockAt(candidate.x + dx * distance, baseY + y, candidate.z + dz * distance)
-                    if (isPlant(block)) {
-                        return false
-                    }
+        return (1..spacing).none { distance ->
+            DIRECTIONS.any { (dx, dz) ->
+                heights.any { y ->
+                    isPlant(world.getBlockAt(candidate.x + dx * distance, baseY + y, candidate.z + dz * distance))
                 }
             }
         }
-        return true
     }
 
     private val DIRECTIONS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)

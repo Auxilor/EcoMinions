@@ -11,9 +11,12 @@ class FishingSettingsLoader(
     fun load(config: Config, context: LoadContext): FishingSettings {
         val minWater = config.getIntOrNull("min-water") ?: DEFAULT_MIN_WATER
         if (minWater < 1) {
-            context.violation("min-water", "$minWater is below 1 - it is raised to 1")
+            context.violation(param = "min-water", message = "$minWater is below 1 - it is raised to 1")
         }
-        return FishingSettings(minWater.coerceAtLeast(1), dropLists.load(config.getSubsections("drops"), "drops", context))
+        return FishingSettings(
+            minWater.coerceAtLeast(1),
+            dropLists.load(config.getSubsections("drops"), "drops", context)
+        )
     }
 
     private companion object {

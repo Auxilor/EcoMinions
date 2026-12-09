@@ -23,6 +23,8 @@ import com.exanthiax.ecominions.testsupport.FakeWorld
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.util.UUID
+import kotlin.random.Random
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.block.Block
@@ -38,10 +40,9 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.rules.trigger.DropResult
-import java.util.UUID
-import kotlin.random.Random
 
 class SlayerActivityTest {
 
@@ -81,7 +82,12 @@ class SlayerActivityTest {
                 type = MinionType.SLAYER,
                 baseStats = baseStats,
                 placement = PlacementSettings.NONE.copy(selfSeed = selfSeed),
-                slayer = SlayerSettings(listOf(FakeEntityLookup.testable(EntityType.ZOMBIE)), maxMobs, drops, creditOwner)
+                slayer = SlayerSettings(
+                    listOf(FakeEntityLookup.testable(EntityType.ZOMBIE)),
+                    maxMobs,
+                    drops,
+                    creditOwner
+                )
             )
         ),
         entity = world.stand(),
@@ -91,7 +97,7 @@ class SlayerActivityTest {
 
     private fun dispatch(minion: Minion) = mockk<MinionTriggerDispatch>(relaxed = true) {
         every { drops(minion, any(), any(), any(), any(), any(), any(), any()) } answers {
-            MinionDrops(thirdArg<List<ItemStack>>().map { DropResult(it, 0) }, 0)
+            MinionDrops(thirdArg<List<ItemStack>>().map { stack -> DropResult(stack, 0) }, 0)
         }
         every { storeAndDispatchCollect(minion, any()) } answers { minion.storage.store(secondArg()) }
     }
@@ -117,7 +123,8 @@ class SlayerActivityTest {
     )
 
     @Test
-    fun `a mob where the owner cannot build is skipped`() {
+    @DisplayName("a mob where the owner cannot build is skipped")
+    fun mobWhereOwnerCannotBuild() {
         val subject = minion(selfSeed = false)
         living += mob(EntityType.ZOMBIE)
 
@@ -125,7 +132,8 @@ class SlayerActivityTest {
     }
 
     @Test
-    fun `self-seed spawns nothing where the owner cannot build`() {
+    @DisplayName("self-seed spawns nothing where the owner cannot build")
+    fun selfSeedSpawnsNothingWhere() {
         world.fillLayer(-1)
         val subject = minion()
 
@@ -136,25 +144,26 @@ class SlayerActivityTest {
     private fun mob(type: EntityType, tag: String? = null, named: Boolean = false): LivingEntity {
         val container = FakePersistentDataContainer.create()
         tag?.let { container.set(spawnedByKey, PersistentDataType.STRING, it) }
-        return mockk<Zombie>(relaxed = true) {
-            every { this@mockk.type } returns type
-            every { uniqueId } returns UUID.randomUUID()
-            every { isValid } returns true
-            every { isDead } returns false
-            every { persistentDataContainer } returns container
-            every { customName } returns if (named) "Bob" else null
+        return mockk<Zombie>(relaxed = true).also { mock ->
+            every { mock.type } returns type
+            every { mock.uniqueId } returns UUID.randomUUID()
+            every { mock.isValid } returns true
+            every { mock.isDead } returns false
+            every { mock.persistentDataContainer } returns container
+            every { mock.customName } returns if (named) "Bob" else null
         }
     }
 
     private fun deathOf(entity: LivingEntity, drops: MutableList<ItemStack>, experience: Int): EntityDeathEvent =
-        mockk(relaxed = true) {
-            every { this@mockk.entity } returns entity
-            every { this@mockk.drops } returns drops
-            every { droppedExp } returns experience
+        mockk<EntityDeathEvent>(relaxed = true).also { mock ->
+            every { mock.entity } returns entity
+            every { mock.drops } returns drops
+            every { mock.droppedExp } returns experience
         }
 
     @Test
-    fun `a matching mob in range is swung at and killed after the windup`() {
+    @DisplayName("a matching mob in range is swung at and killed after the windup")
+    fun matchingMobRangeSwungAtKilled() {
         val subject = minion()
         val zombie = mob(EntityType.ZOMBIE)
         living += zombie
@@ -168,7 +177,8 @@ class SlayerActivityTest {
     }
 
     @Test
-    fun `named mobs and other minions' mobs are skipped`() {
+    @DisplayName("named mobs and other minions' mobs are skipped")
+    fun namedMobsOtherMinionsMobs() {
         val subject = minion(selfSeed = false)
         living += mob(EntityType.ZOMBIE, named = true)
         living += mob(EntityType.ZOMBIE, tag = UUID.randomUUID().toString())
@@ -179,7 +189,8 @@ class SlayerActivityTest {
     }
 
     @Test
-    fun `self-seed spawns a frozen tagged mob`() {
+    @DisplayName("self-seed spawns a frozen tagged mob")
+    fun selfSeedSpawnsFrozenTaggedMob() {
         world.fillLayer(-1)
         val subject = minion()
 
@@ -202,8 +213,14 @@ class SlayerActivityTest {
     }
 
     @Test
-    fun `a configured drop list replaces the death drops and is sampled`() {
-        val subject = minion(drops = MinionDropList(listOf(MinionDropList.Entry(ItemStack(Material.DIAMOND), 1.0, 1..1, 2..2))))
+    @DisplayName("a configured drop list replaces the death drops and is sampled")
+    fun configuredDropListReplaces() {
+        val subject = minion(drops = MinionDropList(listOf(MinionDropList.Entry(
+            item = ItemStack(Material.DIAMOND),
+            chance = 1.0,
+            amount = 1..1,
+            experience = 2..2
+        ))))
         val zombie = mob(EntityType.ZOMBIE)
         living += zombie
         val activity = activity(subject)
@@ -220,7 +237,8 @@ class SlayerActivityTest {
     }
 
     @Test
-    fun `a cancelled kill event stores nothing`() {
+    @DisplayName("a cancelled kill event stores nothing")
+    fun cancelledKillEventStores() {
         val subject = minion()
         val zombie = mob(EntityType.ZOMBIE)
         living += zombie
@@ -235,14 +253,16 @@ class SlayerActivityTest {
     }
 
     @Test
-    fun `a death the minion did not cause is not handled`() {
+    @DisplayName("a death the minion did not cause is not handled")
+    fun deathMinionDidNotCauseNot() {
         val subject = minion()
 
         assertFalse(activity(subject).onDeath(deathOf(mob(EntityType.ZOMBIE), mutableListOf(), 0)))
     }
 
     @Test
-    fun `a tagged mob that dies to a player leaves the spawned set`() {
+    @DisplayName("a tagged mob that dies to a player leaves the spawned set")
+    fun taggedMobDiesPlayerLeaves() {
         val subject = minion()
         val mob = mob(EntityType.ZOMBIE, tag = subject.uuid.toString())
         subject.mining.spawnedMobs += mob.uniqueId
@@ -253,7 +273,8 @@ class SlayerActivityTest {
     }
 
     @Test
-    fun `recount finds only this minion's tagged mobs in the box`() {
+    @DisplayName("recount finds only this minion's tagged mobs in the box")
+    fun recountFindsOnlyThisMinion() {
         val subject = minion()
         living += mob(EntityType.ZOMBIE, tag = subject.uuid.toString())
         living += mob(EntityType.ZOMBIE, tag = subject.uuid.toString())
@@ -266,7 +287,8 @@ class SlayerActivityTest {
     }
 
     @Test
-    fun `the owner is credited only when credit-owner is on`() {
+    @DisplayName("the owner is credited only when credit-owner is on")
+    fun ownerCreditedOnlyCreditOwner() {
         val credited = minion(creditOwner = true)
         val uncredited = minion(creditOwner = false)
         val first = mob(EntityType.ZOMBIE)
@@ -283,7 +305,8 @@ class SlayerActivityTest {
     }
 
     @Test
-    fun `without a killer the mob's own xp reward is paid`() {
+    @DisplayName("without a killer the mob's own xp reward is paid")
+    fun withoutKillerMobOwnXpReward() {
         val subject = minion()
         val zombie = mob(EntityType.ZOMBIE)
         living += zombie
@@ -297,7 +320,8 @@ class SlayerActivityTest {
     }
 
     @Test
-    fun `offline replays the sample or nothing`() {
+    @DisplayName("offline replays the sample or nothing")
+    fun offlineReplaysSampleOrNothing() {
         val subject = minion()
         val activity = activity(subject)
 

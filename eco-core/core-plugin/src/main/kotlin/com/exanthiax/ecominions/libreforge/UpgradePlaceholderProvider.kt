@@ -17,22 +17,21 @@ class UpgradePlaceholderProvider(
 ) {
     fun register() {
         registerPlaceholderProvider { holder, dispatcher ->
-            val minion = dispatcher.get<Minion>() ?: return@registerPlaceholderProvider emptyList()
+            val minion = dispatcher.get<Minion>()
             val key = holder.holder.id.key
-
-            for (upgrade in upgrades()) {
+            val upgrade = minion?.let { found ->
+                upgrades().firstOrNull { key == "upgrade_${it.id}_${found.state.upgradeLevel(it.id)}" }
+            }
+            if (minion == null || upgrade == null) {
+                emptyList()
+            } else {
                 val tier = minion.state.upgradeLevel(upgrade.id)
-                if (key != "upgrade_${upgrade.id}_$tier") {
-                    continue
-                }
                 val value = upgrade.tier(tier)?.value ?: 0.0
-                return@registerPlaceholderProvider listOf(
+                listOf(
                     NamedValue("tier_value", if (value % 1.0 == 0.0) value.toInt() else value),
                     NamedValue("tier", tier)
                 )
             }
-
-            emptyList()
         }
     }
 }

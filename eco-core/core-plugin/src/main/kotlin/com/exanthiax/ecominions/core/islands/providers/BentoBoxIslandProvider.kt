@@ -74,26 +74,35 @@ class BentoBoxIslandProvider(private val warn: (String) -> Unit) : IslandProvide
         private fun flagId(privilege: IslandPrivilege) = "ECOMINIONS_${privilege.name}"
 
         private fun buildFlag(privilege: IslandPrivilege, flagId: String): Flag {
-            val (icon, rank, displayName, description) = when (privilege) {
+            val spec = when (privilege) {
                 IslandPrivilege.PLACE -> FlagSpec(
-                    Material.ARMOR_STAND, RanksManager.MEMBER_RANK, "Place minions", "Allow placing minions"
+                    icon = Material.ARMOR_STAND,
+                    rank = RanksManager.MEMBER_RANK,
+                    displayName = "Place minions",
+                    description = "Allow placing minions"
                 )
 
                 IslandPrivilege.USE -> FlagSpec(
-                    Material.CHEST, RanksManager.MEMBER_RANK, "Use minions", "Allow opening and using minions"
+                    icon = Material.CHEST,
+                    rank = RanksManager.MEMBER_RANK,
+                    displayName = "Use minions",
+                    description = "Allow opening and using minions"
                 )
 
                 IslandPrivilege.PICKUP -> FlagSpec(
-                    Material.HOPPER, RanksManager.OWNER_RANK, "Pick up minions", "Allow picking up minions"
+                    icon = Material.HOPPER,
+                    rank = RanksManager.OWNER_RANK,
+                    displayName = "Pick up minions",
+                    description = "Allow picking up minions"
                 )
             }
-            return Flag.Builder(flagId, icon)
+            return Flag.Builder(flagId, spec.icon)
                 .type(Flag.Type.PROTECTION)
-                .defaultRank(rank)
+                .defaultRank(spec.rank)
                 .build()
-                .also {
-                    it.setTranslatedName(Locale.US, displayName)
-                    it.setTranslatedDescription(Locale.US, description)
+                .also { flag ->
+                    flag.setTranslatedName(Locale.US, spec.displayName)
+                    flag.setTranslatedDescription(Locale.US, spec.description)
                 }
         }
     }

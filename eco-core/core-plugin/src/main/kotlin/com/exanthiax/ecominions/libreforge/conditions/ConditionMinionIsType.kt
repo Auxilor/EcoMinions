@@ -21,8 +21,8 @@ object ConditionMinionIsType : Condition<NoCompileData>("minion_is_type") {
 
     override val arguments = arguments {
         require(
-            "types",
-            "You must specify the minion types!",
+            name = "types",
+            message = "You must specify the minion types!",
             description = "Types to match: miner, woodcutter, farmer, slayer, fishing, collector, feeder or breeder.",
             type = ArgType.STRING_LIST
         )

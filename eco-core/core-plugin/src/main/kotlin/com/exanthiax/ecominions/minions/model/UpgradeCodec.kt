@@ -13,11 +13,8 @@ object UpgradeCodec {
         }
         return encoded.split(",").mapNotNull { entry ->
             val parts = entry.split(":")
-            if (parts.size != 2) {
-                return@mapNotNull null
-            }
-            val tier = parts[1].toIntOrNull() ?: return@mapNotNull null
-            parts[0] to tier
+            val tier = if (parts.size == 2) parts[1].toIntOrNull() else null
+            tier?.let { parts[0] to it }
         }.toMap()
     }
 }

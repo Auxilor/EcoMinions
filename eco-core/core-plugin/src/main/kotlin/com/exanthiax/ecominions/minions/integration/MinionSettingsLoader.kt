@@ -37,14 +37,14 @@ class MinionSettingsLoader(
         experienceMode = ExperienceMode.entries.firstOrNull {
             it.name.equals(config.getStringOrNull("minion.xp.mode")?.trim(), ignoreCase = true)
         } ?: ExperienceMode.STORE,
-        islandPrivileges = config.getBoolOrNull("islands.privileges") ?: true,
-        activeWhileMemberOnline = config.getBoolOrNull("islands.active-while-member-online") ?: false,
-        islandLimitsEnabled = config.getBoolOrNull("limits.per-island.enabled") ?: false,
+        islandPrivileges = config.getBoolOrNull("islands.privileges") != false,
+        activeWhileMemberOnline = config.getBoolOrNull("islands.active-while-member-online") == true,
+        islandLimitsEnabled = config.getBoolOrNull("limits.per-island.enabled") == true,
         defaultIslandLimit = config.getIntOrNull("limits.per-island.default") ?: 10,
-        islandPermissionOverrides = config.getBoolOrNull("limits.per-island.permission-overrides") ?: true,
+        islandPermissionOverrides = config.getBoolOrNull("limits.per-island.permission-overrides") != false,
         overLimit = readOverLimit(),
-        typeLimitsEnabled = config.getBoolOrNull("limits.per-type.enabled") ?: false,
-        typeLimitOverrides = config.getBoolOrNull("limits.per-type.permission-overrides") ?: true,
+        typeLimitsEnabled = config.getBoolOrNull("limits.per-type.enabled") == true,
+        typeLimitOverrides = config.getBoolOrNull("limits.per-type.permission-overrides") != false,
         typeLimits = readTypeLimits(),
         renameMaxLength = config.getIntOrNull("rename.max-length")?.coerceAtLeast(1) ?: 32,
         hologramBackground = readHologramBackground()
@@ -67,15 +67,17 @@ class MinionSettingsLoader(
 
     private fun readOverLimit(): OverLimitMode {
         val value = config.getStringOrNull("limits.over-limit")?.trim() ?: return OverLimitMode.PREVENT
-        return OverLimitMode.entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: OverLimitMode.PREVENT.also {
-            warn("Unknown limits.over-limit '$value', using prevent. Use prevent or inactive.")
-        }
+        return OverLimitMode.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
+            ?: OverLimitMode.PREVENT.also {
+                warn("Unknown limits.over-limit '$value', using prevent. Use prevent or inactive.")
+            }
     }
 
     private fun readTypeLimits(): Map<MinionType, Int> {
         val section = config.getSubsectionOrNull("limits.per-type.types") ?: return emptyMap()
         return section.getKeys(false).mapNotNull { key ->
-            MinionType.entries.firstOrNull { it.id == key.lowercase() }?.let { it to section.getInt(key).coerceAtLeast(0) }
+            MinionType.entries.firstOrNull { it.id == key.lowercase() }
+                ?.let { it to section.getInt(key).coerceAtLeast(0) }
         }.toMap()
     }
 

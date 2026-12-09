@@ -1,6 +1,7 @@
 package com.exanthiax.ecominions
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 /**
@@ -17,12 +18,13 @@ import org.junit.jupiter.api.Test
 class EcoMinionsPluginTest {
 
     @Test
-    fun `plugin class names no libreforge type outside the loader`() {
+    @DisplayName("plugin class names no libreforge type outside the loader")
+    fun pluginClassNamesNoLibreforge() {
         val bytecode = checkNotNull(
             javaClass.classLoader.getResourceAsStream("com/exanthiax/ecominions/EcoMinionsPlugin.class")
         ).use { it.readBytes() }.toString(Charsets.ISO_8859_1)
 
-        val referenced = Regex("""com/willfp/libreforge/[A-Za-z0-9/$]+""")
+        val referenced = LIBREFORGE_CLASS
             .findAll(bytecode)
             .map { it.value }
             .filterNot { it.startsWith("com/willfp/libreforge/loader/") }
@@ -38,3 +40,5 @@ class EcoMinionsPluginTest {
         )
     }
 }
+
+private val LIBREFORGE_CLASS = Regex("""com/willfp/libreforge/[A-Za-z0-9/$]+""")

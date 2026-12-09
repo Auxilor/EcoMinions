@@ -29,12 +29,14 @@ class IslandMemberCache(
     }
 
     fun membersOf(minion: UUID): Collection<UUID> {
-        val island = islands[minion] ?: return emptyList()
+        val island = islands[minion]
         val now = clock()
-        entries[minion]?.takeIf { now - it.lookedUpAt <= TTL_MILLIS }?.let { return it.members }
-        val members = island.members()
-        entries[minion] = Entry(members, now)
-        return members
+        val cached = entries[minion]?.takeIf { now - it.lookedUpAt <= TTL_MILLIS }
+        return when {
+            island == null -> emptyList()
+            cached != null -> cached.members
+            else -> island.members().also { entries[minion] = Entry(it, now) }
+        }
     }
 
     fun forget(minion: UUID) {

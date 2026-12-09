@@ -1,5 +1,6 @@
 package com.exanthiax.ecominions.minions.integration
 
+import com.exanthiax.ecominions.api.minion.LimitBreach
 import com.exanthiax.ecominions.api.minion.LimitScope
 import com.exanthiax.ecominions.api.minion.MinionType
 import com.exanthiax.ecominions.core.persistence.InventoryCodec
@@ -15,11 +16,14 @@ import com.exanthiax.ecominions.minions.service.MinionLimits
 import com.exanthiax.ecominions.minions.service.MinionService
 import com.exanthiax.ecominions.minions.service.PlacementLimits
 import com.exanthiax.ecominions.minions.ui.limitName
+import java.util.UUID
 import org.bukkit.Bukkit
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ui.placeholder.Placeholder
 import wiki.ecohub.ui.placeholder.type.PlayerPlaceholder
-import java.util.UUID
+
+private const val STATUS_LIMITED = "gui.main.limit.status-limited"
+private const val STATUS_ACTIVE = "gui.main.limit.status-active"
 
 /** The minions slice's contribution to both placeholder scopes. */
 class MinionPlaceholders(
@@ -44,7 +48,10 @@ class MinionPlaceholders(
         )
 
         val infinity = { plugin.langYml.getFormattedString("infinity") }
-        placeholders += PlayerPlaceholder(plugin, "inactive") { player -> limits.inactiveCount(player.uniqueId).toString() }
+        placeholders += PlayerPlaceholder(
+            plugin,
+            "inactive"
+        ) { player -> limits.inactiveCount(player.uniqueId).toString() }
 
         for (type in minions.types()) {
             placeholders += PlayerPlaceholder(plugin, "count_${type.id}") { player ->
@@ -69,53 +76,55 @@ class MinionPlaceholders(
 
     override fun internalPlaceholders(): List<InternalPlaceholder> = listOf(
         InternalPlaceholder("minion_name") { it.state()?.name },
-        InternalPlaceholder("type") { it.state()?.definition?.id },
+        InternalPlaceholder("type") { it.state()?.run { definition.id } },
         InternalPlaceholder("kind") { context ->
-            context.state()?.definition?.type?.id?.replaceFirstChar { it.uppercase() }
+            context.state()?.run { definition.type.id.replaceFirstChar { it.uppercase() } }
         },
-        InternalPlaceholder("level") { it.state()?.level?.toString() },
-        InternalPlaceholder("stored_experience") { it.state()?.storedExperience?.toString() },
+        InternalPlaceholder("level") { it.state()?.run { level.toString() } },
+        InternalPlaceholder("stored_experience") { it.state()?.run { storedExperience.toString() } },
         InternalPlaceholder("owner") { it.state()?.let(::ownerName) },
         InternalPlaceholder("used") { context ->
-            context.minion()?.usedStorage?.toString() ?: context.state()?.let(::storedSlots)?.toString()
+            context.minion()?.run { usedStorage.toString() } ?: context.state()?.let { storedSlots(it).toString() }
         },
         InternalPlaceholder("total") { context ->
-            context.minion()?.storageSize?.toString() ?: context.stats()?.storageSize?.toString()
+            context.minion()?.run { storageSize.toString() } ?: context.stats()?.run { storageSize.toString() }
         },
-        InternalPlaceholder("radius") { it.stats()?.radius?.toString() },
-        InternalPlaceholder("diameter") { it.stats()?.radius?.let { radius -> (radius * 2 + 1).toString() } },
-        InternalPlaceholder("height") { it.stats()?.height?.toString() },
+        InternalPlaceholder("radius") { it.stats()?.run { radius.toString() } },
+        InternalPlaceholder("diameter") { it.stats()?.run { (radius * 2 + 1).toString() } },
+        InternalPlaceholder("height") { it.stats()?.run { height.toString() } },
         InternalPlaceholder("speed") { context ->
             context.minion()?.let { fuels.effectiveSpeedTicks(it, it.stats.speedTicks).toString() }
-                ?: context.stats()?.speedTicks?.toString()
+                ?: context.stats()?.run { speedTicks.toString() }
         },
-        InternalPlaceholder("efficiency") { it.stats()?.efficiencyTicks?.toString() },
-        InternalPlaceholder("capacity") { it.stats()?.storageSize?.toString() },
+        InternalPlaceholder("efficiency") { it.stats()?.run { efficiencyTicks.toString() } },
+        InternalPlaceholder("capacity") { it.stats()?.run { storageSize.toString() } },
         InternalPlaceholder("limit_status") { context ->
-            context.state()?.let {
-                messages.line(if (it.limitedSince != null) "gui.main.limit.status-limited" else "gui.main.limit.status-active")
-            }
+            context.state()?.let { messages.line(if (it.limitedSince != null) STATUS_LIMITED else STATUS_ACTIVE) }
         },
         InternalPlaceholder("limit_name") { context ->
             context.minion()?.let { minion ->
-                limits.breachOf(minion)?.let { messages.limitName(it.scope, minion.state.definition) } ?: ""
+                breachText(minion) { breach -> messages.limitName(breach.scope, minion.state.definition) }
             }
         },
         InternalPlaceholder("limit_count") { context ->
-            context.minion()?.let { minion -> limits.breachOf(minion)?.count?.toString() ?: "" }
+            context.minion()?.let { minion -> (limits.breachOf(minion)?.count ?: "").toString() }
         },
         InternalPlaceholder("limit_max") { context ->
-            context.minion()?.let { minion -> limits.breachOf(minion)?.let { capText(it.max) } ?: "" }
+            context.minion()?.let { minion -> breachText(minion) { breach -> capText(breach.max) } }
         },
         InternalPlaceholder("minion_count") { context -> context.ownerCount(LimitScope.MINION) },
         InternalPlaceholder("minion_limit") { context ->
-            context.ownedState()?.let { (owner, state) -> capText(limits.capsFor(owner).minionCap(state.definition.id)) }
+            context.ownedState()?.let { (owner, state) ->
+                capText(limits.capsFor(owner).minionCap(state.definition.id))
+            }
         },
         InternalPlaceholder("type_count") { context ->
             context.ownedState()?.let { (owner, state) -> limits.countOfType(owner, state.definition.type).toString() }
         },
         InternalPlaceholder("type_limit") { context ->
-            context.ownedState()?.let { (owner, state) -> capText(limits.capsFor(owner).typeCap(state.definition.type)) }
+            context.ownedState()?.let { (owner, state) ->
+                capText(limits.capsFor(owner).typeCap(state.definition.type))
+            }
         },
         InternalPlaceholder("player_count") { context -> context.ownerCount(LimitScope.PLAYER) },
         InternalPlaceholder("player_limit") { context ->
@@ -127,7 +136,12 @@ class MinionPlaceholders(
         if (cap == PlacementLimits.UNLIMITED) infinity() else cap.toString()
 
     private fun TemplateContext.ownedState(): Pair<UUID, MinionState>? =
-        state()?.let { state -> state.owner?.let { it to state } }
+        state()?.let { state -> state.owner?.to(state) }
+
+    private fun breachText(minion: Minion, render: (LimitBreach) -> String): String {
+        val breach = limits.breachOf(minion) ?: return ""
+        return render(breach)
+    }
 
     private fun TemplateContext.ownerCount(scope: LimitScope): String? =
         ownedState()?.let { (owner, state) -> limits.countOf(owner, scope, state.definition).toString() }
@@ -142,10 +156,10 @@ class MinionPlaceholders(
 
     private fun TemplateContext.minion(): Minion? = get(MINION)
 
-    /** A placed minion's state, or the state carried by an item when there is no minion. */
+    // A placed minion's state, or the state carried by an item when there is no minion.
     private fun TemplateContext.state(): MinionState? = minion()?.state ?: get(STATE)
 
-    /** A placed minion's live stats, or an item's base stats at its stored level. */
+    // A placed minion's live stats, or an item's base stats at its stored level.
     private fun TemplateContext.stats(): MinionStats? =
         minion()?.stats ?: get<MinionState>(STATE)?.let { MinionStats(it.definition.baseStats, it.level) }
 

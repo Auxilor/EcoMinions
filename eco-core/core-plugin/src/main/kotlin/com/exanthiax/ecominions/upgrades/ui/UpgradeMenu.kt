@@ -201,7 +201,7 @@ class UpgradeMenu(
     private fun prefixFor(state: TierState): String = when (state) {
         TierState.CURRENT -> messages.raw("gui.upgrade.tier.current-prefix")
         TierState.NEXT -> messages.raw("gui.upgrade.tier.next-prefix")
-        else -> messages.raw("gui.upgrade.tier.locked-prefix")
+        TierState.OWNED, TierState.LOCKED -> messages.raw("gui.upgrade.tier.locked-prefix")
     }
 
     private enum class TierState(val material: Material) {

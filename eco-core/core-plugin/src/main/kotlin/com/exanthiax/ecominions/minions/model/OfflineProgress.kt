@@ -21,8 +21,8 @@ object OfflineProgress {
     const val MAX_SIMULATED_CYCLES = 1_000_000
 
     /**
-     * @param cycles How many mine cycles to credit.
-     * @param fuelMillisConsumed How much of the remaining fuel the walk burned.
+     * @property cycles How many mine cycles to credit.
+     * @property fuelMillisConsumed How much of the remaining fuel the walk burned.
      */
     data class Result(
         val cycles: Int,
@@ -37,8 +37,10 @@ object OfflineProgress {
      *
      * @param elapsedMillis Wall-clock time the minion was idle for.
      * @param efficiency Fraction of the live rate credited while idle; 1.0 is parity.
+     * @param stats The minion's stats, for its cycle length without fuel.
      * @param fuelRemainingMillis Fuel left when the minion went idle; 0 for none.
      * @param fueledCycleTicks Cycle length in ticks while that fuel burns.
+     * @param onCycle Credits one cycle; false stops the walk.
      */
     fun simulate(
         elapsedMillis: Long,
@@ -73,7 +75,7 @@ object OfflineProgress {
             budget -= cycleMillis
             cycles++
             if (fuelLeft > 0) {
-                fuelUsed += minOf(cycleMillis, fuelLeft)
+                fuelUsed += minOf(a = cycleMillis, b = fuelLeft)
             }
         }
 

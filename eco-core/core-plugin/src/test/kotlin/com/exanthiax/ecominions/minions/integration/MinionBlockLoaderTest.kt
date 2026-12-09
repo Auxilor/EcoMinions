@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ConfigViolation
@@ -50,7 +51,8 @@ class MinionBlockLoaderTest {
     }
 
     @Test
-    fun `a tree without leaves drops the override and is reported`() {
+    @DisplayName("a tree without leaves drops the override and is reported")
+    fun treeWithoutLeavesDropsOverride() {
         val violations = mutableListOf<String>()
         val config = config(block = "OAK_LOG", restore = "tree", plant = "OAK_SAPLING")
 
@@ -61,7 +63,8 @@ class MinionBlockLoaderTest {
     }
 
     @Test
-    fun `an unresolvable block is rejected`() {
+    @DisplayName("an unresolvable block is rejected")
+    fun unresolvableBlockRejected() {
         val violations = mutableListOf<String>()
         val config = config(block = "NOT_A_BLOCK", restore = "regen")
 
@@ -70,14 +73,16 @@ class MinionBlockLoaderTest {
     }
 
     @Test
-    fun `a missing restore leaves the minion type to decide`() {
+    @DisplayName("a missing restore leaves the minion type to decide")
+    fun missingRestoreLeavesMinionType() {
         val loaded = MinionBlockLoader(lookup).load("oak", config(block = "OAK_LOG"), context())
 
         assertNull(loaded!!.restore)
     }
 
     @Test
-    fun `a declared restore overrides the minion type`() {
+    @DisplayName("a declared restore overrides the minion type")
+    fun declaredRestoreOverridesMinion() {
         val config = config(block = "OAK_LOG", restore = "replant", plant = "OAK_SAPLING")
 
         val loaded = MinionBlockLoader(lookup).load("oak", config, context())
@@ -86,7 +91,8 @@ class MinionBlockLoaderTest {
     }
 
     @Test
-    fun `a plant is kept even when nothing overrides the restore mode`() {
+    @DisplayName("a plant is kept even when nothing overrides the restore mode")
+    fun plantKeptEvenNothingOverrides() {
         val config = config(block = "OAK_LOG", plant = "OAK_SAPLING")
 
         val loaded = MinionBlockLoader(lookup).load("oak", config, context())
@@ -95,7 +101,8 @@ class MinionBlockLoaderTest {
     }
 
     @Test
-    fun `an unknown restore mode is reported and dropped`() {
+    @DisplayName("an unknown restore mode is reported and dropped")
+    fun unknownRestoreModeReported() {
         val violations = mutableListOf<String>()
         val config = config(block = "OAK_LOG", restore = "explode")
 
@@ -133,45 +140,52 @@ class MinionBlockLoaderTest {
     }
 
     @Test
-    fun `a block is mineable unless it says otherwise`() {
+    @DisplayName("a block is mineable unless it says otherwise")
+    fun blockMineableUnlessSays() {
         assertTrue(MinionBlockLoader(lookup).load("oak", config(block = "OAK_LOG"), context())!!.mineable)
     }
 
     @Test
-    fun `a block can declare itself unmineable`() {
+    @DisplayName("a block can declare itself unmineable")
+    fun blockCanDeclareItself() {
         val config = config(block = "OAK_LOG", mineable = false)
 
         assertFalse(MinionBlockLoader(lookup).load("oak", config, context())!!.mineable)
     }
 
     @Test
-    fun `a block is not a stacked column unless it says so`() {
+    @DisplayName("a block is not a stacked column unless it says so")
+    fun blockNotStackedColumnUnless() {
         val loaded = MinionBlockLoader(lookup).load("oak", config(block = "OAK_LOG"), context())
 
         assertFalse(loaded!!.stackedColumn)
     }
 
     @Test
-    fun `a block can declare itself a stacked column`() {
+    @DisplayName("a block can declare itself a stacked column")
+    fun blockCanDeclareItselfStacked() {
         val config = config(block = "OAK_LOG", stackedColumn = true)
 
         assertTrue(MinionBlockLoader(lookup).load("oak", config, context())!!.stackedColumn)
     }
 
     @Test
-    fun `a block promotes to nothing by default`() {
+    @DisplayName("a block promotes to nothing by default")
+    fun blockPromotesNothingDefault() {
         assertNull(MinionBlockLoader(lookup).load("oak", config(block = "OAK_LOG"), context())!!.promotesTo)
     }
 
     @Test
-    fun `a block can promote to the block it becomes`() {
+    @DisplayName("a block can promote to the block it becomes")
+    fun blockCanPromoteBlockBecomes() {
         val config = config(block = "OAK_LOG", promotesTo = "OAK_SAPLING")
 
         assertEquals("OAK_SAPLING", MinionBlockLoader(lookup).load("oak", config, context())!!.promotesTo)
     }
 
     @Test
-    fun `an unresolvable promotion target is reported`() {
+    @DisplayName("an unresolvable promotion target is reported")
+    fun unresolvablePromotionTarget() {
         val violations = mutableListOf<String>()
         val config = config(block = "OAK_LOG", promotesTo = "NOT_A_BLOCK")
 
@@ -197,7 +211,8 @@ class MinionBlockLoaderTest {
     }
 
     @Test
-    fun `bad xp is reported and left unset`() {
+    @DisplayName("bad xp is reported and left unset")
+    fun badXpReportedLeftUnset() {
         val violations = mutableListOf<String>()
         val config = config(block = "OAK_LOG")
         every { config.getStringOrNull("xp") } returns "lots"

@@ -8,12 +8,14 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 
 class MinionSettingsLoaderTest {
     @Test
-    fun `missing island keys fall back to the defaults`() {
+    @DisplayName("missing island keys fall back to the defaults")
+    fun missingIslandKeysFallBack() {
         val config = mockk<Config>(relaxed = true) {
             every { getString("minion.regen-marker-fallback-block") } returns "air"
             every { getBoolOrNull(any()) } returns null
@@ -29,7 +31,11 @@ class MinionSettingsLoaderTest {
         assertTrue(settings.islandPermissionOverrides)
     }
 
-    private fun config(overLimit: String? = null, types: Map<String, Int> = emptyMap()) = mockk<Config>(relaxed = true) {
+    private fun config(
+        overLimit: String? = null,
+        types: Map<String,
+        Int> = emptyMap()
+    ) = mockk<Config>(relaxed = true) {
         every { getString("minion.regen-marker-fallback-block") } returns "air"
         every { getBoolOrNull(any()) } returns null
         every { getIntOrNull(any()) } returns null
@@ -42,7 +48,8 @@ class MinionSettingsLoaderTest {
     }
 
     @Test
-    fun `over-limit defaults to prevent and type limits to off`() {
+    @DisplayName("over-limit defaults to prevent and type limits to off")
+    fun overLimitDefaultsPreventType() {
         val settings = MinionSettingsLoader(config()).load()
 
         assertEquals(OverLimitMode.PREVENT, settings.overLimit)
@@ -52,12 +59,14 @@ class MinionSettingsLoaderTest {
     }
 
     @Test
-    fun `over-limit reads inactive in any case`() {
+    @DisplayName("over-limit reads inactive in any case")
+    fun overLimitReadsInactiveAnyCase() {
         assertEquals(OverLimitMode.INACTIVE, MinionSettingsLoader(config(" Inactive ")).load().overLimit)
     }
 
     @Test
-    fun `unknown over-limit falls back to prevent with a warning`() {
+    @DisplayName("unknown over-limit falls back to prevent with a warning")
+    fun unknownOverLimitFallsBack() {
         val warnings = mutableListOf<String>()
 
         val settings = MinionSettingsLoader(config("sometimes"), warnings::add).load()
@@ -67,7 +76,8 @@ class MinionSettingsLoaderTest {
     }
 
     @Test
-    fun `type limits read per type and skip unknown types`() {
+    @DisplayName("type limits read per type and skip unknown types")
+    fun typeLimitsReadPerTypeSkip() {
         val settings = MinionSettingsLoader(config(types = mapOf("miner" to 10, "farmer" to 4, "nonsense" to 2))).load()
 
         assertTrue(settings.typeLimitsEnabled)

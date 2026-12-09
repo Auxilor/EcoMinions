@@ -31,100 +31,91 @@ class TargetBlocksLoader(
             TargetSet.EMPTY
         }
 
-    /**
-     * Lift-regen and self-seeding defaults, taken from the blocks being farmed.
-     *
-     * A target that declares a `surface` in `blocks/` wants to be lifted onto
-     * it - that is how a crop lands on farmland without anyone configuring it.
-     * Self-seeding is off unless asked for, except on woodcutters, which have
-     * always planted their own saplings.
-     */
+    // Lift-regen and self-seeding defaults, taken from the blocks being farmed.
+    //
+    // A target that declares a `surface` in `blocks/` wants to be lifted onto
+    // it - that is how a crop lands on farmland without anyone configuring it.
+    // Self-seeding is off unless asked for, except on woodcutters, which have
+    // always planted their own saplings.
     private fun readBlockTargets(type: MinionType, config: Config, context: LoadContext): TargetSet? {
         val configured = readTargetBlocks(config)
-        if (configured.isEmpty()) {
-            context.violation("target-blocks", "no valid blocks - the minion would never mine")
-            return null
-        }
         val targets = resolveTargets(configured, context)
-        if (targets.isEmpty) {
-            context.violation("target-blocks", "every configured block is an invalid mining target")
-            return null
+        val problem = when {
+            configured.isEmpty() -> "no valid blocks - the minion would never mine"
+            targets.isEmpty -> "every configured block is an invalid mining target"
+            else -> null
         }
-        return targets.takeIf { rejectUnfellableTargets(type, it, context) }
+        problem?.let { context.violation(param = "target-blocks", message = it) }
+        return targets.takeIf { problem == null && rejectUnfellableTargets(type, it, context) }
     }
 
     private fun reportUnusedTargets(type: MinionType, config: Config, context: LoadContext) {
         if (readTargetBlocks(config).isNotEmpty()) {
-            context.violation("target-blocks", "is not used by type: ${type.id}")
+            context.violation(param = "target-blocks", message = "is not used by type: ${type.id}")
         }
     }
 
-    /** Ids as authored - eco resolves them, so a custom block id is as valid as a material. */
+    // Ids as authored - eco resolves them, so a custom block id is as valid as a material.
     private fun readTargetBlocks(config: Config): List<String> =
         config.getStrings("target-blocks").filter { it.isNotBlank() }
 
-    /**
-     * Every configured id, resolved to its `blocks/` definition.
-     *
-     * An id with no definition file gets a plain regen default rather than
-     * being dropped, which is the behaviour `blocks/_example.yml` has always
-     * promised. A definition that promotes - a seed to its crop - is followed
-     * once, and one that is not mineable is dropped with a violation, so a
-     * config asking a minion to farm dripstone says why it will not.
-     */
+    // Every configured id, resolved to its `blocks/` definition.
+    //
+    // An id with no definition file gets a plain regen default rather than
+    // being dropped, which is the behaviour `blocks/_example.yml` has always
+    // promised. A definition that promotes - a seed to its crop - is followed
+    // once, and one that is not mineable is dropped with a violation, so a
+    // config asking a minion to farm dripstone says why it will not.
     private fun resolveTargets(configured: List<String>, context: LoadContext): TargetSet {
         val resolved = configured.mapNotNull { id ->
-            val definition = resolve(id, context) ?: return@mapNotNull null
-            val promoted = definition.promotesTo?.let { resolve(it, context) } ?: definition
-
-            if (!promoted.mineable) {
-                return@mapNotNull context.invalid<MinionBlock>(
-                    "target-blocks", id, "a block a minion can mine"
+            val definition = resolve(id, context)
+            val promoted = definition?.promotesTo?.let { resolve(it, context) } ?: definition
+            if (promoted == null || promoted.mineable) {
+                promoted
+            } else {
+                context.invalid<MinionBlock>(
+                    param = "target-blocks",
+                    value = id,
+                    expected = "a block a minion can mine"
                 )
             }
-            promoted
         }
         return TargetSet(resolved.distinctBy { it.lookup })
     }
 
-    /** @return [id]'s definition, or a plain regen default if no file defines it. */
+    // Returns [id]'s definition, or a plain regen default if no file defines it.
     private fun resolve(id: String, context: LoadContext): MinionBlock? =
         blockDefinition(id)
-            ?: blocks.lookup(id)?.let {
-                MinionBlock.regenDefault(id = id.lowercase(), lookup = id, block = it)
+            ?: blocks.lookup(id)?.let { block ->
+                MinionBlock.regenDefault(id = id.lowercase(), lookup = id, block = block)
                     .copy(vanillaMaterial = Material.matchMaterial(id)?.takeIf { m -> m.isBlock })
             }
-            ?: context.invalid("target-blocks", id, "a block or custom block id")
+            ?: context.invalid(param = "target-blocks", value = id, expected = "a block or custom block id")
 
-    /**
-     * @return false if this is a woodcutter aimed at something that is not a tree.
-     *
-     * Fatal rather than a warning, because a woodcutter clears what it breaks
-     * instead of regenerating it. Loading one anyway would let it strip a block
-     * it can never replant - it would eat a player's build and then sit blocked.
-     */
+    // Returns false if this is a woodcutter aimed at something that is not a tree.
+    //
+    // Fatal rather than a warning, because a woodcutter clears what it breaks
+    // instead of regenerating it. Loading one anyway would let it strip a block
+    // it can never replant - it would eat a player's build and then sit blocked.
     private fun rejectUnfellableTargets(
         type: MinionType,
         targets: TargetSet,
         context: LoadContext
     ): Boolean {
-        if (type != MinionType.WOODCUTTER) {
-            return true
+        val unfellable = targets.definitions
+            .filter { it.plant == null || it.leaves == null }
+            .takeIf { type == MinionType.WOODCUTTER }
+            .orEmpty()
+        if (unfellable.isNotEmpty()) {
+            context.violation(
+                param = "target-blocks",
+                message = unfellable.joinToString(", ") { it.lookup } +
+                    " is not a tree - a woodcutter fells what it breaks and never puts it back, so it " +
+                    "would destroy this permanently. Give it a 'plant' and 'leaves' in blocks/, or use " +
+                    "type: miner."
+            )
         }
-
-        val unfellable = targets.definitions.filter { it.plant == null || it.leaves == null }
-        if (unfellable.isEmpty()) {
-            return true
-        }
-
-        context.violation(
-            "target-blocks",
-            unfellable.joinToString(", ") { it.lookup } +
-                " is not a tree - a woodcutter fells what it breaks and never puts it back, so it " +
-                "would destroy this permanently. Give it a 'plant' and 'leaves' in blocks/, or use " +
-                "type: miner."
-        )
-        return false
+        return unfellable.isEmpty()
     }
 }
 

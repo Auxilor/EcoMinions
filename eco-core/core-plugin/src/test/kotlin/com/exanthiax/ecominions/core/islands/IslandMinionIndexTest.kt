@@ -1,10 +1,11 @@
 package com.exanthiax.ecominions.core.islands
 
 import com.exanthiax.ecominions.testsupport.FakeIsland
+import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class IslandMinionIndexTest {
     private var minionEntries = emptyList<String>()
@@ -13,10 +14,11 @@ class IslandMinionIndexTest {
         { minionEntries }, { minionEntries = it },
         { limitEntries }, { limitEntries = it }
     )
-    private val island = FakeIsland("BentoBox", "island-one", UUID.randomUUID())
+    private val island = FakeIsland(provider = "BentoBox", id = "island-one", owner = UUID.randomUUID())
 
     @Test
-    fun `a minion is counted once on its island`() {
+    @DisplayName("a minion is counted once on its island")
+    fun minionCountedOnceIsland() {
         val minion = UUID.randomUUID()
 
         index.record(island, minion)
@@ -26,8 +28,9 @@ class IslandMinionIndexTest {
     }
 
     @Test
-    fun `islands with the same id on different providers are separate`() {
-        val other = FakeIsland("Lands", "island-one", UUID.randomUUID())
+    @DisplayName("islands with the same id on different providers are separate")
+    fun islandsSameIdDifferent() {
+        val other = FakeIsland(provider = "Lands", id = "island-one", owner = UUID.randomUUID())
 
         index.record(island, UUID.randomUUID())
         index.record(island, UUID.randomUUID())
@@ -38,9 +41,10 @@ class IslandMinionIndexTest {
     }
 
     @Test
-    fun `remove forgets the minion on every island`() {
+    @DisplayName("remove forgets the minion on every island")
+    fun removeForgetsMinionEveryIsland() {
         val minion = UUID.randomUUID()
-        val other = FakeIsland("Lands", "island-two", UUID.randomUUID())
+        val other = FakeIsland(provider = "Lands", id = "island-two", owner = UUID.randomUUID())
         index.record(island, minion)
         index.record(other, minion)
         index.record(island, UUID.randomUUID())
@@ -52,7 +56,8 @@ class IslandMinionIndexTest {
     }
 
     @Test
-    fun `a cached limit is replaced, not duplicated`() {
+    @DisplayName("a cached limit is replaced, not duplicated")
+    fun cachedLimitReplacedNot() {
         assertNull(index.cachedLimit(island))
 
         index.cacheLimit(island, 10)
@@ -63,9 +68,10 @@ class IslandMinionIndexTest {
     }
 
     @Test
-    fun `recording a minion on another island moves it there`() {
+    @DisplayName("recording a minion on another island moves it there")
+    fun recordingMinionAnotherIsland() {
         val minion = UUID.randomUUID()
-        val other = FakeIsland("BentoBox", "island-two", UUID.randomUUID())
+        val other = FakeIsland(provider = "BentoBox", id = "island-two", owner = UUID.randomUUID())
 
         index.record(island, minion)
         index.record(other, minion)
@@ -75,8 +81,9 @@ class IslandMinionIndexTest {
     }
 
     @Test
-    fun `minionsOn lists the minions recorded on one island only`() {
-        val other = FakeIsland("Lands", "island-one", UUID.randomUUID())
+    @DisplayName("minionsOn lists the minions recorded on one island only")
+    fun minionsOnListsMinionsRecorded() {
+        val other = FakeIsland(provider = "Lands", id = "island-one", owner = UUID.randomUUID())
         val first = UUID.randomUUID()
         val second = UUID.randomUUID()
 

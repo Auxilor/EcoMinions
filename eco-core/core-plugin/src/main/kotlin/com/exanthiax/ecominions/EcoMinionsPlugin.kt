@@ -179,41 +179,57 @@ class EcoMinionsPlugin : EcoPlugin() {
 
     // Registries
     private val compactorRecipes = ConfigDrivenRegistry(
-        "compactor_recipe", "compactor-recipes", "compactor recipes",
-        CompactorRecipeLoader(), report
+        id = "compactor_recipe",
+        directory = "compactor-recipes",
+        displayName = "compactor recipes",
+        loader = CompactorRecipeLoader(),
+        report = report
     )
     private val blockLookup = EcoBlockLookup()
     private val itemLookup = EcoItemLookup()
     private val blockDefinitions = ConfigDrivenRegistry(
-        "minion_block", "blocks", "block definitions",
-        MinionBlockLoader(blockLookup), report,
+        id = "minion_block",
+        directory = "blocks",
+        displayName = "block definitions",
+        loader = MinionBlockLoader(blockLookup),
+        report = report,
         onBeforeReload = { refreshSettings() }
     )
     private val vanillaBlocks = VanillaBlockDefaults(blockLookup)
     private val blockIndex = MinionBlockIndex({ blockDefinitions.all() }, vanillaBlocks)
     private val fuels = ConfigDrivenRegistry<Fuel>(
-        "fuel", "fuels", "fuels", FuelLoader(), report
+        id = "fuel",
+        directory = "fuels",
+        displayName = "fuels",
+        loader = FuelLoader(),
+        report = report
     )
     private val fuelService = FuelService(fuels)
     private val minionTypes = ConfigDrivenRegistry(
-        "minion_type", "minions", "minion types",
-        MinionDefinitionLoader(
-            blockLookup,
-            blockIndex::forLookup,
-            itemLookup,
-            ParticleSettingsLoader(),
-            LevellingLoader(),
-            { minionSettings.value.sellPricing.autoFromEcoShop },
-            { minionSettings.value.hardSlotCap },
-            compactorRecipes::find,
-            compactorRecipes::ids,
-            { upgrades.ids() },
-            fuelService
+        id = "minion_type",
+        directory = "minions",
+        displayName = "minion types",
+        loader = MinionDefinitionLoader(
+            blocks = blockLookup,
+            blockDefinition = blockIndex::forLookup,
+            items = itemLookup,
+            particles = ParticleSettingsLoader(),
+            levelling = LevellingLoader(),
+            autoPricingEnabled = { minionSettings.value.sellPricing.autoFromEcoShop },
+            hardSlotCap = { minionSettings.value.hardSlotCap },
+            compactorRecipe = compactorRecipes::find,
+            compactorRecipeIds = compactorRecipes::ids,
+            upgradeIds = { upgrades.ids() },
+            fuels = fuelService
         ),
-        report
+        report = report
     )
     private val upgrades = ConfigDrivenRegistry<Upgrade>(
-        "upgrade", "upgrades", "upgrades", UpgradeLoader(), report
+        id = "upgrade",
+        directory = "upgrades",
+        displayName = "upgrades",
+        loader = UpgradeLoader(),
+        report = report
     )
 
     // Services
@@ -273,7 +289,7 @@ class EcoMinionsPlugin : EcoPlugin() {
     }
     private val collectionActivity = CollectionActivity(
         workAreaEntities, triggerDispatch, events, experienceSink,
-        { item -> item.itemMeta?.persistentDataContainer?.let(repository::isMinion) == true },
+        { item -> item.itemMeta?.run { repository.isMinion(persistentDataContainer) } == true },
         canWork = protection::allows
     )
     private val slayerActivity = SlayerActivity(
@@ -416,7 +432,9 @@ class EcoMinionsPlugin : EcoPlugin() {
     }
 
     // Lifecycle
-    private val placementListener by lazy { MinionPlacementListener(minionService, placementService, itemFactory, mainMenu, messages, minionAccess) }
+    private val placementListener by lazy {
+        MinionPlacementListener(minionService, placementService, itemFactory, mainMenu, messages, minionAccess)
+    }
     private val customItems = MinionCustomItems(this, minionService, itemFactory)
     private val recipes by lazy { MinionRecipes(this, minionService, itemFactory) }
     private val lifecycle by lazy {
@@ -446,7 +464,14 @@ class EcoMinionsPlugin : EcoPlugin() {
         MinionModel.Provider.entries
             .filter { ExternalModelService.getProvider(it.configName) != null }
             .forEach { minionModels.register(EcoModelProvider(it)) }
-        LibreforgeRegistrations.registerAll(upgrades, worlds, sellService, compactService, xpService, minionService::getByEntity)
+        LibreforgeRegistrations.registerAll(
+            upgrades,
+            worlds,
+            sellService,
+            compactService,
+            xpService,
+            minionService::getByEntity
+        )
         shopIntegration.init()
         ecoItemsIntegration.init()
         wireMenuNavigation()
@@ -489,7 +514,7 @@ class EcoMinionsPlugin : EcoPlugin() {
     override fun loadListeners(): List<Listener> = listOfNotNull(
         placementListener,
         MinionRenameListener(minionService, identity, minionAccess, minionSettings, messages),
-        if (PaperMinionAttackListener.isSupported) PaperMinionAttackListener(minionService, placementListener) else null,
+        PaperMinionAttackListener(minionService, placementListener).takeIf { PaperMinionAttackListener.isSupported },
         MinionPickListener(minionService),
         if (PaperMinionPickListener.isSupported) PaperMinionPickListener(minionService) else null,
         MinionChunkListener(minionService),
@@ -507,7 +532,7 @@ class EcoMinionsPlugin : EcoPlugin() {
         }
     )
 
-    /** Menus form a cycle, so navigation is wired here rather than injected. */
+    // Menus form a cycle, so navigation is wired here rather than injected.
     private fun wireMenuNavigation() {
         upgradeListMenu.onBack = { player, minion -> mainMenu.open(player, minion) }
         upgradeMenu.onBack = { player, minion -> upgradeListMenu.open(player, minion) }

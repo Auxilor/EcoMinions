@@ -12,15 +12,13 @@ class PlacementLimits(
 ) {
     fun limitFor(player: OfflinePlayer): Int {
         val current = settings.value
-        if (!current.limitsEnabled || (player is Player && player.hasPermission(ADMIN_PERMISSION))) {
-            return UNLIMITED
+        return when {
+            !current.limitsEnabled || player is Player && player.hasPermission(ADMIN_PERMISSION) -> UNLIMITED
+            !current.permissionOverrides || player !is Player -> current.defaultLimit
+            else -> player.highestNumericalPermission(LIMIT_PREFIX, current.defaultLimit.toDouble())
+                .toInt()
+                .coerceAtLeast(current.defaultLimit)
         }
-        if (!current.permissionOverrides || player !is Player) {
-            return current.defaultLimit
-        }
-        return player.highestNumericalPermission(LIMIT_PREFIX, current.defaultLimit.toDouble())
-            .toInt()
-            .coerceAtLeast(current.defaultLimit)
     }
 
     companion object {

@@ -1,12 +1,14 @@
 package com.exanthiax.ecominions.core.error
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class LoadReportTest {
 
     @Test
-    fun `a clean load reports no violations`() {
+    @DisplayName("a clean load reports no violations")
+    fun cleanLoadReportsNoViolations() {
         val report = LoadReport()
         report.recordLoaded("minion types", 15)
         report.recordLoaded("upgrades", 10)
@@ -15,7 +17,8 @@ class LoadReportTest {
     }
 
     @Test
-    fun `violations are counted and surfaced`() {
+    @DisplayName("violations are counted and surfaced")
+    fun violationsCountedSurfaced() {
         val report = LoadReport()
         report.recordLoaded("minion types", 14)
         report.recordViolation()
@@ -35,7 +38,8 @@ class LoadReportTest {
     }
 
     @Test
-    fun `a reload starts the counts again`() {
+    @DisplayName("a reload starts the counts again")
+    fun reloadStartsCountsAgain() {
         val report = LoadReport()
         report.recordViolation()
         report.recordLoaded("upgrades", 3)
@@ -48,7 +52,8 @@ class LoadReportTest {
     }
 
     @Test
-    fun `an empty load says so rather than printing nothing`() {
+    @DisplayName("an empty load says so rather than printing nothing")
+    fun emptyLoadSaysSoRatherPrinting() {
         assertEquals("Loaded nothing", LoadReport().summary())
     }
 }

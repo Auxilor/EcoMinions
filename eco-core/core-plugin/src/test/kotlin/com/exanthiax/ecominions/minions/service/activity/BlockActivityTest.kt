@@ -16,6 +16,7 @@ import org.bukkit.block.Block
 import org.bukkit.entity.ArmorStand
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class BlockActivityTest {
@@ -45,12 +46,22 @@ class BlockActivityTest {
 
     private fun activity(seeds: Boolean): BlockActivity {
         val behaviour = mockk<MinionBehaviour>(relaxed = true) { every { onBeforeMine(any(), any()) } returns seeds }
-        val behaviours = mockk<MinionBehaviours> { every { this@mockk[any()] } returns behaviour }
-        return BlockActivity(targets, mockk(relaxed = true), mockk(relaxed = true), behaviours, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
+        val behaviours = mockk<MinionBehaviours>().also { mock -> every { mock[any()] } returns behaviour }
+        return BlockActivity(
+            targets,
+            mockk(relaxed = true),
+            mockk(relaxed = true),
+            behaviours,
+            mockk(relaxed = true),
+            mockk(relaxed = true),
+            mockk(relaxed = true),
+            mockk(relaxed = true)
+        )
     }
 
     @Test
-    fun `keeps seeding after a seeded cycle while spots are left`() {
+    @DisplayName("keeps seeding after a seeded cycle while spots are left")
+    fun keepsSeedingAfterSeededCycle() {
         val subject = minion()
         subject.mining.seededLastCycle = true
 

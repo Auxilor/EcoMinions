@@ -5,6 +5,7 @@ import com.exanthiax.ecominions.core.text.Messages
 import com.exanthiax.ecominions.fuel.service.FuelService
 import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionFuelService
+import java.util.Locale
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
@@ -37,11 +38,10 @@ class FuelButton(
             onLeftClick { event, _, menu -> deposit(player, minion, event, menu, whole = true) }
             onRightClick { event, _, menu -> deposit(player, minion, event, menu, whole = false) }
             onShiftLeftClick { _, _, menu ->
-                if (!minion.entity.isReachableOrWarn(MINION_MENU_ACTION)) {
-                    return@onShiftLeftClick
+                if (minion.entity.isReachableOrWarn(MINION_MENU_ACTION)) {
+                    announce(player, fuelling.fuelFrom(player, minion, limit = Int.MAX_VALUE))
+                    menu.refresh(player)
                 }
-                announce(player, fuelling.fuelFrom(player, minion, limit = Int.MAX_VALUE))
-                menu.refresh(player)
             }
         }
 
@@ -57,7 +57,9 @@ class FuelButton(
         menu.refresh(player)
     }
 
-    /** @return What the cursor stack fuelled, or null if the cursor is empty. */
+    // Returns What the cursor stack fuelled, or null if the cursor is empty.
+    // The click is cancelled before this runs, so the cursor is ours to
+    // shrink: nothing else is going to take the items we just burnt.
     private fun fromCursor(
         player: Player,
         minion: Minion,
@@ -72,8 +74,6 @@ class FuelButton(
         val count = if (whole) cursor.amount else 1
         val outcome = fuelling.fuelFromItem(player, minion, cursor, count)
         if (outcome is MinionFuelService.Outcome.Applied) {
-            // The click is cancelled before this runs, so the cursor is ours to
-            // shrink: nothing else is going to take the items we just burnt.
             val left = cursor.amount - outcome.application.count
             player.setItemOnCursor(if (left <= 0) null else cursor.clone().apply { amount = left })
         }
@@ -110,7 +110,7 @@ class FuelButton(
                 TemplateContext.of(
                     "fuel_name" to active.displayName,
                     "seconds" to fuels.remainingMillis(minion) / MILLIS_PER_SECOND,
-                    "multiplier" to MULTIPLIER_FORMAT.format(active.speedMultiplier)
+                    "multiplier" to MULTIPLIER_FORMAT.format(Locale.getDefault(), active.speedMultiplier)
                 )
             )
         }

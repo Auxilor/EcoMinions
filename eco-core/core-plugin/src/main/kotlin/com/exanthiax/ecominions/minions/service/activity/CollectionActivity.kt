@@ -26,14 +26,25 @@ class CollectionActivity(
 ) : MinionActivity {
 
     override fun act(minion: Minion, now: Long): ActivityResult {
-        val settings = minion.state.definition.collection ?: return ActivityResult.BLOCKED
-        val items = entities.find(minion, Item::class.java).count { collect(minion, it, settings) }
-        val orbs = if (settings.collectExperience) absorbOrbs(minion) else 0
-        if (items + orbs > 0) {
-            return ActivityResult.WORKED
+        val settings = minion.state.definition.collection
+        val collected = settings?.let {
+            val items = entities.find(minion, Item::class.java).count { item -> collect(minion, item, settings) }
+            items + if (settings.collectExperience) absorbOrbs(minion) else 0
         }
-        minion.blockedReason = NOTHING_TO_COLLECT
-        return ActivityResult.BUSY
+        return when {
+            collected == null -> {
+                ActivityResult.BLOCKED
+            }
+
+            collected > 0 -> {
+                ActivityResult.WORKED
+            }
+
+            else -> {
+                minion.blockedReason = NOTHING_TO_COLLECT
+                ActivityResult.BUSY
+            }
+        }
     }
 
     override fun hasWork(minion: Minion): Boolean = true
@@ -41,17 +52,22 @@ class CollectionActivity(
     override fun offlineCycle(minion: Minion): OfflineYield? = null
 
     private fun collect(minion: Minion, item: Item, settings: CollectionSettings): Boolean {
-        if (!item.isValid || item.pickupDelay > 0 || !canWork(minion, item.location.block)) {
-            return false
-        }
         val stack = item.itemStack
-        if (isMinionItem(stack) || (settings.targetItems.isNotEmpty() && settings.targetItems.none { it.matches(stack) })) {
-            return false
-        }
-        if (listening(MinionCollectItemEvent.getHandlerList()) && !events.dispatch(MinionCollectItemEvent(minion, item))) {
-            return false
-        }
+        val eligible = item.isValid &&
+            item.pickupDelay <= 0 &&
+            canWork(minion, item.location.block) &&
+            isWanted(stack, settings) &&
+            allowedByListeners(minion, item)
+        return eligible && store(minion, item, stack)
+    }
 
+    private fun isWanted(stack: ItemStack, settings: CollectionSettings): Boolean =
+        !isMinionItem(stack) && (settings.targetItems.isEmpty() || settings.targetItems.any { it.matches(stack) })
+
+    private fun allowedByListeners(minion: Minion, item: Item): Boolean =
+        !listening(MinionCollectItemEvent.getHandlerList()) || events.dispatch(MinionCollectItemEvent(minion, item))
+
+    private fun store(minion: Minion, item: Item, stack: ItemStack): Boolean {
         val leftover = dispatch.storeAndDispatchCollect(minion, listOf(stack.clone())).sumOf { it.amount }
         val stored = stack.amount - leftover
         if (stored <= 0) {
@@ -67,7 +83,10 @@ class CollectionActivity(
     }
 
     private fun absorbOrbs(minion: Minion): Int {
-        val orbs = entities.find(minion, ExperienceOrb::class.java).filter { it.isValid && canWork(minion, it.location.block) }
+        val orbs = entities.find(
+            minion,
+            ExperienceOrb::class.java
+        ).filter { it.isValid && canWork(minion, it.location.block) }
         experience.store(minion, orbs.sumOf { it.experience })
         orbs.forEach { it.remove() }
         return orbs.size

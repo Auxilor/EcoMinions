@@ -50,23 +50,26 @@ class StorageButtons(
             }
         }
 
+    // Refreshed here as well as on the loop so the storage area empties
+    // the moment it is clicked, not on the next tick of the loop.
     fun collectAllSlot(player: Player, minion: Minion, section: Config): Slot =
         slot({ _, _ -> button(minion, section, Material.HOPPER, "collect-all") }) {
-            // Refreshed here as well as on the loop so the storage area empties
-            // the moment it is clicked, not on the next tick of the loop.
             onLeftClick { _, _, menu ->
-                if (!minion.entity.isReachableOrWarn(MINION_MENU_ACTION)) {
-                    return@onLeftClick
-                }
-                val collected = collector.collect(player, minion) ?: return@onLeftClick
-                if (collected == 0 && minion.usedStorage > 0) {
-                    player.sendMessage(messages.line("messages.inventory-full"))
+                val collected = if (minion.entity.isReachableOrWarn(MINION_MENU_ACTION)) {
+                    collector.collect(player, minion)
                 } else {
-                    player.sendMessage(
-                        messages.line("messages.collected", TemplateContext.of("count" to collected))
-                    )
+                    null
                 }
-                menu.refresh(player)
+                if (collected != null) {
+                    if (collected == 0 && minion.usedStorage > 0) {
+                        player.sendMessage(messages.line("messages.inventory-full"))
+                    } else {
+                        player.sendMessage(
+                            messages.line("messages.collected", TemplateContext.of("count" to collected))
+                        )
+                    }
+                    menu.refresh(player)
+                }
             }
         }
 
@@ -78,30 +81,32 @@ class StorageButtons(
     fun dropAllSlot(player: Player, minion: Minion, section: Config): Slot =
         slot({ _, _ -> button(minion, section, Material.DROPPER, "drop-all") }) {
             onLeftClick { _, _, menu ->
-                if (!minion.entity.isReachableOrWarn(MINION_MENU_ACTION)) {
-                    return@onLeftClick
+                val dropped = if (minion.entity.isReachableOrWarn(MINION_MENU_ACTION)) {
+                    collector.drop(player, minion)
+                } else {
+                    null
                 }
-                val dropped = collector.drop(player, minion) ?: return@onLeftClick
-                player.sendMessage(messages.line("messages.dropped", TemplateContext.of("count" to dropped)))
-                menu.refresh(player)
+                if (dropped != null) {
+                    player.sendMessage(messages.line("messages.dropped", TemplateContext.of("count" to dropped)))
+                    menu.refresh(player)
+                }
             }
         }
 
     fun storedExperienceSlot(player: Player, minion: Minion, section: Config): Slot =
         slot({ _, _ -> button(minion, section, Material.EXPERIENCE_BOTTLE, "stored-xp") }) {
             onLeftClick { _, _, menu ->
-                if (!minion.entity.isReachableOrWarn(MINION_MENU_ACTION)) {
-                    return@onLeftClick
+                if (minion.entity.isReachableOrWarn(MINION_MENU_ACTION)) {
+                    val claimed = collector.claimExperience(player, minion)
+                    player.sendMessage(
+                        if (claimed > 0) {
+                            messages.line("messages.claimed-xp", TemplateContext.of("amount" to claimed))
+                        } else {
+                            messages.line("messages.no-stored-xp")
+                        }
+                    )
+                    menu.refresh(player)
                 }
-                val claimed = collector.claimExperience(player, minion)
-                player.sendMessage(
-                    if (claimed > 0) {
-                        messages.line("messages.claimed-xp", TemplateContext.of("amount" to claimed))
-                    } else {
-                        messages.line("messages.no-stored-xp")
-                    }
-                )
-                menu.refresh(player)
             }
         }
 

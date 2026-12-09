@@ -8,6 +8,7 @@ import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinionStorageHandleTest {
@@ -18,7 +19,8 @@ class MinionStorageHandleTest {
     private val handle = MinionStorageHandle(minion, repository)
 
     @Test
-    fun `adding saves and reports overflow`() {
+    @DisplayName("adding saves and reports overflow")
+    fun addingSavesReportsOverflow() {
         handle.add(ItemStack(Material.COBBLESTONE, 64))
         handle.add(ItemStack(Material.COBBLESTONE, 64))
 

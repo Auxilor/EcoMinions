@@ -47,9 +47,9 @@ class MinionBlockIndex(
 
     private fun index(): Index = index ?: build().also { index = it }
 
+    // Defaults first: associateBy keeps the last entry, so an authored
+    // definition overrides the built-in one for the same block.
     private fun build(): Index {
-        // Defaults first: associateBy keeps the last entry, so an authored
-        // definition overrides the built-in one for the same block.
         val all = defaults.all() + definitions()
         return Index(
             byLookup = all.associateBy { it.lookup },

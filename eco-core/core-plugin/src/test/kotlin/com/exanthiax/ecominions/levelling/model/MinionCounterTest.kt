@@ -4,6 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.rules.argument.EffectArgumentList
@@ -48,27 +49,32 @@ class MinionCounterTest {
     ) { expression, _ -> expression.toDouble() }
 
     @Test
-    fun `a bare counter grants the trigger value`() {
+    @DisplayName("a bare counter grants the trigger value")
+    fun bareCounterGrantsTriggerValue() {
         assertEquals(4.0, counter().amountFor(dispatch()))
     }
 
     @Test
-    fun `a multiplier scales the trigger value`() {
+    @DisplayName("a multiplier scales the trigger value")
+    fun multiplierScalesTriggerValue() {
         assertEquals(10.0, counter(multiplier = "2.5").amountFor(dispatch()))
     }
 
     @Test
-    fun `a value expression ignores the trigger value`() {
+    @DisplayName("a value expression ignores the trigger value")
+    fun valueExpressionIgnoresTrigger() {
         assertEquals(7.0, counter(value = "7").amountFor(dispatch(value = 100.0)))
     }
 
     @Test
-    fun `a counter does not apply to a different trigger`() {
+    @DisplayName("a counter does not apply to a different trigger")
+    fun counterNotApplyDifferent() {
         assertNull(counter().amountFor(dispatch(firing = otherTrigger)))
     }
 
     @Test
-    fun `a counter does not apply when a filter rejects`() {
+    @DisplayName("a counter does not apply when a filter rejects")
+    fun counterNotApplyFilterRejects() {
         val rejecting = mockk<FilterList>(relaxed = true)
         every { rejecting.isMet(any()) } returns false
 
@@ -76,7 +82,8 @@ class MinionCounterTest {
     }
 
     @Test
-    fun `a counter does not apply when a condition rejects`() {
+    @DisplayName("a counter does not apply when a condition rejects")
+    fun counterNotApplyCondition() {
         val rejecting = mockk<ConditionList>(relaxed = true)
         every { rejecting.areMetAndTrigger(any()) } returns false
 

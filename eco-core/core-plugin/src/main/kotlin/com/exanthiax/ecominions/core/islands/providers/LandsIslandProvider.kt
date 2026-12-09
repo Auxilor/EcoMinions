@@ -44,7 +44,7 @@ class LandsIslandProvider private constructor(
 
     /** Seeds the EcoMinions flags on lands created after startup. Call once Lands is enabled. */
     fun listenForNewLands(plugin: Plugin) {
-        Bukkit.getPluginManager().registerEvents(NewLandListener(flags, { message -> warnOnce(warn, message) }), plugin)
+        Bukkit.getPluginManager().registerEvents(NewLandListener(flags) { message -> warnOnce(warn, message) }, plugin)
     }
 
     private fun landsOf(uuid: UUID): Collection<Land> =
@@ -86,16 +86,17 @@ class LandsIslandProvider private constructor(
         @EventHandler
         fun onLandCreate(event: LandPostCreateEvent) {
             runCatching {
-                event.land.defaultArea.roles.filterNotNull().forEach { role ->
+                val roles = event.land.defaultArea.roles
+                roles.filterNotNull().forEach { role ->
                     runCatching {
                         flags.forEach { (privilege, flag) ->
                             if (spec(privilege).enabledForRole(role.type) && !role.hasFlag(flag)) {
                                 role.toggleFlag(flag)
                             }
                         }
-                    }.onFailure { warnOnce("Lands role setup failed: ${it.message}") }
+                    }.onFailure { warnOnce("Lands role setup failed: ${it.message.orEmpty()}") }
                 }
-            }.onFailure { warnOnce("Lands land setup failed: ${it.message}") }
+            }.onFailure { warnOnce("Lands land setup failed: ${it.message.orEmpty()}") }
         }
     }
 
@@ -122,15 +123,27 @@ class LandsIslandProvider private constructor(
         private val memberRoleTypes = setOf(RoleType.OWNER, RoleType.NORMAL)
 
         private fun spec(privilege: IslandPrivilege) = when (privilege) {
-            IslandPrivilege.PLACE -> FlagSpec(Material.ARMOR_STAND, "Place Minions", "Allow placing minions") {
+            IslandPrivilege.PLACE -> FlagSpec(
+                icon = Material.ARMOR_STAND,
+                displayName = "Place Minions",
+                description = "Allow placing minions"
+            ) {
                 it in memberRoleTypes
             }
 
-            IslandPrivilege.USE -> FlagSpec(Material.CHEST, "Use Minions", "Allow opening and using minions") {
+            IslandPrivilege.USE -> FlagSpec(
+                icon = Material.CHEST,
+                displayName = "Use Minions",
+                description = "Allow opening and using minions"
+            ) {
                 it in memberRoleTypes
             }
 
-            IslandPrivilege.PICKUP -> FlagSpec(Material.HOPPER, "Pick Up Minions", "Allow picking up minions") {
+            IslandPrivilege.PICKUP -> FlagSpec(
+                icon = Material.HOPPER,
+                displayName = "Pick Up Minions",
+                description = "Allow picking up minions"
+            ) {
                 it == RoleType.OWNER
             }
         }
@@ -153,7 +166,7 @@ class LandsIslandProvider private constructor(
                     .setDescription(spec.description)
                     .setUpdatePredicate { role: Role? ->
                         runCatching { role != null && spec.enabledForRole(role.type) }
-                            .onFailure { warnOnce(warn, "Lands role setup failed: ${it.message}") }
+                            .onFailure { warnOnce(warn, "Lands role setup failed: ${it.message.orEmpty()}") }
                             .getOrDefault(false)
                     }
             }

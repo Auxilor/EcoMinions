@@ -1,8 +1,9 @@
 package com.exanthiax.ecominions.minions.service
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
 import java.util.UUID
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 
 class PlacedMinionRegistryTest {
     private val data = mutableMapOf<UUID, List<String>>()
@@ -10,7 +11,8 @@ class PlacedMinionRegistryTest {
     private val owner = UUID.randomUUID()
 
     @Test
-    fun `counts every minion and each type`() {
+    @DisplayName("counts every minion and each type")
+    fun countsEveryMinionEachType() {
         registry.add(owner, UUID.randomUUID(), "stone")
         registry.add(owner, UUID.randomUUID(), "stone")
         registry.add(owner, UUID.randomUUID(), "coal")
@@ -22,7 +24,8 @@ class PlacedMinionRegistryTest {
 
     /** A minion records itself every time its chunk loads, so adding twice must not count twice. */
     @Test
-    fun `adding the same minion again is a no-op`() {
+    @DisplayName("adding the same minion again is a no-op")
+    fun addingSameMinionAgainNoOp() {
         val minion = UUID.randomUUID()
         registry.add(owner, minion, "stone")
         registry.add(owner, minion, "stone")
@@ -31,7 +34,8 @@ class PlacedMinionRegistryTest {
     }
 
     @Test
-    fun `removing forgets only that minion`() {
+    @DisplayName("removing forgets only that minion")
+    fun removingForgetsOnlyMinion() {
         val kept = UUID.randomUUID()
         val removed = UUID.randomUUID()
         registry.add(owner, kept, "stone")
@@ -43,7 +47,8 @@ class PlacedMinionRegistryTest {
     }
 
     @Test
-    fun `clearing forgets everything for that owner`() {
+    @DisplayName("clearing forgets everything for that owner")
+    fun clearingForgetsEverythingOwner() {
         registry.add(owner, UUID.randomUUID(), "stone")
 
         registry.clear(owner)

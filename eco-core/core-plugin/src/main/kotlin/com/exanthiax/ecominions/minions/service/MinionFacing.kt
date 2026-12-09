@@ -12,8 +12,8 @@ object MinionFacing {
      * squared off to the nearest cardinal direction.
      */
     fun towards(playerYaw: Float): Float {
-        val facing = playerYaw + (FULL_TURN / 2)
+        val facing = playerYaw + FULL_TURN / 2
         val squared = (facing / QUARTER_TURN).roundToInt() * QUARTER_TURN
-        return ((squared % FULL_TURN) + FULL_TURN) % FULL_TURN
+        return squared.mod(FULL_TURN)
     }
 }

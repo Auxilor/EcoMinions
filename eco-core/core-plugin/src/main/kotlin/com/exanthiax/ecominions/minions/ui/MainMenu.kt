@@ -15,6 +15,7 @@ import com.exanthiax.ecominions.minions.service.PlacementService
 import com.exanthiax.ecominions.upgrades.ui.UpgradeListMenu
 import org.bukkit.Material
 import org.bukkit.entity.Player
+import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.entity.isReachableOrWarn
@@ -52,6 +53,8 @@ class MainMenu(
     private val events: EventDispatcher,
     private val limits: MinionLimits
 ) {
+    // Built once per render and then read by each storage slot, so the
+    // aggregation runs once for the whole area instead of once per slot.
     fun open(player: Player, minion: Minion) {
         if (!events.dispatch(MinionOpenEvent(player, minion, MinionMenuType.MAIN))) {
             return
@@ -62,8 +65,6 @@ class MainMenu(
         val storageArea = chrome.area(current.mainSection, "storage-area", rows)
         val emptyItem = storage.emptySlotItem(minion.state.definition)
 
-        // Built once per render and then read by each storage slot, so the
-        // aggregation runs once for the whole area instead of once per slot.
         var entries: List<Pair<ItemStack, Int>> = emptyList()
 
         menu(rows) {
@@ -158,24 +159,9 @@ class MainMenu(
 
         return slot(item) {
             onLeftClick { event, _ ->
-                if (!minion.entity.isReachableOrWarn(MINION_MENU_ACTION)) {
-                    return@onLeftClick
+                if (minion.entity.isReachableOrWarn(MINION_MENU_ACTION)) {
+                    pickUp(player, minion, event)
                 }
-                val picked = when (val result = placement.pickUp(player, minion)) {
-                    is PlacementService.PickUpResult.PickedUp -> result.item
-                    PlacementService.PickUpResult.NotOwner -> {
-                        player.sendMessage(messages.line("messages.not-owner"))
-                        return@onLeftClick
-                    }
-                    PlacementService.PickUpResult.NoIslandPermission -> {
-                        player.sendMessage(messages.line("messages.no-island-permission"))
-                        return@onLeftClick
-                    }
-                    PlacementService.PickUpResult.Cancelled -> return@onLeftClick
-                }
-                player.giveOrDrop(picked)
-                player.sendMessage(messages.line("messages.picked-up"))
-                event.whoClicked.closeInventory()
             }
         }
     }
@@ -215,6 +201,22 @@ class MainMenu(
 
     private companion object {
         const val TITLE_COLUMN = 5
+    }
+
+    private fun pickUp(player: Player, minion: Minion, event: InventoryClickEvent) {
+        val result = placement.pickUp(player, minion)
+        if (result is PlacementService.PickUpResult.PickedUp) {
+            player.giveOrDrop(result.item)
+            player.sendMessage(messages.line("messages.picked-up"))
+            event.whoClicked.closeInventory()
+            return
+        }
+        val refusal = when (result) {
+            PlacementService.PickUpResult.NotOwner -> "messages.not-owner"
+            PlacementService.PickUpResult.NoIslandPermission -> "messages.no-island-permission"
+            PlacementService.PickUpResult.Cancelled, is PlacementService.PickUpResult.PickedUp -> null
+        }
+        refusal?.let { player.sendMessage(messages.line(it)) }
     }
 }
 

@@ -28,7 +28,10 @@ class MinionXpService(
     private val notifyLevelUp: (Minion, Int) -> Unit = { _, _ -> },
     private val events: EventDispatcher = BukkitEventDispatcher
 ) : MinionTriggerListener {
-    /** @param levelsGained The levels crossed, or null if none were. */
+    /**
+     * @property newState The state with the XP added.
+     * @property levelsGained The levels crossed, or null if none were.
+     */
     data class LevelUpResult(
         val newState: MinionState,
         val levelsGained: IntRange?
@@ -64,60 +67,57 @@ class MinionXpService(
      */
     fun grant(minion: Minion, amount: Double): Boolean {
         val levelling = minion.state.definition.levelling
-        if (!levelling.enabled || minion.state.isAtMaxLevel) {
+        val canLevel = levelling.enabled && !minion.state.isAtMaxLevel
+        val granted = if (canLevel) allowGain(minion, amount) else null
+        if (granted == null) {
             return false
         }
-        val granted = allowGain(minion, amount) ?: return false
         val result = progress(minion.state, granted)
 
         applyState(minion, result.newState)
         onLevelChanged(minion)
 
-        val gained = result.levelsGained ?: return true
-
-        for (level in gained) {
-            events.dispatch(MinionLevelUpEvent(minion, level - 1, level))
-
-            val dispatcher = minion.toDispatcher()
-
-            // dispatchTrigger = true keeps this path's global dispatch, which the shared
-            // helper leaves off by default. %level_numeral% and %previous_level_numeral% come
-            // along with the shared placeholder set; nothing that worked before stops working.
-            LevelUpDispatcher.dispatch(
-                dispatcher,
-                TriggerMinionLevelUp,
-                minion.state.definition.levelling.levelUpEffects,
-                level,
-                TriggerData(
-                    dispatcher = dispatcher,
-                    player = minion.ownerPlayer(),
-                    location = minion.location,
-                    value = level.toDouble()
-                ),
-                dispatchTrigger = true,
-                type = "level"
-            )
-
-            notifyLevelUp(minion, level)
-        }
+        result.levelsGained?.forEach { level -> announceLevelUp(minion, level) }
         return true
     }
 
-    /**
-     * Skipped when nothing listens, because gain methods can run on every block
-     * a minion breaks.
-     *
-     * @return The XP to bank, or null if the gain was cancelled or is not positive.
-     */
+    // dispatchTrigger = true keeps this path's global dispatch, which the shared
+    // helper leaves off by default. %level_numeral% and %previous_level_numeral% come
+    // along with the shared placeholder set; nothing that worked before stops working.
+    private fun announceLevelUp(minion: Minion, level: Int) {
+        events.dispatch(MinionLevelUpEvent(minion = minion, previousLevel = level - 1, newLevel = level))
+
+        val dispatcher = minion.toDispatcher()
+
+        LevelUpDispatcher.dispatch(
+            dispatcher,
+            TriggerMinionLevelUp,
+            minion.state.definition.levelling.levelUpEffects,
+            level,
+            TriggerData(
+                dispatcher = dispatcher,
+                player = minion.ownerPlayer(),
+                location = minion.location,
+                value = level.toDouble()
+            ),
+            dispatchTrigger = true,
+            type = "level"
+        )
+
+        notifyLevelUp(minion, level)
+    }
+
+    // Skipped when nothing listens, because gain methods can run on every block
+    // a minion breaks.
+    //
+    // Returns the XP to bank, or null if the gain was cancelled or is not positive.
     private fun allowGain(minion: Minion, amount: Double): Double? {
-        if (MinionXpGainEvent.getHandlerList().registeredListeners.isEmpty()) {
-            return amount.takeIf { it > 0.0 }
+        val gained = if (MinionXpGainEvent.getHandlerList().registeredListeners.isEmpty()) {
+            amount
+        } else {
+            MinionXpGainEvent(minion, amount).takeIf { events.dispatch(it) }?.amount
         }
-        val event = MinionXpGainEvent(minion, amount)
-        if (!events.dispatch(event)) {
-            return null
-        }
-        return event.amount.takeIf { it > 0.0 }
+        return gained?.takeIf { it > 0.0 }
     }
 
     /**

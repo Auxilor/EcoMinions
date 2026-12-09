@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class TargetSetTest {
@@ -20,7 +21,7 @@ class TargetSetTest {
         block = FakeBlockLookup.testable(material)
     ).copy(vanillaMaterial = material)
 
-    /** A definition eco resolved but no material names, as a custom block would be. */
+    // A definition eco resolved but no material names, as a custom block would be.
     private fun custom(id: String, matching: Material) = MinionBlock.regenDefault(
         id = id.lowercase(),
         lookup = id,
@@ -40,22 +41,26 @@ class TargetSetTest {
     }
 
     @Test
-    fun `does not match an untargeted block`() {
+    @DisplayName("does not match an untargeted block")
+    fun notMatchUntargetedBlock() {
         assertFalse(TargetSet(listOf(oak)).matches(blockOf(Material.STONE)))
     }
 
     @Test
-    fun `resolves the definition for a targeted block`() {
+    @DisplayName("resolves the definition for a targeted block")
+    fun resolvesDefinitionTargeted() {
         assertSame(oak, TargetSet(listOf(oak, stone)).definitionFor(blockOf(Material.OAK_LOG)))
     }
 
     @Test
-    fun `has no definition for an untargeted block`() {
+    @DisplayName("has no definition for an untargeted block")
+    fun noDefinitionUntargetedBlock() {
         assertNull(TargetSet(listOf(oak)).definitionFor(blockOf(Material.STONE)))
     }
 
     @Test
-    fun `matches a custom block that no material names`() {
+    @DisplayName("matches a custom block that no material names")
+    fun matchesCustomBlockNoMaterial() {
         val ruby = custom("itemsadder:ruby_ore", Material.DIAMOND_ORE)
 
         assertSame(ruby, TargetSet(listOf(ruby)).definitionFor(blockOf(Material.DIAMOND_ORE)))
@@ -63,7 +68,8 @@ class TargetSetTest {
 
     /** A custom block is drawn with a vanilla block state, so its material alone must not win. */
     @Test
-    fun `prefers a custom block over the vanilla material it is drawn with`() {
+    @DisplayName("prefers a custom block over the vanilla material it is drawn with")
+    fun prefersCustomBlockOverVanilla() {
         val customStone = custom("plugin:fake_stone", Material.STONE)
 
         assertSame(customStone, TargetSet(listOf(stone, customStone)).definitionFor(blockOf(Material.STONE)))

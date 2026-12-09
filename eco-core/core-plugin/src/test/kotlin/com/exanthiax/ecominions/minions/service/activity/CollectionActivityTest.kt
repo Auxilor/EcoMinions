@@ -26,6 +26,7 @@ import org.bukkit.entity.Item
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class CollectionActivityTest {
@@ -56,7 +57,10 @@ class CollectionActivityTest {
     private val sink = mockk<ExperienceSink>(relaxed = true)
 
     private fun minion(settings: CollectionSettings = CollectionSettings(emptyList(), true), slots: Int = 1) = Minion(
-        state = MinionState(definition = MinionDefinitionFixture.build(type = MinionType.COLLECTOR, collection = settings)),
+        state = MinionState(definition = MinionDefinitionFixture.build(
+            type = MinionType.COLLECTOR,
+            collection = settings
+        )),
         entity = mockk<ArmorStand>(relaxed = true),
         storage = MinionStorage(slots) { a, b -> a.type == b.type },
         stats = stats
@@ -71,10 +75,19 @@ class CollectionActivityTest {
         events: EventDispatcher = RecordingEventDispatcher(),
         isMinionItem: (ItemStack) -> Boolean = { false },
         canWork: (Minion, Block) -> Boolean = { _, _ -> true }
-    ) = CollectionActivity(entities, dispatch(minion), events, sink, isMinionItem, listening = { true }, canWork = canWork)
+    ) = CollectionActivity(
+        entities,
+        dispatch(minion),
+        events,
+        sink,
+        isMinionItem,
+        listening = { true },
+        canWork = canWork
+    )
 
     @Test
-    fun `leaves items and orbs where the owner cannot build`() {
+    @DisplayName("leaves items and orbs where the owner cannot build")
+    fun leavesItemsOrbsWhereOwner() {
         val subject = minion()
         val dropped = item(ItemStack(Material.COBBLESTONE))
         items += dropped
@@ -88,16 +101,17 @@ class CollectionActivityTest {
 
     private fun item(stack: ItemStack, pickupDelay: Int = 0): Item {
         var current = stack
-        return mockk(relaxed = true) {
-            every { isValid } returns true
-            every { this@mockk.pickupDelay } returns pickupDelay
-            every { itemStack } answers { current }
-            every { itemStack = any() } answers { current = firstArg() }
+        return mockk<Item>(relaxed = true).also { mock ->
+            every { mock.isValid } returns true
+            every { mock.pickupDelay } returns pickupDelay
+            every { mock.itemStack } answers { current }
+            every { mock.itemStack = any() } answers { current = firstArg() }
         }
     }
 
     @Test
-    fun `collects a ready item into storage`() {
+    @DisplayName("collects a ready item into storage")
+    fun collectsReadyItemIntoStorage() {
         val subject = minion()
         val dropped = item(ItemStack(Material.COBBLESTONE, 10))
         items += dropped
@@ -109,7 +123,8 @@ class CollectionActivityTest {
     }
 
     @Test
-    fun `skips an item that still has a pickup delay`() {
+    @DisplayName("skips an item that still has a pickup delay")
+    fun skipsItemStillPickupDelay() {
         val subject = minion()
         items += item(ItemStack(Material.COBBLESTONE), pickupDelay = 10)
 
@@ -121,11 +136,15 @@ class CollectionActivityTest {
         val subject = minion()
         items += item(ItemStack(Material.ARMOR_STAND))
 
-        assertEquals(ActivityResult.BUSY, activity(subject, isMinionItem = { it.type == Material.ARMOR_STAND }).act(subject, 0L))
+        assertEquals(
+            ActivityResult.BUSY,
+            activity(subject, isMinionItem = { it.type == Material.ARMOR_STAND }).act(subject, 0L)
+        )
     }
 
     @Test
-    fun `respects the target item filter`() {
+    @DisplayName("respects the target item filter")
+    fun respectsTargetItemFilter() {
         val subject = minion(CollectionSettings(listOf(FakeItemLookup.testable(Material.DIAMOND)), true))
         items += item(ItemStack(Material.COBBLESTONE))
 
@@ -133,7 +152,8 @@ class CollectionActivityTest {
     }
 
     @Test
-    fun `a stack that only partly fits is split`() {
+    @DisplayName("a stack that only partly fits is split")
+    fun stackOnlyPartlyFitsSplit() {
         val subject = minion()
         subject.storage.add(ItemStack(Material.COBBLESTONE, 54))
         val dropped = item(ItemStack(Material.COBBLESTONE, 64))
@@ -148,8 +168,14 @@ class CollectionActivityTest {
     @Test
     fun `absorbs experience orbs`() {
         val subject = minion()
-        val first = mockk<ExperienceOrb>(relaxed = true) { every { isValid } returns true; every { experience } returns 3 }
-        val second = mockk<ExperienceOrb>(relaxed = true) { every { isValid } returns true; every { experience } returns 4 }
+        val first = mockk<ExperienceOrb>(relaxed = true) {
+            every { isValid } returns true
+            every { experience } returns 3
+        }
+        val second = mockk<ExperienceOrb>(relaxed = true) {
+            every { isValid } returns true
+            every { experience } returns 4
+        }
         orbs += listOf(first, second)
 
         assertEquals(ActivityResult.WORKED, activity(subject).act(subject, 0L))
@@ -160,7 +186,8 @@ class CollectionActivityTest {
     }
 
     @Test
-    fun `nothing in range waits with nothing-to-collect`() {
+    @DisplayName("nothing in range waits with nothing-to-collect")
+    fun nothingRangeWaitsNothing() {
         val subject = minion()
 
         assertEquals(ActivityResult.BUSY, activity(subject).act(subject, 0L))
@@ -168,7 +195,8 @@ class CollectionActivityTest {
     }
 
     @Test
-    fun `a cancelled collect event leaves the item`() {
+    @DisplayName("a cancelled collect event leaves the item")
+    fun cancelledCollectEventLeaves() {
         val subject = minion()
         val dropped = item(ItemStack(Material.COBBLESTONE))
         items += dropped

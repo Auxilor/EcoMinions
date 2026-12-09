@@ -9,6 +9,7 @@ import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinionDropTablesTest {
@@ -22,7 +23,7 @@ class MinionDropTablesTest {
         block = FakeBlockLookup.testable(Material.IRON_ORE)
     ).copy(vanillaMaterial = Material.IRON_ORE)
 
-    /** A custom block: eco resolves it, but no material names it. */
+    // A custom block: eco resolves it, but no material names it.
     private fun custom(drops: List<String>) = MinionBlock.regenDefault(
         id = "ruby_ore",
         lookup = "itemsadder:ruby_ore",
@@ -35,7 +36,8 @@ class MinionDropTablesTest {
     ) = MinionDropTables(resolve, resolveItem)
 
     @Test
-    fun `resolves drops through the supplied loot table`() {
+    @DisplayName("resolves drops through the supplied loot table")
+    fun resolvesDropsThroughSupplied() {
         var calls = 0
         val tables = tables(resolve = { _, _ ->
             calls++
@@ -49,7 +51,8 @@ class MinionDropTablesTest {
     }
 
     @Test
-    fun `rolls vanilla drops on every call`() {
+    @DisplayName("rolls vanilla drops on every call")
+    fun rollsVanillaDropsEveryCall() {
         var calls = 0
         val tables = tables(resolve = { _, _ ->
             calls++
@@ -62,14 +65,16 @@ class MinionDropTablesTest {
     }
 
     @Test
-    fun `credits nothing rather than the ore when no drops resolve`() {
+    @DisplayName("credits nothing rather than the ore when no drops resolve")
+    fun creditsNothingRatherOreNoDrops() {
         val drops = tables().dropsFor(type, ironOre, location)
 
         assertTrue(drops.isEmpty())
     }
 
     @Test
-    fun `returns copies so callers cannot mutate the cache`() {
+    @DisplayName("returns copies so callers cannot mutate the cache")
+    fun returnsCopiesSoCallersCannot() {
         val tables = tables(resolveItem = { ItemStack(Material.EMERALD, 1) })
         val ruby = custom(listOf("itemsadder:ruby"))
 
@@ -80,7 +85,8 @@ class MinionDropTablesTest {
     }
 
     @Test
-    fun `credits a custom block from its declared drops`() {
+    @DisplayName("credits a custom block from its declared drops")
+    fun creditsCustomBlockFromDeclared() {
         val tables = tables(resolveItem = { ItemStack(Material.EMERALD, 1) })
 
         val drops = tables.dropsFor(type, custom(listOf("itemsadder:ruby")), location)
@@ -89,14 +95,16 @@ class MinionDropTablesTest {
     }
 
     @Test
-    fun `credits a custom block nothing when it declares no drops`() {
+    @DisplayName("credits a custom block nothing when it declares no drops")
+    fun creditsCustomBlockNothing() {
         val drops = tables().dropsFor(type, custom(emptyList()), location)
 
         assertTrue(drops.isEmpty(), "a custom block with no drops has no correct value to credit")
     }
 
     @Test
-    fun `skips a declared drop this server does not have`() {
+    @DisplayName("skips a declared drop this server does not have")
+    fun skipsDeclaredDropThisServerNot() {
         val tables = tables(resolveItem = { null })
 
         val drops = tables.dropsFor(type, custom(listOf("missing:item")), location)

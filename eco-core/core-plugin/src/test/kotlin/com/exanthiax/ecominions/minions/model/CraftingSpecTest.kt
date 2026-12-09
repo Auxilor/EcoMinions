@@ -2,6 +2,7 @@ package com.exanthiax.ecominions.minions.model
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class CraftingSpecTest {
@@ -14,7 +15,8 @@ class CraftingSpecTest {
     }
 
     @Test
-    fun `a short grid is padded with empty slots`() {
+    @DisplayName("a short grid is padded with empty slots")
+    fun shortGridPaddedEmptySlots() {
         val normalised = CraftingSpec.normalise(listOf("", "stone", ""))
 
         assertEquals(9, normalised?.size)
@@ -27,7 +29,8 @@ class CraftingSpecTest {
     }
 
     @Test
-    fun `an entirely empty grid is rejected`() {
+    @DisplayName("an entirely empty grid is rejected")
+    fun entirelyEmptyGridRejected() {
         assertNull(CraftingSpec.normalise(List(9) { " " }))
     }
 

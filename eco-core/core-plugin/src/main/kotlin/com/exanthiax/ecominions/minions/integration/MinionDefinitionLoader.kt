@@ -20,6 +20,7 @@ import com.exanthiax.ecominions.minions.model.MinionModel
 import com.exanthiax.ecominions.minions.model.PriceList
 import com.exanthiax.ecominions.minions.model.SlayerSettings
 import com.exanthiax.ecominions.minions.model.SpawnItemSpec
+import com.exanthiax.ecominions.minions.model.TargetSet
 import com.exanthiax.ecominions.minions.model.parseMinionType
 import org.bukkit.Material
 import wiki.ecohub.config.Config
@@ -72,14 +73,23 @@ class MinionDefinitionLoader(
         val type = parseMinionType(config.getStringOrNull("type"))
         if (type == null) {
             context.violation(
-                "type",
-                "must be one of ${MinionType.entries.joinToString(", ") { it.id }}"
+                param = "type",
+                message = "must be one of ${MinionType.entries.joinToString(", ") { it.id }}"
             )
             return null
         }
 
-        val targets = targetBlocks.load(type, config, context) ?: return null
+        return targetBlocks.load(type, config, context)
+            ?.let { targets -> loadTyped(id, type, targets, config, context) }
+    }
 
+    private fun loadTyped(
+        id: String,
+        type: MinionType,
+        targets: TargetSet,
+        config: Config,
+        context: LoadContext
+    ): MinionDefinition? {
         val levelling = levelling.load(config, context)
         val statsValid = baseStats.validate(config, levelling.maxLevel, context)
 
@@ -90,16 +100,16 @@ class MinionDefinitionLoader(
 
         if (AUTO_SELL in allowedUpgrades && sellPrices.isEmpty && !autoPricingEnabled()) {
             context.violation(
-                "sell-prices",
-                "'$AUTO_SELL' is allowed but no prices are configured, and sell-pricing." +
+                param = "sell-prices",
+                message = "'$AUTO_SELL' is allowed but no prices are configured, and sell-pricing." +
                     "auto-from-ecoshop is off - auto sell would pay nothing"
             )
         }
 
         val placement = placementSettings.load(config, targets, type, context)
         val floorOffset = floorOffset(config.getStringOrNull("placement.floor-offset"), type, context)
-        val typeSettings = readTypeSettings(type, config, context) ?: return null
-        if (!statsValid) {
+        val typeSettings = readTypeSettings(type, config, context)
+        if (typeSettings == null || !statsValid) {
             return null
         }
 
@@ -147,18 +157,26 @@ class MinionDefinitionLoader(
         val feeder: FeederSettings? = null
     )
 
-    /** An id that names no upgrade is dropped with a violation, as it could never be bought. */
+    // An id that names no upgrade is dropped with a violation, as it could never be bought.
     private fun readAllowedUpgrades(config: Config, context: LoadContext): List<String> {
         val known = upgradeIds()
         return config.getStrings("allowed-upgrades").filter { upgradeId ->
-            upgradeId in known || context.unknown<String>("allowed-upgrades", upgradeId, known) != null
+            upgradeId in known || context.unknown<String>(
+                param = "allowed-upgrades",
+                value = upgradeId,
+                known = known
+            ) != null
         }
     }
 
-    /** Resolves this type's `compactor-recipes:` ids; an unresolvable one is dropped, not fatal. */
+    // Resolves this type's `compactor-recipes:` ids; an unresolvable one is dropped, not fatal.
     private fun readCompactorRecipes(config: Config, context: LoadContext): List<CompactorRecipeDefinition> =
         config.getStrings("compactor-recipes").mapNotNull { recipeId ->
-            compactorRecipe(recipeId) ?: context.unknown("compactor-recipes", recipeId, compactorRecipeIds())
+            compactorRecipe(recipeId) ?: context.unknown(
+                param = "compactor-recipes",
+                value = recipeId,
+                known = compactorRecipeIds()
+            )
         }
 
     private fun compileHolder(id: String, config: Config, context: LoadContext): Holder? {
@@ -189,25 +207,25 @@ class MinionDefinitionLoader(
         }
 
         val recipe = CraftingSpec.normalise(config.getStrings("spawn-item.crafting.recipe"))
-        if (recipe == null) {
+        return if (recipe == null) {
             context.violation(
-                "spawn-item.crafting.recipe",
-                "a recipe needs between one and ${CraftingSpec.GRID_SIZE} entries, " +
+                param = "spawn-item.crafting.recipe",
+                message = "a recipe needs between one and ${CraftingSpec.GRID_SIZE} entries, " +
                     "at least one of them an item"
             )
-            return null
+            null
+        } else {
+            CraftingSpec(
+                recipe = recipe,
+                shapeless = config.getBool("spawn-item.crafting.shapeless"),
+                permission = config.getStringOrNull("spawn-item.crafting.permission")?.takeIf { it.isNotBlank() },
+                giveAmount = (config.getIntOrNull("spawn-item.crafting.give-amount") ?: 1).coerceAtLeast(1)
+            )
         }
-
-        return CraftingSpec(
-            recipe = recipe,
-            shapeless = config.getBool("spawn-item.crafting.shapeless"),
-            permission = config.getStringOrNull("spawn-item.crafting.permission")?.takeIf { it.isNotBlank() },
-            giveAmount = (config.getIntOrNull("spawn-item.crafting.give-amount") ?: 1).coerceAtLeast(1)
-        )
     }
 
     private fun readEquipment(config: Config): MinionEquipment {
-        val section = config.getSubsection("equipment") ?: return MinionEquipment.EMPTY
+        val section = config.getSubsection("equipment")
         return MinionEquipment(
             helmet = section.getStringOrNull("helmet"),
             chestplate = section.getStringOrNull("chestplate"),
@@ -217,20 +235,25 @@ class MinionDefinitionLoader(
         )
     }
 
-    /** Keys are item ids, so a custom drop is as priceable as a vanilla one. */
+    // Keys are item ids, so a custom drop is as priceable as a vanilla one.
     private fun readSellPrices(config: Config, context: LoadContext): PriceList {
         val section = config.getSubsection("sell-prices")
         return PriceList(
             section.getKeys(false).mapNotNull { key ->
                 val item = items.lookup(key)
-                    ?: return@mapNotNull context.invalid<PriceList.Entry>(
-                        "sell-prices", key, "an item or custom item id"
+                if (item == null) {
+                    context.invalid<PriceList.Entry>(
+                        param = "sell-prices",
+                        value = key,
+                        expected = "an item or custom item id"
                     )
-                PriceList.Entry(
-                    item = item,
-                    price = section.getDouble(key),
-                    vanillaMaterial = Material.matchMaterial(key)
-                )
+                } else {
+                    PriceList.Entry(
+                        item = item,
+                        price = section.getDouble(key),
+                        vanillaMaterial = Material.matchMaterial(key)
+                    )
+                }
             }
         )
     }
@@ -266,9 +289,10 @@ class MinionDefinitionLoader(
         }
 
         internal fun floorOffset(raw: String?, type: MinionType, context: LoadContext): Int {
-            val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return MinionDefinition.defaultFloorOffset(type)
+            val trimmed = raw?.run { trim().takeIf { it.isNotEmpty() } }
+                ?: return MinionDefinition.defaultFloorOffset(type)
             return trimmed.toIntOrNull()
-                ?: context.invalid<Int>("placement.floor-offset", trimmed, "a whole number")
+                ?: context.invalid<Int>(param = "placement.floor-offset", value = trimmed, expected = "a whole number")
                 ?: MinionDefinition.defaultFloorOffset(type)
         }
     }

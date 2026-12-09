@@ -1,19 +1,21 @@
 package com.exanthiax.ecominions.minions.model
 
 import com.exanthiax.ecominions.minions.service.activity.OfflineYield
+import kotlin.random.Random
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import kotlin.random.Random
 
 class MinionDropListTest {
     private fun entry(chance: Double, amount: IntRange = 1..1, experience: IntRange? = null) =
         MinionDropList.Entry(ItemStack(Material.ROTTEN_FLESH), chance, amount, experience)
 
     @Test
-    fun `a sure entry always drops and a zero entry never does`() {
+    @DisplayName("a sure entry always drops and a zero entry never does")
+    fun sureEntryAlwaysDropsZeroEntry() {
         val list = MinionDropList(listOf(entry(1.0), entry(0.0)))
 
         repeat(50) { assertEquals(1, list.roll(Random(it)).drops.size) }

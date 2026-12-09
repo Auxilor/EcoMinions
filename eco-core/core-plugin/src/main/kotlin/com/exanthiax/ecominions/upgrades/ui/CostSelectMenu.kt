@@ -89,11 +89,10 @@ class CostSelectMenu(
 
         return slot(item) {
             onLeftClick { _, _ ->
-                if (!minion.entity.isReachableOrWarn(MENU_ACTION)) {
-                    return@onLeftClick
+                if (minion.entity.isReachableOrWarn(MENU_ACTION)) {
+                    val result = purchases.purchase(player, minion, upgrade, tier, cost)
+                    onResult?.invoke(player, minion, upgrade, tier, result)
                 }
-                val result = purchases.purchase(player, minion, upgrade, tier, cost)
-                onResult?.invoke(player, minion, upgrade, tier, result)
             }
         }
     }

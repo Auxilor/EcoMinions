@@ -28,10 +28,8 @@ class ParticleEmitter {
         }
     }
 
-    /**
-     * @return One point per particle. A zero offset returns the location untouched,
-     * so a wireframe lands exactly on its point rather than near it.
-     */
+    // Returns One point per particle. A zero offset returns the location untouched,
+    // so a wireframe lands exactly on its point rather than near it.
     private fun scatter(location: Location, layer: ParticleSettings.Layer): List<Location> {
         val count = layer.count.coerceAtLeast(1)
         if (layer.offset <= 0.0) {
@@ -43,5 +41,5 @@ class ParticleEmitter {
         }
     }
 
-    private fun jitter(offset: Double): Double = Random.nextDouble(-offset, offset)
+    private fun jitter(offset: Double): Double = Random.nextDouble(from = -offset, until = offset)
 }

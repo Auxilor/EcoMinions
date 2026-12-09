@@ -69,7 +69,8 @@ class UpgradeListMenu(
         val context = TemplateContext.of(
             UpgradePlaceholders.UPGRADE to upgrade,
             "tier" to tier,
-            "multi_pay_indicator" to if ((nextCosts?.size ?: 0) > 1) messages.line("gui.main.multi-pay-indicator") else "",
+            "multi_pay_indicator" to
+                if (nextCosts.orEmpty().size > 1) messages.line("gui.main.multi-pay-indicator") else "",
             "next_cost" to (
                 nextCosts?.joinToString(messages.line("gui.main.upgrade-button.cost-separator")) { it.display(player) }
                     ?: messages.line("gui.main.upgrade-button.maxed")
@@ -79,7 +80,11 @@ class UpgradeListMenu(
         val item = Items.lookup(upgrade.iconLookup).getItem().clone()
         item.itemMeta?.let { meta ->
             meta.setDisplayName(messages.line("gui.main.upgrade-button.name", context))
-            meta.lore = messages.linesWithout("gui.main.upgrade-button.lore", "multi_pay_indicator", context) +
+            meta.lore = messages.linesWithout(
+                path = "gui.main.upgrade-button.lore",
+                placeholder = "multi_pay_indicator",
+                context = context
+            ) +
                 toggleLore(minion, upgrade, tier)
             item.itemMeta = meta
         }

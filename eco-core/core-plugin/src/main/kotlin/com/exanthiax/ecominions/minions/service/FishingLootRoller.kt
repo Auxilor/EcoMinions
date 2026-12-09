@@ -15,13 +15,15 @@ class FishingLootRoller(
     private val random: Random = Random.Default
 ) {
     fun roll(minion: Minion, water: Location, owner: Player?): OfflineYield {
-        val configured = minion.state.definition.fishing?.drops
-        if (configured != null && !configured.isEmpty) {
-            return configured.roll(random)
-        }
-        owner?.let { ecoItems.rollFishing(water, it) }?.let { return it }
+        val configured = minion.state.definition.fishing?.run { drops.takeUnless { it.isEmpty } }
+        return configured?.roll(random)
+            ?: owner?.let { ecoItems.rollFishing(water, it) }
+            ?: vanillaYield(water, owner)
+    }
+
+    private fun vanillaYield(water: Location, owner: Player?): OfflineYield {
         val catch = vanillaTable(water, owner)?.takeIf { it.isNotEmpty() } ?: listOf(VanillaFishingTable.roll(random))
-        return OfflineYield(catch, random.nextInt(MIN_XP, MAX_XP + 1))
+        return OfflineYield(catch, random.nextInt(from = MIN_XP, until = MAX_XP + 1))
     }
 
     private companion object {

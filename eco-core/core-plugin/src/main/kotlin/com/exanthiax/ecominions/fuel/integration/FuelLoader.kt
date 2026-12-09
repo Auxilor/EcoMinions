@@ -10,34 +10,38 @@ class FuelLoader : ConfigLoader<Fuel> {
 
     override fun load(id: String, config: Config, context: LoadContext): Fuel? {
         val itemLookup = config.getStringOrNull("item")
-        if (itemLookup.isNullOrBlank()) {
-            context.violation("item", "no item configured - the fuel could never be consumed")
-            return null
-        }
-
         val duration = config.getIntOrNull("duration-ticks")?.toLong() ?: DEFAULT_DURATION_TICKS
-        if (duration <= 0) {
-            context.violation("duration-ticks", "must be positive, was $duration")
-            return null
-        }
-
         val multiplier = config.getDoubleOrNull("speed-multiplier") ?: DEFAULT_MULTIPLIER
-        if (multiplier <= 0.0) {
-            context.violation("speed-multiplier", "must be positive, was $multiplier")
-            return null
-        }
+        return when {
+            itemLookup.isNullOrBlank() -> {
+                context.violation(param = "item", message = "no item configured - the fuel could never be consumed")
+                null
+            }
 
-        return Fuel(
-            id = id,
-            displayName = config.getFormattedString("name"),
-            itemLookup = itemLookup,
-            durationTicks = duration,
-            speedMultiplier = multiplier
-        )
+            duration <= 0 -> {
+                context.violation(param = "duration-ticks", message = "must be positive, was $duration")
+                null
+            }
+
+            multiplier <= 0.0 -> {
+                context.violation(param = "speed-multiplier", message = "must be positive, was $multiplier")
+                null
+            }
+
+            else -> {
+                Fuel(
+                    id = id,
+                    displayName = config.getFormattedString("name"),
+                    itemLookup = itemLookup,
+                    durationTicks = duration,
+                    speedMultiplier = multiplier
+                )
+            }
+        }
     }
 
     private companion object {
-        const val DEFAULT_DURATION_TICKS = 12000L
+        const val DEFAULT_DURATION_TICKS = 12_000L
         const val DEFAULT_MULTIPLIER = 1.25
     }
 }

@@ -11,18 +11,19 @@ import com.exanthiax.ecominions.testsupport.FakeIsland
 import com.exanthiax.ecominions.testsupport.FakeIslandProvider
 import io.mockk.every
 import io.mockk.mockk
+import java.util.UUID
 import org.bukkit.Location
 import org.bukkit.entity.ArmorStand
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class IslandMinionTrackerTest {
     private var minionEntries = emptyList<String>()
     private val index = IslandMinionIndex({ minionEntries }, { minionEntries = it }, { emptyList() }, { })
     private val ownerId: UUID = UUID.randomUUID()
-    private val island = FakeIsland("BentoBox", "island-one", ownerId)
+    private val island = FakeIsland(provider = "BentoBox", id = "island-one", owner = ownerId)
     private val standLocation = Location(null, 4.0, 64.0, 9.0)
     private val registry = IslandRegistry { }
     private val members = IslandMemberCache()
@@ -50,7 +51,8 @@ class IslandMinionTrackerTest {
     }
 
     @Test
-    fun `registering a minion records it on the island it stands on`() {
+    @DisplayName("registering a minion records it on the island it stands on")
+    fun registeringMinionRecordsIsland() {
         registry.register(claimed())
         val service = MinionService(
             mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
@@ -72,7 +74,8 @@ class IslandMinionTrackerTest {
     }
 
     @Test
-    fun `a minion no provider claims leaves the index`() {
+    @DisplayName("a minion no provider claims leaves the index")
+    fun minionNoProviderClaimsLeaves() {
         index.record(island, minion.uuid)
         registry.register(FakeIslandProvider("BentoBox"))
 
@@ -82,7 +85,8 @@ class IslandMinionTrackerTest {
     }
 
     @Test
-    fun `a failing provider keeps the minion's entry`() {
+    @DisplayName("a failing provider keeps the minion's entry")
+    fun failingProviderKeepsMinion() {
         index.record(island, minion.uuid)
         registry.register(failing())
 
@@ -93,7 +97,8 @@ class IslandMinionTrackerTest {
     }
 
     @Test
-    fun `no registered provider keeps the minion's entry`() {
+    @DisplayName("no registered provider keeps the minion's entry")
+    fun noRegisteredProviderKeeps() {
         index.record(island, minion.uuid)
 
         tracker.register(minion)

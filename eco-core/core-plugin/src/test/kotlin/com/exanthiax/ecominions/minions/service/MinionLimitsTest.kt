@@ -18,6 +18,7 @@ import com.exanthiax.ecominions.minions.model.SellPricingSettings
 import com.exanthiax.ecominions.testsupport.FakeIsland
 import io.mockk.every
 import io.mockk.mockk
+import java.util.UUID
 import org.bukkit.Material
 import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Player
@@ -25,13 +26,16 @@ import org.bukkit.permissions.PermissionAttachmentInfo
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class MinionLimitsTest {
     private val owner = UUID.randomUUID()
     private val placedData = mutableMapOf<UUID, List<String>>()
-    private val registry = PlacedMinionRegistry({ placedData[it].orEmpty() }, { id, entries -> placedData[id] = entries })
+    private val registry = PlacedMinionRegistry(
+        { placedData[it].orEmpty() },
+        { id, entries -> placedData[id] = entries }
+    )
     private var islandEntries = emptyList<String>()
     private var islandLimitEntries = emptyList<String>()
     private val index = IslandMinionIndex(
@@ -100,7 +104,7 @@ class MinionLimitsTest {
 
     private fun place(definition: MinionDefinition, by: UUID = owner): Minion {
         val uuid = UUID.randomUUID()
-        registry.add(by, uuid, definition.id)
+        registry.add(owner = by, minion = uuid, typeId = definition.id)
         islandHere?.let { index.record(it, uuid) }
         return Minion(
             state = MinionState(definition = definition, owner = by, uuid = uuid),
@@ -114,9 +118,9 @@ class MinionLimitsTest {
         every { uniqueId } returns id
         every { hasPermission("ecominions.admin") } returns admin
         every { effectivePermissions } returns permissions.map { permission ->
-            mockk<PermissionAttachmentInfo> {
-                every { this@mockk.permission } returns permission
-                every { value } returns true
+            mockk<PermissionAttachmentInfo>().also { mock ->
+                every { mock.permission } returns permission
+                every { mock.value } returns true
             }
         }.toSet()
     }.also { online[id] = it }
@@ -127,7 +131,8 @@ class MinionLimitsTest {
     }
 
     @Test
-    fun `newest placed is the one over the minion limit`() {
+    @DisplayName("newest placed is the one over the minion limit")
+    fun newestPlacedOneOverMinionLimit() {
         val limits = limits()
         val first = place(coal)
         val second = place(coal)
@@ -135,11 +140,12 @@ class MinionLimitsTest {
 
         assertNull(limits.breachOf(first))
         assertNull(limits.breachOf(second))
-        assertEquals(LimitBreach(LimitScope.MINION, 3, 2), limits.breachOf(third))
+        assertEquals(LimitBreach(scope = LimitScope.MINION, count = 3, max = 2), limits.breachOf(third))
     }
 
     @Test
-    fun `picking one up lets the next one in`() {
+    @DisplayName("picking one up lets the next one in")
+    fun pickingOneUpLetsNextOne() {
         val limits = limits()
         val first = place(coal)
         place(coal)
@@ -153,7 +159,8 @@ class MinionLimitsTest {
     }
 
     @Test
-    fun `a minion idle under one limit does not count toward others`() {
+    @DisplayName("a minion idle under one limit does not count toward others")
+    fun minionIdleUnderOneLimitNot() {
         val limits = limits(settings(defaultLimit = 5))
         place(coal)
         place(coal)
@@ -165,17 +172,19 @@ class MinionLimitsTest {
     }
 
     @Test
-    fun `the total limit idles the newest minion`() {
+    @DisplayName("the total limit idles the newest minion")
+    fun totalLimitIdlesNewestMinion() {
         val limits = limits(settings(defaultLimit = 2))
         place(iron)
         place(stone)
         val third = place(iron)
 
-        assertEquals(LimitBreach(LimitScope.PLAYER, 3, 2), limits.breachOf(third))
+        assertEquals(LimitBreach(scope = LimitScope.PLAYER, count = 3, max = 2), limits.breachOf(third))
     }
 
     @Test
-    fun `type limit counts every minion of that type`() {
+    @DisplayName("type limit counts every minion of that type")
+    fun typeLimitCountsEveryMinionType() {
         val limits = limits(settings(typeLimits = mapOf(MinionType.MINER to 2)))
         place(coal)
         place(iron)
@@ -183,11 +192,12 @@ class MinionLimitsTest {
         val third = place(stone)
 
         assertNull(limits.breachOf(farmer))
-        assertEquals(LimitBreach(LimitScope.TYPE, 3, 2), limits.breachOf(third))
+        assertEquals(LimitBreach(scope = LimitScope.TYPE, count = 3, max = 2), limits.breachOf(third))
     }
 
     @Test
-    fun `permission raises a minion cap and never lowers it`() {
+    @DisplayName("permission raises a minion cap and never lowers it")
+    fun permissionRaisesMinionCapNever() {
         player(owner, "ecominions.minion-limit.coal.4")
         assertEquals(4, limits().capsFor(owner).minionCap("coal"))
 
@@ -199,7 +209,10 @@ class MinionLimitsTest {
     fun `permission raises a type cap`() {
         player(owner, "ecominions.type-limit.miner.7")
 
-        assertEquals(7, limits(settings(typeLimits = mapOf(MinionType.MINER to 2))).capsFor(owner).typeCap(MinionType.MINER))
+        assertEquals(
+            7,
+            limits(settings(typeLimits = mapOf(MinionType.MINER to 2))).capsFor(owner).typeCap(MinionType.MINER)
+        )
     }
 
     @Test
@@ -212,7 +225,8 @@ class MinionLimitsTest {
     }
 
     @Test
-    fun `offline owner keeps last seen permission caps across a restart`() {
+    @DisplayName("offline owner keeps last seen permission caps across a restart")
+    fun offlineOwnerKeepsLastSeen() {
         player(owner, "ecominions.minion-limit.coal.4", "ecominions.limit.20")
         limits().refreshCaps(online.getValue(owner))
         online.remove(owner)
@@ -223,7 +237,8 @@ class MinionLimitsTest {
     }
 
     @Test
-    fun `offline owner caps follow config changes`() {
+    @DisplayName("offline owner caps follow config changes")
+    fun offlineOwnerCapsFollowConfig() {
         player(owner)
         limits().refreshCaps(online.getValue(owner))
         online.remove(owner)
@@ -232,7 +247,8 @@ class MinionLimitsTest {
     }
 
     @Test
-    fun `an owner never seen online is not held back by owner limits`() {
+    @DisplayName("an owner never seen online is not held back by owner limits")
+    fun ownerNeverSeenOnlineNotHeld() {
         capsData.remove(owner)
         val limits = limits(settings(defaultLimit = 1))
         place(iron)
@@ -242,17 +258,19 @@ class MinionLimitsTest {
     }
 
     @Test
-    fun `unknown minion id counts toward the total only`() {
+    @DisplayName("unknown minion id counts toward the total only")
+    fun unknownMinionIdCountsToward() {
         val limits = limits(settings(defaultLimit = 2))
         registry.add(owner, UUID.randomUUID(), "deleted")
         place(coal)
         val third = place(coal)
 
-        assertEquals(LimitBreach(LimitScope.PLAYER, 3, 2), limits.breachOf(third))
+        assertEquals(LimitBreach(scope = LimitScope.PLAYER, count = 3, max = 2), limits.breachOf(third))
     }
 
     @Test
-    fun `breachOf is null in prevent mode`() {
+    @DisplayName("breachOf is null in prevent mode")
+    fun breachOfNullPreventMode() {
         val limits = limits(settings(overLimit = OverLimitMode.PREVENT))
         place(coal)
         place(coal)
@@ -261,51 +279,69 @@ class MinionLimitsTest {
     }
 
     @Test
-    fun `checkPlacement reports the first failing limit in order`() {
+    @DisplayName("checkPlacement reports the first failing limit in order")
+    fun checkPlacementReportsFirst() {
         val placer = player()
-        val limits = limits(settings(overLimit = OverLimitMode.PREVENT, defaultLimit = 2, typeLimits = mapOf(MinionType.MINER to 2)))
+        val limits = limits(settings(
+            overLimit = OverLimitMode.PREVENT,
+            defaultLimit = 2,
+            typeLimits = mapOf(MinionType.MINER to 2)
+        ))
         place(coal)
         place(coal)
 
-        assertEquals(LimitBreach(LimitScope.PLAYER, 3, 2), limits.checkPlacement(placer, owner, coal) { null })
+        assertEquals(
+            LimitBreach(scope = LimitScope.PLAYER, count = 3, max = 2),
+            limits.checkPlacement(placer, owner, coal) { null }
+        )
     }
 
     @Test
-    fun `checkPlacement reports type before minion`() {
+    @DisplayName("checkPlacement reports type before minion")
+    fun checkPlacementReportsType() {
         val placer = player()
         val limits = limits(settings(overLimit = OverLimitMode.PREVENT, typeLimits = mapOf(MinionType.MINER to 2)))
         place(coal)
         place(coal)
 
-        assertEquals(LimitBreach(LimitScope.TYPE, 3, 2), limits.checkPlacement(placer, owner, coal) { null })
+        assertEquals(
+            LimitBreach(scope = LimitScope.TYPE, count = 3, max = 2),
+            limits.checkPlacement(placer, owner, coal) { null }
+        )
         assertNull(limits.checkPlacement(placer, owner, wheat) { null })
     }
 
     @Test
-    fun `checkPlacement counts the owner not the placer`() {
+    @DisplayName("checkPlacement counts the owner not the placer")
+    fun checkPlacementCountsOwnerNot() {
         val placer = player(UUID.randomUUID())
         val limits = limits(settings(overLimit = OverLimitMode.PREVENT))
         place(coal)
         place(coal)
 
-        assertEquals(LimitBreach(LimitScope.MINION, 3, 2), limits.checkPlacement(placer, owner, coal) { null })
+        assertEquals(
+            LimitBreach(scope = LimitScope.MINION, count = 3, max = 2),
+            limits.checkPlacement(placer, owner, coal) { null }
+        )
         assertNull(limits.checkPlacement(placer, placer.uniqueId, coal) { null })
     }
 
     @Test
-    fun `island pass ranks by island order`() {
-        val island = FakeIsland("fake", "island", UUID.randomUUID())
+    @DisplayName("island pass ranks by island order")
+    fun islandPassRanksIslandOrder() {
+        val island = FakeIsland(provider = "fake", id = "island", owner = UUID.randomUUID())
         islandHere = island
         val limits = limits(settings(islandLimitsEnabled = true, defaultIslandLimit = 2))
         place(iron, UUID.randomUUID())
         place(iron, UUID.randomUUID())
         val third = place(iron)
 
-        assertEquals(LimitBreach(LimitScope.ISLAND, 3, 2), limits.breachOf(third))
+        assertEquals(LimitBreach(scope = LimitScope.ISLAND, count = 3, max = 2), limits.breachOf(third))
     }
 
     @Test
-    fun `inactive counts the owner's limit-idle minions`() {
+    @DisplayName("inactive counts the owner's limit-idle minions")
+    fun inactiveCountsOwnerLimitIdle() {
         val limits = limits()
         repeat(4) { place(coal) }
 
@@ -313,7 +349,8 @@ class MinionLimitsTest {
     }
 
     @Test
-    fun `in use only when a new limit or inactive mode is set`() {
+    @DisplayName("in use only when a new limit or inactive mode is set")
+    fun useOnlyNewLimitOrInactiveMode() {
         assertEquals(true, limits().inUse())
     }
 }

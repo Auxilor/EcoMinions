@@ -1,14 +1,15 @@
 package com.exanthiax.ecominions.upgrades.service
 
+import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
 import com.exanthiax.ecominions.api.upgrade.PurchaseResult
+import com.exanthiax.ecominions.api.upgrade.Upgrade as ApiUpgrade
 import com.exanthiax.ecominions.api.upgrade.UpgradesManager
 import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionResolver
 import com.exanthiax.ecominions.minions.service.MinionUpgradeService
 import com.exanthiax.ecominions.upgrades.model.Upgrade
+import com.exanthiax.ecominions.upgrades.model.UpgradeTier
 import org.bukkit.entity.Player
-import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
-import com.exanthiax.ecominions.api.upgrade.Upgrade as ApiUpgrade
 
 /** The public upgrades API, over the upgrade registry and the purchase flow. */
 class UpgradesApiService(
@@ -37,16 +38,17 @@ class UpgradesApiService(
     override fun purchase(player: Player, minion: ApiMinion, upgrade: ApiUpgrade, tier: Int): PurchaseResult {
         val resolved = resolver.minion(minion)
         val internal = resolve(resolved, upgrade)
-        if (tier != upgrades.tierOf(resolved, internal) + 1) {
-            return PurchaseResult.INVALID_TIER
+        val next = internal.tier(tier)?.takeIf { tier == upgrades.tierOf(resolved, internal) + 1 }
+        return when {
+            next == null -> PurchaseResult.INVALID_TIER
+            next.costs.isEmpty() -> PurchaseResult.NOT_ALLOWED
+            else -> purchase(player, resolved, internal, next)
         }
-        val next = internal.tier(tier) ?: return PurchaseResult.INVALID_TIER
-        if (next.costs.isEmpty()) {
-            return PurchaseResult.NOT_ALLOWED
-        }
+    }
 
+    private fun purchase(player: Player, minion: Minion, upgrade: Upgrade, next: UpgradeTier): PurchaseResult {
         val cost = next.costs.firstOrNull { it.canAfford(player) } ?: next.costs.first()
-        return when (purchases.purchase(player, resolved, internal, next, cost)) {
+        return when (purchases.purchase(player, minion, upgrade, next, cost)) {
             MinionUpgradeService.Result.PURCHASED -> PurchaseResult.PURCHASED
             MinionUpgradeService.Result.CANNOT_AFFORD -> PurchaseResult.CANNOT_AFFORD
             MinionUpgradeService.Result.NOT_ALLOWED -> PurchaseResult.NOT_ALLOWED

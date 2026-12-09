@@ -5,6 +5,7 @@ import com.exanthiax.ecominions.minions.MinionDefinitionFixture
 import com.exanthiax.ecominions.minions.model.MinionState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.modules.progression.LevelCurve
 import wiki.ecohub.rules.condition.ConditionList
@@ -26,7 +27,8 @@ class MinionXpServiceTest {
     )
 
     @Test
-    fun `xp below the requirement banks without levelling`() {
+    @DisplayName("xp below the requirement banks without levelling")
+    fun xpBelowRequirementBanksWithout() {
         val state = MinionState(definition = laddered)
 
         val result = MinionXpService.progress(state, 40.0)
@@ -37,7 +39,8 @@ class MinionXpServiceTest {
     }
 
     @Test
-    fun `crossing a requirement levels up and keeps the remainder`() {
+    @DisplayName("crossing a requirement levels up and keeps the remainder")
+    fun crossingRequirementLevelsUp() {
         val state = MinionState(definition = laddered)
 
         val result = MinionXpService.progress(state, 130.0)
@@ -48,7 +51,8 @@ class MinionXpServiceTest {
     }
 
     @Test
-    fun `one grant may cross several levels`() {
+    @DisplayName("one grant may cross several levels")
+    fun oneGrantMayCrossSeveralLevels() {
         val state = MinionState(definition = laddered)
 
         val result = MinionXpService.progress(state, 100.0 + 200.0 + 10.0)
@@ -70,7 +74,8 @@ class MinionXpServiceTest {
     }
 
     @Test
-    fun `a non-levelling minion banks nothing`() {
+    @DisplayName("a non-levelling minion banks nothing")
+    fun nonLevellingMinionBanksNothing() {
         val state = MinionState(definition = MinionDefinitionFixture.build())
 
         val result = MinionXpService.progress(state, 500.0)
@@ -80,7 +85,8 @@ class MinionXpServiceTest {
     }
 
     @Test
-    fun `a degenerate curve terminates instead of looping`() {
+    @DisplayName("a degenerate curve terminates instead of looping")
+    fun degenerateCurveTerminates() {
         val zeroed = typeWith(
             LevelCurve.Formula("0", startLevel = 1, configuredMaxLevel = 100) { _, _ -> 0.0 }
         )

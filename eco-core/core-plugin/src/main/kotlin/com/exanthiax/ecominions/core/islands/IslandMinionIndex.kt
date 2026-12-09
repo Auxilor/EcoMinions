@@ -51,7 +51,7 @@ class IslandMinionIndex(
     }
 
     fun cachedLimit(island: MinionIsland): Int? =
-        readLimits().firstOrNull { it.startsWith(prefix(island)) }?.substringAfterLast(SEPARATOR)?.toIntOrNull()
+        readLimits().firstOrNull { it.startsWith(prefix(island)) }?.run { substringAfterLast(SEPARATOR).toIntOrNull() }
 
     @Synchronized
     fun cacheLimit(island: MinionIsland, limit: Int) {

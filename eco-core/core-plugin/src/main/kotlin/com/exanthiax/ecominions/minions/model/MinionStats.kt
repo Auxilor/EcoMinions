@@ -81,7 +81,7 @@ class MinionStats(
     }
 
     operator fun get(stat: MinionStat): Int {
-        val raw = stat.clamp(baseOf(stat) + (contributions[stat]?.values?.sum() ?: 0))
+        val raw = stat.clamp(baseOf(stat) + (contributions[stat]?.run { values.sum() } ?: 0))
         return if (stat == MinionStat.INVENTORY_SLOTS) {
             raw.coerceAtMost(maxStorageSlotsCache)
         } else {

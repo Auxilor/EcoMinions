@@ -16,7 +16,7 @@ object MinionWorkArea {
     /** Height counts the floor block, so a height of 3 from floor -1 reaches one block above the minion. */
     fun verticalOffsets(minion: Minion): IntRange {
         val floor = floorOffset(minion)
-        return floor..(floor + minion.stats.height - 1)
+        return floor until floor + minion.stats.height
     }
 
     /** Every block in the box except the minion's own column, which it stands in. */

@@ -47,7 +47,10 @@ class MinionDropTables(
         if (block.drops.isEmpty()) {
             return null
         }
-        return cache.computeIfAbsent(Key(definition.id, block.id)) { block.drops.mapNotNull(resolveItem) }
+        return cache.computeIfAbsent(Key(
+            definitionId = definition.id,
+            blockId = block.id
+        )) { block.drops.mapNotNull(resolveItem) }
             .map { it.clone() }
     }
 

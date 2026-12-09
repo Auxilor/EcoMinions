@@ -54,8 +54,8 @@ class TreeService {
                 }
 
                 TreeBlock.Kind.LEAF -> if (block.type == Material.AIR && !block.isInColumnOf(keepClear)) {
-                    definition.leaves?.let {
-                        keepFromDecaying(it.place(block.location))
+                    definition.leaves?.let { leaf ->
+                        keepFromDecaying(leaf.place(block.location))
                         leaves += block
                     }
                 }
@@ -65,11 +65,9 @@ class TreeService {
         return GrownTree(logs, leaves)
     }
 
-    /**
-     * Placed leaves count as natural and decay once the logs holding them up are
-     * felled, which drops saplings and sticks on the ground before the minion
-     * collects the canopy.
-     */
+    // Placed leaves count as natural and decay once the logs holding them up are
+    // felled, which drops saplings and sticks on the ground before the minion
+    // collects the canopy.
     private fun keepFromDecaying(block: Block) {
         val data = block.blockData as? Leaves ?: return
         data.isPersistent = true

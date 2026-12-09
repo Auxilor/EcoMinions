@@ -25,18 +25,15 @@ class MinionStateRepository(
         container.get(keys.isMinion, MinionDataKeys.BYTE) == MARKER
 
     fun read(container: PersistentDataContainer): MinionState? {
-        if (!isMinion(container)) {
-            return null
-        }
-        val typeId = container.get(keys.type, MinionDataKeys.STRING) ?: return null
-        val type = typeById(typeId) ?: return null
+        val typeId = if (isMinion(container)) container.get(keys.type, MinionDataKeys.STRING) else null
+        val type = typeId?.let(typeById) ?: return null
 
         return MinionState(
             definition = type,
             storedLevel = container.get(keys.level, MinionDataKeys.INT) ?: 1,
             xp = container.get(keys.xp, MinionDataKeys.DOUBLE) ?: 0.0,
             owner = container.get(keys.owner, MinionDataKeys.STRING)?.toUuidOrNull(),
-            upgrades = UpgradeCodec.decode(container.get(keys.upgrades, MinionDataKeys.STRING) ?: ""),
+            upgrades = UpgradeCodec.decode(container.get(keys.upgrades, MinionDataKeys.STRING).orEmpty()),
             disabledUpgrades = container.get(keys.disabledUpgrades, MinionDataKeys.STRING)
                 ?.run { split(",").filter { it.isNotBlank() }.toSet() }
                 .orEmpty(),
@@ -69,7 +66,8 @@ class MinionStateRepository(
         state.uuid?.let { container.set(keys.minionUuid, MinionDataKeys.STRING, it.toString()) }
         state.inventoryBytes?.let { container.set(keys.inventory, MinionDataKeys.BYTES, it) }
         state.shutdownTimestamp?.let { container.set(keys.shutdownTimestamp, MinionDataKeys.LONG, it) }
-        state.limitedSince?.let { container.set(keys.limitedSince, MinionDataKeys.LONG, it) } ?: container.remove(keys.limitedSince)
+        state.limitedSince?.let { container.set(keys.limitedSince, MinionDataKeys.LONG, it) }
+            ?: container.remove(keys.limitedSince)
 
         val fuel = state.fuel
         if (fuel != null && fuel.remainingMillis > 0L) {
@@ -121,19 +119,19 @@ class MinionStateRepository(
 
     /** @return The fuel [minion] is burning and the time left on it, if any. */
     fun fuelOf(minion: Minion): StoredFuel? {
-        val id = minion.burningFuelId ?: return null
         val remaining = if (minion.burningFuelEndsAt > 0L) {
             (minion.burningFuelEndsAt - System.currentTimeMillis()).coerceAtLeast(0L)
         } else {
             minion.burningFuelRemainingMillis
         }
-        return StoredFuel(id, remaining).takeIf { remaining > 0L }
+        val id = minion.burningFuelId
+        return if (id != null && remaining > 0L) StoredFuel(id, remaining) else null
     }
 
     private fun readStoredFuel(container: PersistentDataContainer): StoredFuel? {
-        val id = container.get(keys.fuelId, MinionDataKeys.STRING) ?: return null
-        val remaining = container.get(keys.fuelRemaining, MinionDataKeys.LONG) ?: return null
-        return StoredFuel(id, remaining).takeIf { remaining > 0L }
+        val id = container.get(keys.fuelId, MinionDataKeys.STRING)
+        val remaining = container.get(keys.fuelRemaining, MinionDataKeys.LONG)
+        return if (id != null && remaining != null && remaining > 0L) StoredFuel(id, remaining) else null
     }
 
     fun markShutdown(minion: Minion, timestamp: Long) {

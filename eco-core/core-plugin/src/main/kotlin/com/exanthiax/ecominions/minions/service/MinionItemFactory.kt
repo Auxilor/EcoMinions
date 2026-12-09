@@ -33,7 +33,7 @@ class MinionItemFactory(
         item.itemMeta?.let { repository.read(it.persistentDataContainer) }
 
     fun isMinionItem(item: ItemStack?): Boolean =
-        item?.itemMeta?.let { repository.isMinion(it.persistentDataContainer) } ?: false
+        item?.itemMeta?.let { repository.isMinion(it.persistentDataContainer) } == true
 
     /** The head shown on a stand that has no configured helmet. */
     fun headFor(type: MinionDefinition): ItemStack = build(MinionState(definition = type))

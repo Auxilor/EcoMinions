@@ -12,6 +12,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
 import io.mockk.verify
+import java.util.concurrent.CopyOnWriteArrayList
 import org.bukkit.Material
 import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Item
@@ -21,8 +22,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.concurrent.CopyOnWriteArrayList
 
 class MinionCollectServiceTest {
 
@@ -51,10 +52,8 @@ class MinionCollectServiceTest {
         storage.add(ItemStack(Material.DIAMOND, 2))
     }
 
-    /**
-     * A player whose inventory keeps back [refused] of whatever it is handed, and
-     * whose world either accepts or rejects dropped items.
-     */
+    // A player whose inventory keeps back [refused] of whatever it is handed, and
+    // whose world either accepts or rejects dropped items.
     private fun player(refused: Int = 0, dropsSpawn: Boolean = true): Player = mockk(relaxed = true) {
         every { inventory.addItem(*anyVararg()) } answers {
             val item = firstArg<Array<ItemStack>>().first()
@@ -69,7 +68,8 @@ class MinionCollectServiceTest {
         spyk(ItemStack(material)) { every { maxStackSize } returns cap }
 
     @Test
-    fun `collecting moves everything into the inventory`() {
+    @DisplayName("collecting moves everything into the inventory")
+    fun collectingMovesEverythingInto() {
         val subject = minion()
 
         val collected = MinionCollectService(repository, RecordingEventDispatcher()).collect(player(), subject)
@@ -80,10 +80,14 @@ class MinionCollectServiceTest {
     }
 
     @Test
-    fun `a cancelled extract leaves storage alone`() {
+    @DisplayName("a cancelled extract leaves storage alone")
+    fun cancelledExtractLeavesStorage() {
         val subject = minion()
 
-        val collected = MinionCollectService(repository, RecordingEventDispatcher(allow = false)).collect(player(), subject)
+        val collected = MinionCollectService(
+            repository,
+            RecordingEventDispatcher(allow = false)
+        ).collect(player(), subject)
 
         assertNull(collected)
         assertEquals(2, subject.storage.used)
@@ -91,10 +95,11 @@ class MinionCollectServiceTest {
     }
 
     @Test
-    fun `only what a listener leaves in the list is taken`() {
+    @DisplayName("only what a listener leaves in the list is taken")
+    fun onlyWhatListenerLeavesList() {
         val subject = minion()
         val events = RecordingEventDispatcher { event ->
-            (event as? MinionExtractEvent)?.items?.removeIf { it.type == Material.DIAMOND }
+            (event as? MinionExtractEvent)?.run { items.removeIf { it.type == Material.DIAMOND } }
         }
 
         val collected = MinionCollectService(repository, events).collect(player(), subject)
@@ -105,10 +110,14 @@ class MinionCollectServiceTest {
     }
 
     @Test
-    fun `what the inventory refuses goes back into storage`() {
+    @DisplayName("what the inventory refuses goes back into storage")
+    fun whatInventoryRefusesGoesBack() {
         val subject = minion()
 
-        val collected = MinionCollectService(repository, RecordingEventDispatcher()).collect(player(refused = 1), subject)
+        val collected = MinionCollectService(
+            repository,
+            RecordingEventDispatcher()
+        ).collect(player(refused = 1), subject)
 
         assertEquals(10, collected)
         assertEquals(2, subject.storage.count { true })
@@ -164,7 +173,7 @@ class MinionCollectServiceTest {
     fun `drop honours listener filter`() {
         val subject = minion()
         val events = RecordingEventDispatcher { event ->
-            (event as? MinionExtractEvent)?.items?.removeIf { it.type == Material.DIAMOND }
+            (event as? MinionExtractEvent)?.run { items.removeIf { it.type == Material.DIAMOND } }
         }
 
         val dropped = MinionCollectService(repository, events).drop(player(), subject)
@@ -287,7 +296,8 @@ class MinionCollectServiceTest {
     }
 
     @Test
-    fun `claiming gives the stored xp and empties it`() {
+    @DisplayName("claiming gives the stored xp and empties it")
+    fun claimingGivesStoredXpEmpties() {
         val subject = minion()
         subject.state = subject.state.withStoredExperience(12)
         val player = mockk<Player>(relaxed = true)

@@ -12,22 +12,27 @@ class SlayerSettingsLoader(
 ) {
     fun load(config: Config, context: LoadContext): SlayerSettings? {
         val configured = config.getStrings("target-mobs").filter { it.isNotBlank() }
-        if (configured.isEmpty()) {
-            context.violation("target-mobs", "no mobs - a slayer would never kill anything")
-            return null
-        }
         val targets = configured.mapNotNull { id ->
-            entities.lookup(id) ?: context.invalid("target-mobs", id, "a mob or custom mob id")
+            entities.lookup(id) ?: context.invalid(
+                param = "target-mobs",
+                value = id,
+                expected = "a mob or custom mob id"
+            )
         }
-        if (targets.isEmpty()) {
-            context.violation("target-mobs", "every configured mob is invalid")
+        val problem = when {
+            configured.isEmpty() -> "no mobs - a slayer would never kill anything"
+            targets.isEmpty() -> "every configured mob is invalid"
+            else -> null
+        }
+        if (problem != null) {
+            context.violation(param = "target-mobs", message = problem)
             return null
         }
         return SlayerSettings(
             targets = targets,
             maxMobs = config.getStringOrNull("max-mobs")?.takeIf { it.isNotBlank() } ?: DEFAULT_MAX_MOBS,
             drops = dropLists.load(config.getSubsections("drops"), "drops", context),
-            creditOwner = config.getBoolOrNull("credit-owner") ?: false
+            creditOwner = config.getBoolOrNull("credit-owner") == true
         )
     }
 

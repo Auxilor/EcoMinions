@@ -26,15 +26,15 @@ class FakeWorld {
 
     val bukkit: World = mockk<World>().also { world ->
         every { world.getBlockAt(any<Int>(), any<Int>(), any<Int>()) } answers {
-            blockAt(firstArg(), secondArg(), thirdArg())
+            blockAt(x = firstArg(), y = secondArg(), z = thirdArg())
         }
     }
 
     fun set(x: Int, y: Int, z: Int, material: Material) {
-        blocks[Triple(x, y, z)] = material
+        blocks[Triple(first = x, second = y, third = z)] = material
     }
 
-    fun typeAt(x: Int, y: Int, z: Int): Material = blocks[Triple(x, y, z)] ?: Material.AIR
+    fun typeAt(x: Int, y: Int, z: Int): Material = blocks[Triple(first = x, second = y, third = z)] ?: Material.AIR
 
     fun countOf(material: Material): Int = blocks.values.count { it == material }
 
@@ -43,7 +43,9 @@ class FakeWorld {
         blocks.filterValues { it == material }.keys.toList()
 
     /** Fills y = -1 across a 5x5 area, leaving everything above it as air. */
-    fun fillFloor(material: Material = Material.STONE) = fillLayer(-1, material)
+    fun fillFloor(material: Material = Material.STONE) {
+        fillLayer(-1, material)
+    }
 
     /** Fills one 5x5 layer, skipping the minion's own column at the origin. */
     fun fillLayer(y: Int, material: Material = Material.STONE) {
@@ -57,6 +59,10 @@ class FakeWorld {
         }
     }
 
+    // Real block data needs a running server; nothing under test is Ageable.
+    // Drops need the item factory, which needs a server. Tests assert on
+    // what the world looks like afterwards, not on the items.
+    // A plain state: nothing in a fake world is a tile entity.
     fun blockAt(x: Int, y: Int, z: Int): Block = mockk<Block>().also { block ->
         every { block.x } returns x
         every { block.y } returns y
@@ -66,21 +72,17 @@ class FakeWorld {
         every { block.isSolidBlock } answers { typeAt(x, y, z) != Material.AIR }
         every { block.isPassable } answers { typeAt(x, y, z) == Material.AIR || typeAt(x, y, z) == Material.WATER }
         every { block.type = any() } answers { set(x, y, z, firstArg()) }
-        // Real block data needs a running server; nothing under test is Ageable.
         every { block.blockData } returns mockk<BlockData>()
-        // Drops need the item factory, which needs a server. Tests assert on
-        // what the world looks like afterwards, not on the items.
         every { block.getDrops() } returns emptyList()
-        // A plain state: nothing in a fake world is a tile entity.
         every { block.state } returns mockk<BlockState>()
-        every { block.location } returns mockk {
-            every { this@mockk.block } returns block
-            every { this@mockk.world } returns bukkit
-            every { this@mockk.blockX } returns x
-            every { this@mockk.blockY } returns y
-            every { this@mockk.blockZ } returns z
-            every { add(any<Double>(), any<Double>(), any<Double>()) } returns this@mockk
-        }
+        val location = mockk<Location>()
+        every { block.location } returns location
+        every { location.block } returns block
+        every { location.world } returns bukkit
+        every { location.blockX } returns x
+        every { location.blockY } returns y
+        every { location.blockZ } returns z
+        every { location.add(any<Double>(), any<Double>(), any<Double>()) } returns location
     }
 
     /** An armour stand standing at the origin of this world. */

@@ -41,12 +41,13 @@ class FuelService(
         activeFuelOf(minion)?.applyTo(baseTicks) ?: baseTicks
 
     private fun burnStateOf(minion: ApiMinion): Pair<String, Long>? {
-        val holder = minion as? FuelBurner ?: return null
-        val id = holder.burningFuelId ?: return null
-        if (System.currentTimeMillis() >= holder.burningFuelEndsAt) {
-            return null
+        val holder = minion as? FuelBurner
+        val id = holder?.burningFuelId
+        return if (holder != null && id != null && System.currentTimeMillis() < holder.burningFuelEndsAt) {
+            id to holder.burningFuelEndsAt
+        } else {
+            null
         }
-        return id to holder.burningFuelEndsAt
     }
 
     /**

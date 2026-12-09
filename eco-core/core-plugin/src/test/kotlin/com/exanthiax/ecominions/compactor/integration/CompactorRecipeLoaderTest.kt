@@ -6,6 +6,7 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ViolationContext
@@ -54,7 +55,8 @@ class CompactorRecipeLoaderTest {
     }
 
     @Test
-    fun `higher-level-of is read when present`() {
+    @DisplayName("higher-level-of is read when present")
+    fun higherLevelReadPresent() {
         val (context, _) = context()
 
         val recipe = loader.readRecipe(
@@ -68,7 +70,8 @@ class CompactorRecipeLoaderTest {
     }
 
     @Test
-    fun `a missing input is rejected and reported`() {
+    @DisplayName("a missing input is rejected and reported")
+    fun missingInputRejectedReported() {
         val (context, report) = context()
 
         val recipe = loader.readRecipe("broken", config(input = ""), context, noConditions)
@@ -78,7 +81,8 @@ class CompactorRecipeLoaderTest {
     }
 
     @Test
-    fun `a missing output is rejected and reported`() {
+    @DisplayName("a missing output is rejected and reported")
+    fun missingOutputRejectedReported() {
         val (context, report) = context()
 
         val recipe = loader.readRecipe("broken", config(output = null), context, noConditions)
@@ -88,7 +92,8 @@ class CompactorRecipeLoaderTest {
     }
 
     @Test
-    fun `a non-positive input amount is rejected`() {
+    @DisplayName("a non-positive input amount is rejected")
+    fun nonPositiveInputAmountRejected() {
         val (context, report) = context()
 
         val recipe = loader.readRecipe("broken", config(inputAmount = 0), context, noConditions)
@@ -98,7 +103,8 @@ class CompactorRecipeLoaderTest {
     }
 
     @Test
-    fun `a non-positive output amount is rejected`() {
+    @DisplayName("a non-positive output amount is rejected")
+    fun nonPositiveOutputAmount() {
         val (context, report) = context()
 
         val recipe = loader.readRecipe("broken", config(outputAmount = 0), context, noConditions)

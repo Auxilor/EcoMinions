@@ -6,12 +6,14 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinionBlockTest {
 
     @Test
-    fun `a regen default overrides nothing and plants nothing`() {
+    @DisplayName("a regen default overrides nothing and plants nothing")
+    fun regenDefaultOverridesNothing() {
         val definition = MinionBlock.regenDefault(
             id = "diamond_ore",
             lookup = "DIAMOND_ORE",
@@ -23,7 +25,8 @@ class MinionBlockTest {
     }
 
     @Test
-    fun `a definition with a plant is plantable`() {
+    @DisplayName("a definition with a plant is plantable")
+    fun definitionPlantPlantable() {
         val definition = MinionBlock(
             id = "oak",
             lookup = "OAK_LOG",
@@ -41,7 +44,8 @@ class MinionBlockTest {
     }
 
     @Test
-    fun `an explicit tree pattern wins over the id`() {
+    @DisplayName("an explicit tree pattern wins over the id")
+    fun explicitTreePatternWinsOverId() {
         val definition = MinionBlock(
             id = "ruby_tree",
             lookup = "itemsadder:ruby_log",

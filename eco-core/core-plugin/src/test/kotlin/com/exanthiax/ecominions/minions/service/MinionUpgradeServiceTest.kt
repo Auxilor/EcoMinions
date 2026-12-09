@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.rules.condition.ConditionList
 
@@ -50,7 +51,7 @@ class MinionUpgradeServiceTest {
     private val player = mockk<Player>(relaxed = true)
 
     private fun minion(state: MinionState): Minion =
-        mockk<Minion>(relaxed = true) { every { this@mockk.state } returns state }
+        mockk<Minion>(relaxed = true).also { mock -> every { mock.state } returns state }
 
     private fun service(
         events: RecordingEventDispatcher = RecordingEventDispatcher(),
@@ -58,7 +59,8 @@ class MinionUpgradeServiceTest {
     ) = MinionUpgradeService(minionService, mockk<MinionTriggerDispatch>(relaxed = true), events) to minionService
 
     @Test
-    fun `an upgrade not on the minion's allow-list is rejected`() {
+    @DisplayName("an upgrade not on the minion's allow-list is rejected")
+    fun upgradeNotMinionAllowList() {
         val (service, minionService) = service()
         val state = MinionState(definition = MinionDefinitionFixture.build(allowedUpgradeIds = emptyList()))
 
@@ -74,17 +76,25 @@ class MinionUpgradeServiceTest {
     // no unit tests either. Verified manually instead.
 
     @Test
-    fun `an unaffordable tier is rejected once buy-conditions pass`() {
+    @DisplayName("an unaffordable tier is rejected once buy-conditions pass")
+    fun unaffordableTierRejectedOnce() {
         val (service, _) = service()
         val unaffordable = mockk<TierCost> { every { canAfford(any()) } returns false }
 
-        val result = service.purchase(player, minion(MinionState(definition = type)), speed, speed.tier(1)!!, unaffordable)
+        val result = service.purchase(
+            player,
+            minion(MinionState(definition = type)),
+            speed,
+            speed.tier(1)!!,
+            unaffordable
+        )
 
         assertEquals(MinionUpgradeService.Result.CANNOT_AFFORD, result)
     }
 
     @Test
-    fun `a purchase pays and applies the tier`() {
+    @DisplayName("a purchase pays and applies the tier")
+    fun purchasePaysAppliesTier() {
         val (service, minionService) = service()
         val minion = minion(MinionState(definition = type))
 
@@ -96,10 +106,17 @@ class MinionUpgradeServiceTest {
     }
 
     @Test
-    fun `a cancelled purchase charges nothing and changes nothing`() {
+    @DisplayName("a cancelled purchase charges nothing and changes nothing")
+    fun cancelledPurchaseCharges() {
         val (service, minionService) = service(RecordingEventDispatcher(allow = false))
 
-        val result = service.purchase(player, minion(MinionState(definition = type)), speed, speed.tier(1)!!, affordableCost)
+        val result = service.purchase(
+            player,
+            minion(MinionState(definition = type)),
+            speed,
+            speed.tier(1)!!,
+            affordableCost
+        )
 
         assertEquals(MinionUpgradeService.Result.CANCELLED, result)
         verify(exactly = 0) { affordableCost.pay(any()) }
@@ -107,7 +124,8 @@ class MinionUpgradeServiceTest {
     }
 
     @Test
-    fun `a listener's tier is the one applied`() {
+    @DisplayName("a listener's tier is the one applied")
+    fun listenerTierOneApplied() {
         val events = RecordingEventDispatcher { (it as? MinionUpgradeEvent)?.tier = 3 }
         val (service, minionService) = service(events)
         val minion = minion(MinionState(definition = type))
@@ -118,7 +136,8 @@ class MinionUpgradeServiceTest {
     }
 
     @Test
-    fun `setting a tier out of range fires nothing`() {
+    @DisplayName("setting a tier out of range fires nothing")
+    fun settingTierOutRangeFires() {
         val events = RecordingEventDispatcher()
         val (service, minionService) = service(events)
 
@@ -130,7 +149,8 @@ class MinionUpgradeServiceTest {
     }
 
     @Test
-    fun `setting a tier fires an event with no player`() {
+    @DisplayName("setting a tier fires an event with no player")
+    fun settingTierFiresEventNoPlayer() {
         val events = RecordingEventDispatcher()
         val (service, _) = service(events)
 

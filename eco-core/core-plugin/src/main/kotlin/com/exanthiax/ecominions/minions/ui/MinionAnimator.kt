@@ -25,7 +25,7 @@ class MinionAnimator(private val models: MinionModels) {
             }
 
             Minion.AnimationState.MINING -> {
-                val raised = (now / SWING_PERIOD_TICKS) % 2L == 0L
+                val raised = (now / SWING_PERIOD_TICKS).mod(2L) == 0L
                 stand.rightArmPose = EulerAngle(
                     Math.toRadians(if (raised) SWING_HIGH else SWING_LOW),
                     0.0,
@@ -45,8 +45,8 @@ class MinionAnimator(private val models: MinionModels) {
         models.animate(minion, Minion.AnimationState.OFFLINE)
     }
 
-    /** A four-step bob so an idle minion does not look frozen. */
-    private fun bobOf(now: Long): Double = when ((now / BOB_PERIOD_TICKS) % 4L) {
+    // A four-step bob so an idle minion does not look frozen.
+    private fun bobOf(now: Long): Double = when ((now / BOB_PERIOD_TICKS).mod(BOB_STEPS)) {
         0L -> 0.0
         1L -> BOB_AMPLITUDE
         2L -> 0.0
@@ -57,6 +57,7 @@ class MinionAnimator(private val models: MinionModels) {
         val REST = EulerAngle(0.0, 0.0, 0.0)
 
         const val BOB_PERIOD_TICKS = 5L
+        const val BOB_STEPS = 4L
         const val BOB_AMPLITUDE = 0.05
         const val SWING_PERIOD_TICKS = 2L
         const val SWING_HIGH = -90.0

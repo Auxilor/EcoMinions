@@ -15,19 +15,25 @@ import com.exanthiax.ecominions.testsupport.FakeIslandProvider
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.util.UUID
 import org.bukkit.Material
 import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Player
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.core.plugin.EcoPlugin
-import java.util.UUID
 
 class IslandMemberListenerTest {
     private val owner = UUID.randomUUID()
     private val member = UUID.randomUUID()
-    private val island = FakeIsland("BentoBox", "island-one", owner, mutableSetOf(member))
+    private val island = FakeIsland(
+        provider = "BentoBox",
+        id = "island-one",
+        owner = owner,
+        members = mutableSetOf(member)
+    )
     private val online = mutableSetOf(owner, member)
     private val settings = SettingsHolder(
         MinionSettings(
@@ -59,13 +65,18 @@ class IslandMemberListenerTest {
     }
     private val activity = mockk<MinionActivityService>(relaxed = true)
     private val registry = IslandRegistry { }.apply {
-        register(FakeIslandProvider("BentoBox").also { it.claim(island) })
+        register(FakeIslandProvider("BentoBox").apply { claim(island) })
     }
     private val minionEntries = mutableListOf<String>()
     private val index = IslandMinionIndex(
-        { minionEntries.toList() }, { minionEntries.clear(); minionEntries.addAll(it) },
-        { emptyList() }, { }
-    ).also { it.record(island, minion.uuid) }
+        { minionEntries.toList() },
+        { entries ->
+            minionEntries.clear()
+            minionEntries.addAll(entries)
+        },
+        { emptyList() },
+        { }
+    ).apply { record(island, minion.uuid) }
     private val listener = IslandMemberListener(minionService, activity, registry, index, settings, mockk<EcoPlugin>())
 
     private fun player(uuid: UUID) = mockk<Player>().also { every { it.uniqueId } returns uuid }
@@ -75,7 +86,8 @@ class IslandMemberListenerTest {
     private fun quit(uuid: UUID) = mockk<PlayerQuitEvent>().also { every { it.player } returns player(uuid) }
 
     @Test
-    fun `a member joining resumes an idle island minion`() {
+    @DisplayName("a member joining resumes an idle island minion")
+    fun memberJoiningResumesIdleIsland() {
         every { activity.isActive(minion) } returns true
 
         listener.onJoin(join(member))
@@ -84,7 +96,8 @@ class IslandMemberListenerTest {
     }
 
     @Test
-    fun `a member joining does not resume while the minion stays inactive`() {
+    @DisplayName("a member joining does not resume while the minion stays inactive")
+    fun memberJoiningNotResumeWhile() {
         every { activity.isActive(minion) } returns false
 
         listener.onJoin(join(member))
@@ -93,7 +106,8 @@ class IslandMemberListenerTest {
     }
 
     @Test
-    fun `toggle on idles when the last member leaves`() {
+    @DisplayName("toggle on idles when the last member leaves")
+    fun toggleIdlesLastMemberLeaves() {
         every { activity.isActiveWithout(minion, member) } returns false
 
         listener.onQuit(quit(member))
@@ -102,7 +116,8 @@ class IslandMemberListenerTest {
     }
 
     @Test
-    fun `a member leaving keeps the minion running while others are on`() {
+    @DisplayName("a member leaving keeps the minion running while others are on")
+    fun memberLeavingKeepsMinion() {
         every { activity.isActiveWithout(minion, member) } returns true
 
         listener.onQuit(quit(member))
@@ -111,7 +126,8 @@ class IslandMemberListenerTest {
     }
 
     @Test
-    fun `the owner is left to the owner listener`() {
+    @DisplayName("the owner is left to the owner listener")
+    fun ownerLeftOwnerListener() {
         every { activity.isActive(minion) } returns true
         every { activity.isActiveWithout(minion, owner) } returns false
 
@@ -123,7 +139,8 @@ class IslandMemberListenerTest {
     }
 
     @Test
-    fun `nothing happens while the toggle is off`() {
+    @DisplayName("nothing happens while the toggle is off")
+    fun nothingHappensWhileToggleOff() {
         settings.update(settings.value.copy(activeWhileMemberOnline = false))
         every { activity.isActive(minion) } returns true
         every { activity.isActiveWithout(minion, member) } returns false

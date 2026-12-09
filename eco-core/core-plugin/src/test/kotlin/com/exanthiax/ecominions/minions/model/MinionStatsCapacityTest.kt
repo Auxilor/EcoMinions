@@ -1,8 +1,9 @@
 package com.exanthiax.ecominions.minions.model
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
 import java.util.UUID
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 
 class MinionStatsCapacityTest {
 
@@ -17,7 +18,8 @@ class MinionStatsCapacityTest {
     )
 
     @Test
-    fun `storage size tracks contributed slots`() {
+    @DisplayName("storage size tracks contributed slots")
+    fun storageSizeTracksContributed() {
         val stats = MinionStats(base, level = 1)
         assertEquals(27, stats.storageSize)
 
@@ -30,7 +32,8 @@ class MinionStatsCapacityTest {
     }
 
     @Test
-    fun `slots never exceed the type's own maximum`() {
+    @DisplayName("slots never exceed the type's own maximum")
+    fun slotsNeverExceedTypeOwnMaximum() {
         val stats = MinionStats(base, level = 1)
         repeat(5) { stats.contribute(MinionStat.INVENTORY_SLOTS, UUID.randomUUID(), 20) }
 
@@ -38,7 +41,8 @@ class MinionStatsCapacityTest {
     }
 
     @Test
-    fun `a type may cap higher than a full double chest`() {
+    @DisplayName("a type may cap higher than a full double chest")
+    fun typeMayCapHigherFullDouble() {
         val stats = MinionStats(base.copy(storageSlots = "100", maxStorageSlots = "512", hardSlotCap = 512), level = 1)
         stats.contribute(MinionStat.INVENTORY_SLOTS, UUID.randomUUID(), 300)
 

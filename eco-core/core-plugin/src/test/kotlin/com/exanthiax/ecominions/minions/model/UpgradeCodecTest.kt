@@ -2,34 +2,40 @@ package com.exanthiax.ecominions.minions.model
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class UpgradeCodecTest {
 
     @Test
-    fun `encoding then decoding preserves every tier`() {
+    @DisplayName("encoding then decoding preserves every tier")
+    fun encodingDecodingPreservesEvery() {
         val upgrades = mapOf("speed" to 3, "capacity" to 1)
 
         assertEquals(upgrades, UpgradeCodec.decode(UpgradeCodec.encode(upgrades)))
     }
 
     @Test
-    fun `an empty map encodes to an empty string`() {
+    @DisplayName("an empty map encodes to an empty string")
+    fun emptyMapEncodesEmptyString() {
         assertEquals("", UpgradeCodec.encode(emptyMap()))
     }
 
     @Test
-    fun `blank data decodes to no upgrades`() {
+    @DisplayName("blank data decodes to no upgrades")
+    fun blankDataDecodesNoUpgrades() {
         assertTrue(UpgradeCodec.decode("").isEmpty())
     }
 
     @Test
-    fun `entries without a tier are dropped`() {
+    @DisplayName("entries without a tier are dropped")
+    fun entriesWithoutTierDropped() {
         assertEquals(mapOf("speed" to 2), UpgradeCodec.decode("speed:2,capacity"))
     }
 
     @Test
-    fun `entries with a non-numeric tier are dropped`() {
+    @DisplayName("entries with a non-numeric tier are dropped")
+    fun entriesNonNumericTierDropped() {
         assertEquals(mapOf("speed" to 2), UpgradeCodec.decode("speed:2,fortune:many"))
     }
 }

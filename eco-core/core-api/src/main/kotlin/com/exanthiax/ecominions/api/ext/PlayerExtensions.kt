@@ -20,8 +20,10 @@ fun OfflinePlayer.minionLimit(): Int =
     EcoMinionsApi.get().limits().placementLimit(this)
 
 /** @return The minion backed by this entity, or null if it is not a minion. */
-fun Entity.asMinion(): Minion? =
-    EcoMinionsApi.getOrNull()?.minions()?.getByEntity(this)
+fun Entity.asMinion(): Minion? {
+    val minions = EcoMinionsApi.getOrNull()?.minions()
+    return minions?.getByEntity(this)
+}
 
 /** @return How many minion items were given. */
 fun Player.giveMinion(type: MinionDefinition, level: Int = 1, amount: Int = 1): Int =

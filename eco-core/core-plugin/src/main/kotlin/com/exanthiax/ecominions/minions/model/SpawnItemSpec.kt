@@ -28,13 +28,8 @@ data class CraftingSpec(
          * @return [entries] padded to a full grid, or null if it cannot be a recipe.
          */
         fun normalise(entries: List<String>): List<String>? {
-            if (entries.isEmpty() || entries.size > GRID_SIZE) {
-                return null
-            }
-            if (entries.all { it.isBlank() }) {
-                return null
-            }
-            return entries + List(GRID_SIZE - entries.size) { "" }
+            val valid = entries.size <= GRID_SIZE && entries.any { it.isNotBlank() }
+            return if (valid) entries + List(GRID_SIZE - entries.size) { "" } else null
         }
     }
 }

@@ -21,6 +21,7 @@ import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinionTickerTest {
@@ -88,7 +89,8 @@ class MinionTickerTest {
     )
 
     @Test
-    fun `conditions are re-evaluated every 20 ticks`() {
+    @DisplayName("conditions are re-evaluated every 20 ticks")
+    fun conditionsReEvaluatedEvery20() {
         val subject = minion()
         var polls = 0
         val ticker = ticker(ScriptedActivity(ActivityResult.WORKED), updateConditions = { polls++ })
@@ -101,7 +103,8 @@ class MinionTickerTest {
     }
 
     @Test
-    fun `worked sets mining animation and waits speed plus efficiency`() {
+    @DisplayName("worked sets mining animation and waits speed plus efficiency")
+    fun workedSetsMiningAnimationWaits() {
         val subject = minion()
 
         ticker(ScriptedActivity(ActivityResult.WORKED)).tick(subject, 100L)
@@ -112,7 +115,8 @@ class MinionTickerTest {
     }
 
     @Test
-    fun `seeded idles and marks the cycle as seeded`() {
+    @DisplayName("seeded idles and marks the cycle as seeded")
+    fun seededIdlesMarksCycleSeeded() {
         val subject = minion()
 
         ticker(ScriptedActivity(ActivityResult.SEEDED)).tick(subject, 100L)
@@ -123,7 +127,8 @@ class MinionTickerTest {
     }
 
     @Test
-    fun `busy idles and clears the seeded mark`() {
+    @DisplayName("busy idles and clears the seeded mark")
+    fun busyIdlesClearsSeededMark() {
         val subject = minion()
         subject.mining.seededLastCycle = true
 
@@ -144,7 +149,8 @@ class MinionTickerTest {
     }
 
     @Test
-    fun `full storage skips the activity and announces once`() {
+    @DisplayName("full storage skips the activity and announces once")
+    fun fullStorageSkipsActivity() {
         val subject = minion()
         subject.storage.add(ItemStack(Material.STONE))
         val activity = ScriptedActivity(ActivityResult.WORKED)
@@ -187,7 +193,8 @@ class MinionTickerTest {
     }
 
     @Test
-    fun `before the next action only onTick runs`() {
+    @DisplayName("before the next action only onTick runs")
+    fun beforeNextActionOnlyOnTickRuns() {
         val subject = minion()
         subject.mining.nextActionAt = 200L
         val activity = ScriptedActivity(ActivityResult.WORKED)
@@ -199,7 +206,8 @@ class MinionTickerTest {
     }
 
     @Test
-    fun `the blocked reason is reset before each action`() {
+    @DisplayName("the blocked reason is reset before each action")
+    fun blockedReasonResetBeforeEach() {
         val subject = minion()
         subject.blockedReason = "no-water"
 

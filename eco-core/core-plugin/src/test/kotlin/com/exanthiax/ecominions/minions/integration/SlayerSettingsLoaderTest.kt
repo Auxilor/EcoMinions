@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ConfigViolation
@@ -39,7 +40,8 @@ class SlayerSettingsLoaderTest {
     }
 
     @Test
-    fun `an unknown mob is reported and the rest load`() {
+    @DisplayName("an unknown mob is reported and the rest load")
+    fun unknownMobReportedRestLoad() {
         val violations = mutableListOf<String>()
 
         val settings = loader.load(config(listOf("zombie", "dragonling")), context(violations))

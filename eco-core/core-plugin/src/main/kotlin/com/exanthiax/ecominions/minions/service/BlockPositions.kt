@@ -6,9 +6,9 @@ import org.bukkit.World
 /** Packs a block position into one long, in the same layout as Minecraft's own block positions. */
 object BlockPositions {
     fun pack(location: Location): Long =
-        ((location.blockX.toLong() and XZ_MASK) shl X_SHIFT) or
-            ((location.blockZ.toLong() and XZ_MASK) shl Z_SHIFT) or
-            (location.blockY.toLong() and Y_MASK)
+        location.blockX.toLong().and(XZ_MASK).shl(X_SHIFT) or
+            location.blockZ.toLong().and(XZ_MASK).shl(Z_SHIFT) or
+            location.blockY.toLong().and(Y_MASK)
 
     fun unpack(world: World?, packed: Long): Location =
         Location(

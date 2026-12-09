@@ -18,8 +18,8 @@ object EffectMinionEfficiency : MinionStatEffect(
     )
     override val arguments = arguments {
         require(
-            "ticks_faster",
-            "You must specify ticks_faster!",
+            name = "ticks_faster",
+            message = "You must specify ticks_faster!",
             description = "How many fewer ticks each action takes.",
             type = ArgType.EXPRESSION,
             example = "%tier_value%"

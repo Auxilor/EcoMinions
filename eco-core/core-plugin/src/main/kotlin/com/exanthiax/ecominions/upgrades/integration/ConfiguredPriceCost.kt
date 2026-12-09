@@ -10,7 +10,9 @@ class ConfiguredPriceCost(
 ) : TierCost {
     override fun canAfford(player: Player): Boolean = price.canAfford(player)
 
-    override fun pay(player: Player) = price.pay(player)
+    override fun pay(player: Player) {
+        price.pay(player)
+    }
 
     override fun display(player: Player): String = price.getDisplay(player)
 }

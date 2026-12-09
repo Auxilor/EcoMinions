@@ -20,11 +20,15 @@ class CompactorRecipeLoader : ConfigLoader<CompactorRecipeDefinition> {
     override fun load(id: String, config: Config, context: LoadContext): CompactorRecipeDefinition? {
         val violations = context.violationContext
         val conditions = Conditions.compile(config.getSubsections("conditions"), violations.with("conditions"))
-        val recipe = readRecipe(id, config, context, conditions) ?: return null
-
-        val costs = readCosts(config, context)
-        if (costs.isEmpty()) {
-            context.violation("cost-options", "no valid prices - this recipe could never be bought")
+        val recipe = readRecipe(id, config, context, conditions)
+        val costs = if (recipe != null) readCosts(config, context) else emptyList()
+        if (recipe == null || costs.isEmpty()) {
+            if (recipe != null) {
+                context.violation(
+                    param = "cost-options",
+                    message = "no valid prices - this recipe could never be bought"
+                )
+            }
             return null
         }
 
@@ -56,34 +60,21 @@ class CompactorRecipeLoader : ConfigLoader<CompactorRecipeDefinition> {
     /** Exposed for testing: [conditions] pre-compiled so a test can pass an empty [ConditionList]. */
     fun readRecipe(id: String, config: Config, context: LoadContext, conditions: ConditionList): CompactorRecipe? {
         val input = config.getStringOrNull("input")
-        if (input.isNullOrBlank()) {
-            context.violation("input", "no input item configured")
-            return null
-        }
-
         val output = config.getStringOrNull("output")
-        if (output.isNullOrBlank()) {
-            context.violation("output", "no output item configured")
-            return null
-        }
-
         val inputAmount = config.getInt("input-amount")
-        if (inputAmount < 1) {
-            context.violation("input-amount", "must be at least 1, was $inputAmount")
-            return null
-        }
-
         val outputAmount = config.getInt("output-amount")
-        if (outputAmount < 1) {
-            context.violation("output-amount", "must be at least 1, was $outputAmount")
-            return null
+        val problem = when {
+            input.isNullOrBlank() -> "input" to "no input item configured"
+            output.isNullOrBlank() -> "output" to "no output item configured"
+            inputAmount < 1 -> "input-amount" to "must be at least 1, was $inputAmount"
+            outputAmount < 1 -> "output-amount" to "must be at least 1, was $outputAmount"
+            output.equals(input, ignoreCase = true) || outputAmount >= inputAmount ->
+                "output" to "output must differ from input and input-amount must be more than output-amount, " +
+                    "or the recipe loops"
+            else -> null
         }
-
-        if (output.equals(input, ignoreCase = true) || outputAmount >= inputAmount) {
-            context.violation(
-                "output",
-                "output must differ from input and input-amount must be more than output-amount, or the recipe loops"
-            )
+        if (problem != null || input == null || output == null) {
+            problem?.let { (param, message) -> context.violation(param = param, message = message) }
             return null
         }
 
@@ -101,14 +92,14 @@ class CompactorRecipeLoader : ConfigLoader<CompactorRecipeDefinition> {
     private fun readCosts(config: Config, context: LoadContext): List<TierCost> =
         config.getSubsections("cost-options").mapNotNull { costConfig ->
             if (!costConfig.has("display")) {
-                context.violation("cost-options", "every cost option needs a display")
+                context.violation(param = "cost-options", message = "every cost option needs a display")
                 return@mapNotNull null
             }
             val price = ConfiguredPrice.create(costConfig)
             if (price == null || price.price is PriceFree) {
                 context.violation(
-                    "cost-options",
-                    "could not read a price from '${costConfig.getStringOrNull("type")}' - " +
+                    param = "cost-options",
+                    message = "could not read a price from '${costConfig.getStringOrNull("type").orEmpty()}' - " +
                         "expected a registered price type such as coins, a material, or a currency id"
                 )
                 return@mapNotNull null

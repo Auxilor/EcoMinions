@@ -16,10 +16,11 @@ import com.exanthiax.ecominions.minions.service.OwnerCaps
 import com.exanthiax.ecominions.minions.service.PlacementLimits
 import io.mockk.every
 import io.mockk.mockk
+import java.util.UUID
 import org.bukkit.entity.ArmorStand
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class MinionPlaceholdersTest {
     private val owner = UUID.randomUUID()
@@ -64,9 +65,10 @@ class MinionPlaceholdersTest {
         placeholders.getValue(key).resolve(TemplateContext.of(MinionPlaceholders.MINION to minion))
 
     @Test
-    fun `limit placeholders show the breach of a limited minion`() {
+    @DisplayName("limit placeholders show the breach of a limited minion")
+    fun limitPlaceholdersShowBreach() {
         val subject = minion(limitedSince = 1_000L)
-        every { limits.breachOf(subject) } returns LimitBreach(LimitScope.MINION, 3, 2)
+        every { limits.breachOf(subject) } returns LimitBreach(scope = LimitScope.MINION, count = 3, max = 2)
 
         assertEquals("Inactive", resolve("limit_status", subject))
         assertEquals("Coal Minion", resolve("limit_name", subject))
@@ -78,7 +80,8 @@ class MinionPlaceholdersTest {
     }
 
     @Test
-    fun `uncapped limits render as infinity`() {
+    @DisplayName("uncapped limits render as infinity")
+    fun uncappedLimitsRenderInfinity() {
         val subject = minion(limitedSince = null)
         every { limits.breachOf(subject) } returns null
 

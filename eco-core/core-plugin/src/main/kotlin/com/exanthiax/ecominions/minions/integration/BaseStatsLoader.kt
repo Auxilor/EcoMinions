@@ -28,21 +28,18 @@ class BaseStatsLoader(
         val levels = setOf(1, maxLevel)
         val evaluated = BASE_STAT_MINIMUMS.mapValues { (key, _) ->
             val raw = config.getStringOrNull("base-stats.$key")?.takeIf { it.isNotBlank() }
-            if (raw == null) {
-                if (key != "height") {
-                    stats.violation(key, "is not set")
-                }
-                return@mapValues emptyList()
+            if (raw == null && key != "height") {
+                stats.violation(param = key, message = "is not set")
             }
-            levels.map { level ->
-                evaluateExpressionOrNull(raw, placeholderContext(injectable = LevelInjectable(level)))
-                    ?: return@mapValues stats.invalid<List<Double>>(key, raw, "a number or %level% expression")
-            }
+            if (raw == null) emptyList() else evaluateLevels(key, raw, levels, stats)
         }
         for ((key, values) in evaluated) {
             val minimum = BASE_STAT_MINIMUMS.getValue(key)
-            values.orEmpty().firstOrNull { it < minimum }?.let {
-                stats.violation(key, "evaluates to ${it.toInt()}, below the minimum of $minimum - it is raised to $minimum")
+            values.orEmpty().firstOrNull { it < minimum }?.let { value ->
+                stats.violation(
+                    param = key,
+                    message = "evaluates to ${value.toInt()}, below the minimum of $minimum - it is raised to $minimum"
+                )
             }
         }
 
@@ -50,14 +47,16 @@ class BaseStatsLoader(
         val maxSlots = evaluated.getValue("max-storage-slots").orEmpty()
         slots.zip(maxSlots).firstOrNull { (current, max) -> current > max }?.let { (current, max) ->
             stats.violation(
-                "storage-slots",
-                "${current.toInt()} is above max-storage-slots (${max.toInt()}) - it is lowered to ${max.toInt()}"
+                param = "storage-slots",
+                message = "${current.toInt()} is above max-storage-slots (${max.toInt()}) - it is lowered to " +
+                    "${max.toInt()}"
             )
         }
-        maxSlots.firstOrNull { it > hardSlotCap() }?.let {
+        maxSlots.firstOrNull { it > hardSlotCap() }?.let { slots ->
             stats.violation(
-                "max-storage-slots",
-                "${it.toInt()} is above minion.hard-slot-cap (${hardSlotCap()}) - it is lowered to ${hardSlotCap()}"
+                param = "max-storage-slots",
+                message = "${slots.toInt()} is above minion.hard-slot-cap (${hardSlotCap()}) - it is lowered to " +
+                    "${hardSlotCap()}"
             )
         }
         return evaluated.values.none { it == null }
@@ -104,5 +103,17 @@ class BaseStatsLoader(
             "max-storage-slots" to 1,
             "regen-delay-ticks" to 1
         )
+    }
+
+    // Null, once reported, when any level does not evaluate.
+    private fun evaluateLevels(key: String, raw: String, levels: Set<Int>, stats: LoadContext): List<Double>? {
+        val values = levels.map { level ->
+            evaluateExpressionOrNull(raw, placeholderContext(injectable = LevelInjectable(level)))
+        }
+        return if (values.any { it == null }) {
+            stats.invalid(param = key, value = raw, expected = "a number or %level% expression")
+        } else {
+            values.filterNotNull()
+        }
     }
 }

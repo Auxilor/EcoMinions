@@ -7,7 +7,10 @@ import org.bukkit.event.Event
 import org.bukkit.event.HandlerList
 import org.bukkit.inventory.ItemStack
 
-/** Fired before a fishing minion stores a catch. Listeners may edit [drops] and [experience], or cancel to store nothing. */
+/**
+ * Fired before a fishing minion stores a catch. Listeners may edit [drops] and
+ * [experience], or cancel to store nothing.
+ */
 class MinionCatchEvent(
     override val minion: Minion,
     val waterBlock: Block,

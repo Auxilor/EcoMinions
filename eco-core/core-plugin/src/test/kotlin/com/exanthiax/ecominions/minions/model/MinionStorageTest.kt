@@ -6,18 +6,20 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinionStorageTest {
 
-    /** FakeItemStack does not fake isSimilar, so tests compare by material. */
+    // FakeItemStack does not fake isSimilar, so tests compare by material.
     private fun storage(capacity: Int) =
         MinionStorage(capacity) { a, b -> a.type == b.type }
 
     private fun stack(material: Material, amount: Int) = ItemStack(material, amount)
 
     @Test
-    fun `capacity is exact and need not be a multiple of nine`() {
+    @DisplayName("capacity is exact and need not be a multiple of nine")
+    fun capacityExactNeedNotMultiple() {
         val storage = storage(14)
 
         assertEquals(14, storage.size)
@@ -26,7 +28,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `adding into empty storage occupies one slot`() {
+    @DisplayName("adding into empty storage occupies one slot")
+    fun addingIntoEmptyStorageOccupies() {
         val storage = storage(3)
 
         assertNull(storage.add(stack(Material.COBBLESTONE, 10)))
@@ -36,7 +39,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `adding tops up a matching partial stack before using a new slot`() {
+    @DisplayName("adding tops up a matching partial stack before using a new slot")
+    fun addingTopsUpMatchingPartial() {
         val storage = storage(3)
         storage.add(stack(Material.COBBLESTONE, 60))
 
@@ -47,7 +51,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `a stack that overflows a partial slot spills into the next slot`() {
+    @DisplayName("a stack that overflows a partial slot spills into the next slot")
+    fun stackOverflowsPartialSlot() {
         val storage = storage(3)
         storage.add(stack(Material.COBBLESTONE, 60))
 
@@ -59,7 +64,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `add returns the remainder when storage runs out of room`() {
+    @DisplayName("add returns the remainder when storage runs out of room")
+    fun addReturnsRemainderStorageRuns() {
         val storage = storage(1)
         storage.add(stack(Material.COBBLESTONE, 64))
 
@@ -71,7 +77,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `store keeps trying later items after one does not fit`() {
+    @DisplayName("store keeps trying later items after one does not fit")
+    fun storeKeepsTryingLaterItems() {
         val storage = storage(2)
         storage.setItem(0, stack(Material.COBBLESTONE, 64))
 
@@ -89,7 +96,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `setItem keeps the occupancy count correct in both directions`() {
+    @DisplayName("setItem keeps the occupancy count correct in both directions")
+    fun setItemKeepsOccupancyCount() {
         val storage = storage(2)
 
         storage.setItem(0, stack(Material.COBBLESTONE, 1))
@@ -103,7 +111,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `shrinking preserves what fits and returns the overflow`() {
+    @DisplayName("shrinking preserves what fits and returns the overflow")
+    fun shrinkingPreservesWhatFits() {
         val storage = storage(3)
         storage.add(stack(Material.COBBLESTONE, 1))
         storage.add(stack(Material.DIAMOND, 1))
@@ -118,7 +127,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `growing preserves contents and returns nothing`() {
+    @DisplayName("growing preserves contents and returns nothing")
+    fun growingPreservesContents() {
         val storage = storage(1)
         storage.add(stack(Material.COBBLESTONE, 7))
 
@@ -131,7 +141,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `snapshot is index-aligned and includes empty slots`() {
+    @DisplayName("snapshot is index-aligned and includes empty slots")
+    fun snapshotIndexAlignedIncludes() {
         val storage = storage(3)
         storage.setItem(1, stack(Material.COBBLESTONE, 2))
 
@@ -144,7 +155,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `removing takes from the last matching slot first`() {
+    @DisplayName("removing takes from the last matching slot first")
+    fun removingTakesFromLastMatching() {
         val storage = storage(3)
         storage.add(stack(Material.COBBLESTONE, 64))
         storage.add(stack(Material.COBBLESTONE, 10))
@@ -157,7 +169,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `removing more than is stored removes what there is`() {
+    @DisplayName("removing more than is stored removes what there is")
+    fun removingMoreStoredRemovesWhat() {
         val storage = storage(3)
         storage.add(stack(Material.COBBLESTONE, 5))
         storage.add(stack(Material.DIAMOND, 2))
@@ -181,7 +194,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `counting sums matching stacks across slots`() {
+    @DisplayName("counting sums matching stacks across slots")
+    fun countingSumsMatchingStacks() {
         val storage = storage(3)
         storage.add(stack(Material.COBBLESTONE, 64))
         storage.add(stack(Material.COBBLESTONE, 6))
@@ -191,7 +205,8 @@ class MinionStorageTest {
     }
 
     @Test
-    fun `a copy takes additions without changing the original`() {
+    @DisplayName("a copy takes additions without changing the original")
+    fun copyTakesAdditionsWithout() {
         val storage = storage(2)
         storage.add(stack(Material.COBBLESTONE, 60))
 

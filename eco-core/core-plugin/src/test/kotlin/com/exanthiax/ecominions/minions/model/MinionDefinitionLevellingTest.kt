@@ -4,6 +4,7 @@ import com.exanthiax.ecominions.levelling.model.LevellingSpec
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.modules.progression.LevelCurve
 import wiki.ecohub.rules.condition.ConditionList
@@ -11,7 +12,8 @@ import wiki.ecohub.rules.condition.ConditionList
 class MinionDefinitionLevellingTest {
 
     @Test
-    fun `a type without a levelling block cannot level`() {
+    @DisplayName("a type without a levelling block cannot level")
+    fun typeWithoutLevellingBlock() {
         val type = MinionDefinitionFixture.build()
 
         assertFalse(type.levelling.enabled)
@@ -19,7 +21,8 @@ class MinionDefinitionLevellingTest {
     }
 
     @Test
-    fun `a levelling type reports the curve's max level`() {
+    @DisplayName("a levelling type reports the curve's max level")
+    fun levellingTypeReportsCurveMax() {
         val type = MinionDefinitionFixture.build(
             levelling = LevellingSpec(
                 enabled = true,

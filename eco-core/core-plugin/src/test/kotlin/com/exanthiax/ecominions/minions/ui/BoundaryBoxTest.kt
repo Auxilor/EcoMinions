@@ -2,6 +2,7 @@ package com.exanthiax.ecominions.minions.ui
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class BoundaryBoxTest {
@@ -11,7 +12,8 @@ class BoundaryBoxTest {
      * x and z over the radius, y from one below the minion up over the height.
      */
     @Test
-    fun `the outline spans exactly the blocks the minion mines`() {
+    @DisplayName("the outline spans exactly the blocks the minion mines")
+    fun outlineSpansExactlyBlocks() {
         val points = BoundaryBox.edges(radius = 1, height = 3, floorOffset = -1)
 
         assertEquals(-1.0, points.minOf { it.x })
@@ -24,7 +26,8 @@ class BoundaryBoxTest {
 
     /** A taller box only grows upward - the floor stays one block below the minion. */
     @Test
-    fun `height grows the outline upward only`() {
+    @DisplayName("height grows the outline upward only")
+    fun heightGrowsOutlineUpwardOnly() {
         val points = BoundaryBox.edges(radius = 3, height = 6, floorOffset = -1)
 
         assertEquals(-1.0, points.minOf { it.y })
@@ -49,7 +52,8 @@ class BoundaryBoxTest {
     }
 
     @Test
-    fun `shared corners are not emitted twice`() {
+    @DisplayName("shared corners are not emitted twice")
+    fun sharedCornersNotEmittedTwice() {
         val points = BoundaryBox.edges(radius = 1, height = 3, floorOffset = -1)
 
         assertEquals(points.size, points.distinct().size)
@@ -57,13 +61,15 @@ class BoundaryBoxTest {
 
     /** A radius upgrade must never turn into thousands of particles per draw. */
     @Test
-    fun `an oversized box draws nothing rather than flooding the client`() {
+    @DisplayName("an oversized box draws nothing rather than flooding the client")
+    fun oversizedBoxDrawsNothingRather() {
         assertTrue(BoundaryBox.edges(radius = 200, height = 200, floorOffset = -1).isEmpty())
     }
 
     @Test
-    fun `edges start at the floor offset`() {
-        val heights = BoundaryBox.edges(1, 2, 0).map { it.y }
+    @DisplayName("edges start at the floor offset")
+    fun edgesStartAtFloorOffset() {
+        val heights = BoundaryBox.edges(radius = 1, height = 2, floorOffset = 0).map { it.y }
 
         assertEquals(0.0, heights.min())
         assertEquals(2.0, heights.max())

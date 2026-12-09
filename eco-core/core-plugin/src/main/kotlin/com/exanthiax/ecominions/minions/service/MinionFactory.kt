@@ -22,9 +22,10 @@ class MinionFactory {
         }
 
         return Minion(state, entity, storage, stats).apply {
-            state.fuel?.let {
-                burningFuelId = it.id
-                burningFuelRemainingMillis = it.remainingMillis
+            val fuel = state.fuel
+            if (fuel != null) {
+                burningFuelId = fuel.id
+                burningFuelRemainingMillis = fuel.remainingMillis
             }
         }
     }

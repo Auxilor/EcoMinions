@@ -13,11 +13,12 @@ import com.exanthiax.ecominions.upgrades.model.UpgradeTier
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.util.UUID
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class UpgradesApiServiceTest {
 
@@ -58,20 +59,23 @@ class UpgradesApiServiceTest {
     private val player = mockk<Player>()
 
     @Test
-    fun `only the next tier up can be bought`() {
+    @DisplayName("only the next tier up can be bought")
+    fun onlyNextTierUpCanBought() {
         assertEquals(PurchaseResult.INVALID_TIER, manager.purchase(player, minion, speed, 2))
         verify(exactly = 0) { purchases.purchase(any(), any(), any(), any(), any()) }
     }
 
     @Test
-    fun `a tier with no cost cannot be bought`() {
+    @DisplayName("a tier with no cost cannot be bought")
+    fun tierNoCostCannotBought() {
         state = state.withUpgrade("speed", 1)
 
         assertEquals(PurchaseResult.NOT_ALLOWED, manager.purchase(player, minion, speed, 2))
     }
 
     @Test
-    fun `the first affordable cost is charged`() {
+    @DisplayName("the first affordable cost is charged")
+    fun firstAffordableCostCharged() {
         every { purchases.purchase(any(), any(), any(), any(), any()) } returns MinionUpgradeService.Result.PURCHASED
 
         assertEquals(PurchaseResult.PURCHASED, manager.purchase(player, minion, speed, 1))
@@ -79,7 +83,8 @@ class UpgradesApiServiceTest {
     }
 
     @Test
-    fun `every internal purchase result maps to a public one`() {
+    @DisplayName("every internal purchase result maps to a public one")
+    fun everyInternalPurchaseResult() {
         val cases = mapOf(
             MinionUpgradeService.Result.PURCHASED to PurchaseResult.PURCHASED,
             MinionUpgradeService.Result.CANNOT_AFFORD to PurchaseResult.CANNOT_AFFORD,
@@ -95,7 +100,8 @@ class UpgradesApiServiceTest {
     }
 
     @Test
-    fun `resetting sets every owned upgrade back to zero`() {
+    @DisplayName("resetting sets every owned upgrade back to zero")
+    fun resettingSetsEveryOwnedUpgrade() {
         state = state.withUpgrade("speed", 2)
 
         manager.resetUpgrades(minion)

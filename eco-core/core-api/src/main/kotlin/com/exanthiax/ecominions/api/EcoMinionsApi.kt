@@ -53,8 +53,7 @@ interface EcoMinionsApi {
          * @throws IllegalStateException If EcoMinions is not enabled.
          */
         @JvmStatic
-        fun get(): EcoMinionsApi = getOrNull()
-            ?: throw IllegalStateException("EcoMinions is not enabled")
+        fun get(): EcoMinionsApi = getOrNull() ?: error("EcoMinions is not enabled")
 
         /** @return The registered API implementation, or null if EcoMinions is not enabled. */
         @JvmStatic

@@ -10,6 +10,7 @@ import org.bukkit.NamespacedKey
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinionStateRepositoryTest {
@@ -44,7 +45,8 @@ class MinionStateRepositoryTest {
     }
 
     @Test
-    fun `a container from before stored experience reads zero`() {
+    @DisplayName("a container from before stored experience reads zero")
+    fun containerFromBeforeStored() {
         val container = FakePersistentDataContainer.create()
         repository.write(container, MinionState(definition))
         container.remove(keys.storedExperience)
@@ -53,7 +55,8 @@ class MinionStateRepositoryTest {
     }
 
     @Test
-    fun `a container without a kill sample reads an empty one`() {
+    @DisplayName("a container without a kill sample reads an empty one")
+    fun containerWithoutKillSample() {
         val container = FakePersistentDataContainer.create()
         repository.write(container, MinionState(definition))
 
@@ -61,7 +64,8 @@ class MinionStateRepositoryTest {
     }
 
     @Test
-    fun `limitedSince survives a write and read`() {
+    @DisplayName("limitedSince survives a write and read")
+    fun limitedSinceSurvivesWriteRead() {
         val container = FakePersistentDataContainer.create()
 
         repository.write(container, MinionState(definition, limitedSince = 1_234L))

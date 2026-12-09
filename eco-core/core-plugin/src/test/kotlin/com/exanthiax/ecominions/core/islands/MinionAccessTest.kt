@@ -11,14 +11,15 @@ import com.exanthiax.ecominions.testsupport.FakeIsland
 import com.exanthiax.ecominions.testsupport.FakeIslandProvider
 import io.mockk.every
 import io.mockk.mockk
+import java.util.UUID
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.World
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class MinionAccessTest {
     private val world = mockk<World> { every { name } returns "world" }
@@ -26,7 +27,12 @@ class MinionAccessTest {
     private val outside = Location(world, 100.0, 64.0, 100.0)
     private val ownerId = UUID.randomUUID()
     private val memberId = UUID.randomUUID()
-    private val island = FakeIsland("fake", "island", UUID.randomUUID(), mutableSetOf(memberId))
+    private val island = FakeIsland(
+        provider = "fake",
+        id = "island",
+        owner = UUID.randomUUID(),
+        members = mutableSetOf(memberId)
+    )
     private val registry = IslandRegistry { }.apply {
         register(FakeIslandProvider("fake").apply { claim(island, location) })
     }
@@ -55,11 +61,12 @@ class MinionAccessTest {
 
     private fun minionAt(where: Location, owner: UUID? = ownerId) = mockk<Minion> {
         every { state } returns MinionState(definition = MinionDefinitionFixture.build(), owner = owner)
-        every { this@mockk.location } returns where
+        every { location } returns where
     }
 
     @Test
-    fun `the owner can always use and pick up their minion`() {
+    @DisplayName("the owner can always use and pick up their minion")
+    fun ownerCanAlwaysUsePickUpTheir() {
         val minion = minionAt(location)
 
         assertTrue(access.canUse(player(ownerId), minion))
@@ -68,7 +75,8 @@ class MinionAccessTest {
     }
 
     @Test
-    fun `a member with use can open but not pick up`() {
+    @DisplayName("a member with use can open but not pick up")
+    fun memberUseCanOpenButNotPickUp() {
         island.allowed[memberId] = mutableSetOf(IslandPrivilege.USE)
         val minion = minionAt(location)
 
@@ -79,14 +87,16 @@ class MinionAccessTest {
     }
 
     @Test
-    fun `a member with pickup can pick up`() {
+    @DisplayName("a member with pickup can pick up")
+    fun memberPickupCanPickUp() {
         island.allowed[memberId] = mutableSetOf(IslandPrivilege.PICKUP)
 
         assertTrue(access.canPickUp(player(memberId), minionAt(location)))
     }
 
     @Test
-    fun `outside an island only the owner can use`() {
+    @DisplayName("outside an island only the owner can use")
+    fun outsideIslandOnlyOwnerCanUse() {
         val minion = minionAt(outside)
 
         assertFalse(access.canUse(player(memberId), minion))
@@ -95,7 +105,8 @@ class MinionAccessTest {
     }
 
     @Test
-    fun `privileges off keeps owner only access`() {
+    @DisplayName("privileges off keeps owner only access")
+    fun privilegesOffKeepsOwnerOnly() {
         island.allowed[memberId] = mutableSetOf(IslandPrivilege.USE, IslandPrivilege.PICKUP)
         settings.update(baseSettings.copy(islandPrivileges = false))
         val minion = minionAt(location)
@@ -106,7 +117,8 @@ class MinionAccessTest {
     }
 
     @Test
-    fun `placing needs the place privilege on an island`() {
+    @DisplayName("placing needs the place privilege on an island")
+    fun placingNeedsPlacePrivilege() {
         assertFalse(access.canPlace(player(memberId), location))
 
         island.allowed[memberId] = mutableSetOf(IslandPrivilege.PLACE)
@@ -115,12 +127,14 @@ class MinionAccessTest {
     }
 
     @Test
-    fun `placing outside an island needs no privilege`() {
+    @DisplayName("placing outside an island needs no privilege")
+    fun placingOutsideIslandNeedsNo() {
         assertTrue(access.canPlace(player(memberId), outside))
     }
 
     @Test
-    fun `admins bypass island privileges`() {
+    @DisplayName("admins bypass island privileges")
+    fun adminsBypassIslandPrivileges() {
         val admin = player(memberId, admin = true)
 
         assertTrue(access.canPlace(admin, location))
@@ -130,7 +144,8 @@ class MinionAccessTest {
     }
 
     @Test
-    fun `an unowned minion is open to everyone`() {
+    @DisplayName("an unowned minion is open to everyone")
+    fun unownedMinionOpenEveryone() {
         assertTrue(access.canUse(player(memberId), minionAt(location, owner = null)))
     }
 }

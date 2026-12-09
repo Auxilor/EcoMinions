@@ -31,25 +31,22 @@ class MinionUpgradeService(
         tier: UpgradeTier,
         cost: TierCost
     ): Result {
-        if (upgrade.id !in minion.state.definition.allowedUpgradeIds) {
-            return Result.NOT_ALLOWED
-        }
-        if (tier.buyConditions.isNotEmpty() && !tier.buyConditions.areMet(minion.toDispatcher(), EmptyProvidedHolder)) {
-            return Result.CONDITIONS_NOT_MET
-        }
-        if (!cost.canAfford(player)) {
-            return Result.CANNOT_AFFORD
-        }
-
         val event = MinionUpgradeEvent(minion, player, upgrade, tier.level)
-        if (!events.dispatch(event)) {
-            return Result.CANCELLED
+        val result = when {
+            upgrade.id !in minion.state.definition.allowedUpgradeIds -> Result.NOT_ALLOWED
+            tier.buyConditions.isNotEmpty() &&
+                !tier.buyConditions.areMet(minion.toDispatcher(), EmptyProvidedHolder) -> Result.CONDITIONS_NOT_MET
+            !cost.canAfford(player) -> Result.CANNOT_AFFORD
+            !events.dispatch(event) -> Result.CANCELLED
+            else -> Result.PURCHASED
         }
 
-        cost.pay(player)
-        applyTier(minion, upgrade, event.tier)
-        triggers.upgraded(minion, upgrade.id, minion.state.upgradeLevel(upgrade.id))
-        return Result.PURCHASED
+        if (result == Result.PURCHASED) {
+            cost.pay(player)
+            applyTier(minion, upgrade, event.tier)
+            triggers.upgraded(minion, upgrade.id, minion.state.upgradeLevel(upgrade.id))
+        }
+        return result
     }
 
     /**
@@ -59,17 +56,12 @@ class MinionUpgradeService(
      *         event was cancelled.
      */
     fun setTier(minion: Minion, upgrade: Upgrade, tier: Int): Boolean {
-        if (tier !in 0..upgrade.maxTier) {
-            return false
-        }
-
         val event = MinionUpgradeEvent(minion, null, upgrade, tier)
-        if (!events.dispatch(event)) {
-            return false
+        val applied = tier in 0..upgrade.maxTier && events.dispatch(event)
+        if (applied) {
+            applyTier(minion, upgrade, event.tier)
         }
-
-        applyTier(minion, upgrade, event.tier)
-        return true
+        return applied
     }
 
     /**
@@ -98,7 +90,10 @@ class MinionUpgradeService(
     }
 
     private fun applyTier(minion: Minion, upgrade: Upgrade, tier: Int) {
-        minions.updateState(minion, minion.state.withUpgrade(upgrade.id, tier.coerceIn(0, upgrade.maxTier)))
+        minions.updateState(
+            minion,
+            minion.state.withUpgrade(upgrade.id, tier.coerceIn(minimumValue = 0, maximumValue = upgrade.maxTier))
+        )
         minions.onLevelChanged(minion)
     }
 }

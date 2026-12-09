@@ -20,15 +20,16 @@ import com.exanthiax.ecominions.testsupport.FakeWorld
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.util.UUID
+import kotlin.random.Random
 import org.bukkit.Material
 import org.bukkit.block.Block
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.rules.trigger.DropResult
-import java.util.UUID
-import kotlin.random.Random
 
 class FishingActivityTest {
 
@@ -66,7 +67,7 @@ class FishingActivityTest {
 
     private fun dispatch(minion: Minion) = mockk<MinionTriggerDispatch>(relaxed = true) {
         every { drops(minion, any(), any(), any(), any(), any(), any(), any()) } answers {
-            MinionDrops(thirdArg<List<ItemStack>>().map { DropResult(it, 0) }, 0)
+            MinionDrops(thirdArg<List<ItemStack>>().map { stack -> DropResult(stack, 0) }, 0)
         }
         every { storeAndDispatchCollect(minion, any()) } answers { minion.storage.store(secondArg()) }
     }
@@ -89,7 +90,8 @@ class FishingActivityTest {
     )
 
     @Test
-    fun `self-seed lays no water where the owner cannot build`() {
+    @DisplayName("self-seed lays no water where the owner cannot build")
+    fun selfSeedLaysNoWaterWhereOwner() {
         world.fillLayer(-2)
         val subject = minion(selfSeed = true)
 
@@ -99,18 +101,20 @@ class FishingActivityTest {
     }
 
     @Test
-    fun `without enough water it is blocked with no-water`() {
+    @DisplayName("without enough water it is blocked with no-water")
+    fun withoutEnoughWaterBlockedNo() {
         val subject = minion(minWater = 2)
-        world.set(1, -1, 0, Material.WATER)
+        world.set(x = 1, y = -1, z = 0, material = Material.WATER)
 
         assertEquals(ActivityResult.BLOCKED, activity(subject).act(subject, 0L))
         assertEquals("no-water", subject.blockedReason)
     }
 
     @Test
-    fun `with water it casts and catches after the windup`() {
+    @DisplayName("with water it casts and catches after the windup")
+    fun waterCastsCatchesAfterWindup() {
         val subject = minion()
-        world.set(1, -1, 0, Material.WATER)
+        world.set(x = 1, y = -1, z = 0, material = Material.WATER)
         val activity = activity(subject)
 
         assertEquals(ActivityResult.WORKED, activity.act(subject, 0L))
@@ -121,12 +125,13 @@ class FishingActivityTest {
     }
 
     @Test
-    fun `water is rescanned every 20 cycles`() {
+    @DisplayName("water is rescanned every 20 cycles")
+    fun waterRescannedEvery20Cycles() {
         val subject = minion()
-        world.set(1, -1, 0, Material.WATER)
+        world.set(x = 1, y = -1, z = 0, material = Material.WATER)
         val activity = activity(subject)
         activity.act(subject, 0L)
-        world.set(1, -1, 0, Material.AIR)
+        world.set(x = 1, y = -1, z = 0, material = Material.AIR)
 
         repeat(19) { assertEquals(ActivityResult.WORKED, activity.act(subject, 0L)) }
 
@@ -134,18 +139,20 @@ class FishingActivityTest {
     }
 
     @Test
-    fun `water placed while blocked is found on the next cycle`() {
+    @DisplayName("water placed while blocked is found on the next cycle")
+    fun waterPlacedWhileBlockedFound() {
         val subject = minion()
         val activity = activity(subject)
         assertEquals(ActivityResult.BLOCKED, activity.act(subject, 0L))
 
-        world.set(1, -1, 0, Material.WATER)
+        world.set(x = 1, y = -1, z = 0, material = Material.WATER)
 
         assertEquals(ActivityResult.WORKED, activity.act(subject, 0L))
     }
 
     @Test
-    fun `self-seed lays one water source on solid ground`() {
+    @DisplayName("self-seed lays one water source on solid ground")
+    fun selfSeedLaysOneWaterSource() {
         world.fillLayer(-2)
         val subject = minion(selfSeed = true)
 
@@ -156,9 +163,10 @@ class FishingActivityTest {
     }
 
     @Test
-    fun `a cancelled catch stores nothing`() {
+    @DisplayName("a cancelled catch stores nothing")
+    fun cancelledCatchStoresNothing() {
         val subject = minion()
-        world.set(1, -1, 0, Material.WATER)
+        world.set(x = 1, y = -1, z = 0, material = Material.WATER)
         val activity = activity(subject, RecordingEventDispatcher(allow = false))
         activity.act(subject, 0L)
 
@@ -170,7 +178,7 @@ class FishingActivityTest {
     @Test
     fun `offline needs enough water`() {
         val subject = minion(minWater = 2)
-        world.set(1, -1, 0, Material.WATER)
+        world.set(x = 1, y = -1, z = 0, material = Material.WATER)
 
         assertNull(activity(subject).offlineCycle(subject))
     }

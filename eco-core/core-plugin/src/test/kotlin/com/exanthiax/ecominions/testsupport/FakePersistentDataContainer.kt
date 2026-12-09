@@ -11,7 +11,9 @@ object FakePersistentDataContainer {
     fun create(): PersistentDataContainer {
         val values = HashMap<NamespacedKey, Any>()
         return mockk<PersistentDataContainer>().also { container ->
-            every { container.get(any<NamespacedKey>(), any<PersistentDataType<Any, Any>>()) } answers { values[firstArg()] }
+            every {
+                container.get(any<NamespacedKey>(), any<PersistentDataType<Any, Any>>())
+            } answers { values[firstArg()] }
             every { container.set(any<NamespacedKey>(), any<PersistentDataType<Any, Any>>(), any()) } answers {
                 values[firstArg()] = thirdArg()
             }

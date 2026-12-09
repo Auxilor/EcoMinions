@@ -41,11 +41,21 @@ class BlockActivity(
         }
 
         val target = targets.find(minion)
-            ?: return if (behaviourOf(minion).onIdle(minion, now)) ActivityResult.BUSY else ActivityResult.BLOCKED
+        return when {
+            target != null -> {
+                minion.mining.pendingTarget = target
+                minion.mining.breakAt = now + minion.stats.efficiencyTicks
+                ActivityResult.WORKED
+            }
 
-        minion.mining.pendingTarget = target
-        minion.mining.breakAt = now + minion.stats.efficiencyTicks
-        return ActivityResult.WORKED
+            behaviourOf(minion).onIdle(minion, now) -> {
+                ActivityResult.BUSY
+            }
+
+            else -> {
+                ActivityResult.BLOCKED
+            }
+        }
     }
 
     override fun hasWork(minion: Minion): Boolean =
@@ -58,19 +68,18 @@ class BlockActivity(
     }
 
     private fun completePendingBreak(minion: Minion, now: Long) {
-        val target = minion.mining.pendingTarget ?: return
-        if (now < minion.mining.breakAt) {
+        val target = minion.mining.pendingTarget
+        if (target == null || now < minion.mining.breakAt) {
             return
         }
         minion.mining.pendingTarget = null
 
-        if (!minion.state.definition.targetBlocks.matches(target)) {
-            return
+        if (minion.state.definition.targetBlocks.matches(target)) {
+            breakBlock(minion, target, now)
         }
-        breakBlock(minion, target, now)
     }
 
-    /** The minion's own behaviour, for when it has no block in hand to override with. */
+    // The minion's own behaviour, for when it has no block in hand to override with.
     private fun behaviourOf(minion: Minion): MinionBehaviour = behaviours[minion.state.definition.type]
 
     private fun breakBlock(minion: Minion, block: Block, now: Long) {
@@ -79,8 +88,9 @@ class BlockActivity(
         val behaviour = behaviours.forBlock(minion.state.definition.type, definition)
         val column = if (definition?.stackedColumn == true) collectColumn(block) else listOf(block)
         val configured = definition?.let { dropTables.configuredDrops(minion.state.definition, it) }
-        val rolled = configured?.let { drops -> column.flatMap { drops.map { it.clone() } } }
-            ?: column.flatMap { segment -> definition?.block?.getDrops(segment, null) ?: segment.getDrops() }
+        val lookup = definition?.block
+        val rolled = configured?.let { drops -> column.flatMap { drops.map(ItemStack::clone) } }
+            ?: column.flatMap { segment -> lookup?.getDrops(segment, null) ?: segment.getDrops() }
         val drops = mineEvent(minion, block, rolled) ?: return
 
         val results = dispatch.drops(
@@ -102,12 +112,10 @@ class BlockActivity(
         behaviour.onBlockBroken(minion, block, definition, original, now)
     }
 
-    /**
-     * Skipped outright when nothing listens, because this runs for every block
-     * every minion breaks.
-     *
-     * @return The drops to use, or null if the break was cancelled.
-     */
+    // Skipped outright when nothing listens, because this runs for every block
+    // every minion breaks.
+    //
+    // Returns the drops to use, or null if the break was cancelled.
     private fun mineEvent(minion: Minion, block: Block, drops: List<ItemStack>): List<ItemStack>? {
         if (MinionMineEvent.getHandlerList().registeredListeners.isEmpty()) {
             return drops

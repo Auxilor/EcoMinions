@@ -51,10 +51,12 @@ class MinionTicker(
             dispatch.trigger(minion, trigger)
         }
 
-        if (now < minion.mining.nextActionAt) {
-            return
+        if (now >= minion.mining.nextActionAt) {
+            act(minion, activity, now)
         }
+    }
 
+    private fun act(minion: Minion, activity: MinionActivity, now: Long) {
         if (minion.isStorageFull && !takesInput(minion.state.definition)) {
             minion.animation = Minion.AnimationState.FULL
             if (!minion.mining.wasFull) {
@@ -63,15 +65,12 @@ class MinionTicker(
             }
             dispatch.trigger(minion, TriggerMinionStorageFull)
             minion.mining.nextActionAt = now + FULL_RETRY_TICKS
-            return
+        } else {
+            minion.mining.wasFull = false
+            minion.blockedReason = Minion.NO_TARGET
+            apply(minion, activity.act(minion, now), now)
         }
-        minion.mining.wasFull = false
-
-        minion.blockedReason = Minion.NO_TARGET
-        apply(minion, activity.act(minion, now), now)
     }
-
-    fun hasWork(minion: Minion): Boolean = activityOf(minion.state.definition.type).hasWork(minion)
 
     private fun apply(minion: Minion, result: ActivityResult, now: Long) {
         val speed = fuels.effectiveSpeedTicks(minion, minion.stats.speedTicks)
@@ -92,10 +91,8 @@ class MinionTicker(
         }
     }
 
-    /**
-     * Fuel expiry is never announced - it is inferred from the clock - so the
-     * transition has to be spotted by comparing against the previous tick.
-     */
+    // Fuel expiry is never announced - it is inferred from the clock - so the
+    // transition has to be spotted by comparing against the previous tick.
     private fun checkFuelExpiry(minion: Minion) {
         val burning = fuels.activeFuelOf(minion) != null
 
@@ -107,11 +104,9 @@ class MinionTicker(
         minion.mining.wasBurningFuel = burning
     }
 
-    /**
-     * libreforge never polls a custom dispatcher, so conditions that read
-     * minion state (fuel, upgrades, storage, level) are re-evaluated here on
-     * the same interval libreforge uses for players.
-     */
+    // libreforge never polls a custom dispatcher, so conditions that read
+    // minion state (fuel, upgrades, storage, level) are re-evaluated here on
+    // the same interval libreforge uses for players.
     private fun pollConditions(minion: Minion, now: Long) {
         if (now - minion.mining.conditionsPolledAt < CONDITION_POLL_TICKS) {
             return

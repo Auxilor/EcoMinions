@@ -40,44 +40,44 @@ class VanillaBlockDefaults(
         return definitions.associateBy { it.lookup }
     }
 
-    /** A tree species: a log that fells to a sapling, with a canopy to harvest. */
-    private fun tree(spec: Tree): MinionBlock? = define(spec.id, spec.log) {
-        it.copy(
+    // A tree species: a log that fells to a sapling, with a canopy to harvest.
+    private fun tree(spec: Tree): MinionBlock? = define(id = spec.id, lookup = spec.log) { block ->
+        block.copy(
             plant = blocks.lookup(spec.sapling),
             leaves = blocks.lookup(spec.leaves),
             surface = blocks.lookup(spec.surface)
         )
     }
 
-    /** A crop: harvested ripe, replanted as itself, and fussy about what is beneath. */
-    private fun crop(spec: Crop): MinionBlock? = define(spec.id, spec.block) {
-        it.copy(
+    // A crop: harvested ripe, replanted as itself, and fussy about what is beneath.
+    private fun crop(spec: Crop): MinionBlock? = define(id = spec.id, lookup = spec.block) { block ->
+        block.copy(
             plant = blocks.lookup(spec.block),
             surface = blocks.lookup(spec.surface)
         )
     }
 
-    /** A plant that grows upward and is only ever cut at its base. */
+    // A plant that grows upward and is only ever cut at its base.
     private fun column(spec: Column): MinionBlock? =
-        define(spec.block.lowercase(), spec.block) {
+        define(id = spec.block.lowercase(), lookup = spec.block) {
             it.copy(stackedColumn = true, surface = spec.surface?.let(blocks::lookup))
         }
 
-    /** A plant that only survives on one kind of ground. */
+    // A plant that only survives on one kind of ground.
     private fun grounded(spec: Grounded): MinionBlock? =
-        define(spec.block.lowercase(), spec.block) { it.copy(surface = blocks.lookup(spec.surface)) }
+        define(id = spec.block.lowercase(), lookup = spec.block) { it.copy(surface = blocks.lookup(spec.surface)) }
 
-    private fun promotion(spec: Promotion): MinionBlock? = define(spec.id, spec.block) {
+    private fun promotion(spec: Promotion): MinionBlock? = define(id = spec.id, lookup = spec.block) {
         it.copy(promotesTo = spec.becomes, stackedColumn = spec.stackedColumn)
     }
 
-    /** A block that breaks badly enough that no minion should be pointed at it. */
+    // A block that breaks badly enough that no minion should be pointed at it.
     private fun unmineable(lookup: String): MinionBlock? =
         define(lookup.lowercase(), lookup) { it.copy(mineable = false) }
 
-    /** An ore: regenerates in place and is worth the XP vanilla drops for it. */
+    // An ore: regenerates in place and is worth the XP vanilla drops for it.
     private fun ore(spec: Ore): MinionBlock? =
-        define(spec.block.lowercase(), spec.block) { it.copy(experience = spec.experience) }
+        define(id = spec.block.lowercase(), lookup = spec.block) { it.copy(experience = spec.experience) }
 
     private fun define(id: String, lookup: String, fill: (MinionBlock) -> MinionBlock): MinionBlock? {
         val block = blocks.lookup(lookup) ?: return null
@@ -116,23 +116,29 @@ class VanillaBlockDefaults(
          * breaks on the ninth is worse than a table.
          */
         val TREES = listOf(
-            Tree("oak", "OAK_LOG", "OAK_SAPLING", "OAK_LEAVES"),
-            Tree("birch", "BIRCH_LOG", "BIRCH_SAPLING", "BIRCH_LEAVES"),
-            Tree("spruce", "SPRUCE_LOG", "SPRUCE_SAPLING", "SPRUCE_LEAVES"),
-            Tree("jungle", "JUNGLE_LOG", "JUNGLE_SAPLING", "JUNGLE_LEAVES"),
-            Tree("acacia", "ACACIA_LOG", "ACACIA_SAPLING", "ACACIA_LEAVES"),
-            Tree("dark_oak", "DARK_OAK_LOG", "DARK_OAK_SAPLING", "DARK_OAK_LEAVES"),
-            Tree("cherry", "CHERRY_LOG", "CHERRY_SAPLING", "CHERRY_LEAVES"),
-            Tree("pale_oak", "PALE_OAK_LOG", "PALE_OAK_SAPLING", "PALE_OAK_LEAVES"),
-            Tree("mangrove", "MANGROVE_LOG", "MANGROVE_PROPAGULE", "MANGROVE_LEAVES", surface = "MUD")
+            Tree(id = "oak", log = "OAK_LOG", sapling = "OAK_SAPLING", leaves = "OAK_LEAVES"),
+            Tree(id = "birch", log = "BIRCH_LOG", sapling = "BIRCH_SAPLING", leaves = "BIRCH_LEAVES"),
+            Tree(id = "spruce", log = "SPRUCE_LOG", sapling = "SPRUCE_SAPLING", leaves = "SPRUCE_LEAVES"),
+            Tree(id = "jungle", log = "JUNGLE_LOG", sapling = "JUNGLE_SAPLING", leaves = "JUNGLE_LEAVES"),
+            Tree(id = "acacia", log = "ACACIA_LOG", sapling = "ACACIA_SAPLING", leaves = "ACACIA_LEAVES"),
+            Tree(id = "dark_oak", log = "DARK_OAK_LOG", sapling = "DARK_OAK_SAPLING", leaves = "DARK_OAK_LEAVES"),
+            Tree(id = "cherry", log = "CHERRY_LOG", sapling = "CHERRY_SAPLING", leaves = "CHERRY_LEAVES"),
+            Tree(id = "pale_oak", log = "PALE_OAK_LOG", sapling = "PALE_OAK_SAPLING", leaves = "PALE_OAK_LEAVES"),
+            Tree(
+                id = "mangrove",
+                log = "MANGROVE_LOG",
+                sapling = "MANGROVE_PROPAGULE",
+                leaves = "MANGROVE_LEAVES",
+                surface = "MUD"
+            )
         )
 
         val CROPS = listOf(
-            Crop("wheat", "WHEAT", "FARMLAND"),
-            Crop("carrots", "CARROTS", "FARMLAND"),
-            Crop("potatoes", "POTATOES", "FARMLAND"),
-            Crop("beetroots", "BEETROOTS", "FARMLAND"),
-            Crop("nether_wart", "NETHER_WART", "SOUL_SAND")
+            Crop(id = "wheat", block = "WHEAT", surface = "FARMLAND"),
+            Crop(id = "carrots", block = "CARROTS", surface = "FARMLAND"),
+            Crop(id = "potatoes", block = "POTATOES", surface = "FARMLAND"),
+            Crop(id = "beetroots", block = "BEETROOTS", surface = "FARMLAND"),
+            Crop(id = "nether_wart", block = "NETHER_WART", surface = "SOUL_SAND")
         )
 
         val COLUMNS = listOf(
@@ -144,13 +150,13 @@ class VanillaBlockDefaults(
 
         /** Mycelium rather than podzol: mushrooms on it grow in any light. */
         val GROUNDED = listOf(
-            Grounded("RED_MUSHROOM", "MYCELIUM"),
-            Grounded("BROWN_MUSHROOM", "MYCELIUM")
+            Grounded(block = "RED_MUSHROOM", surface = "MYCELIUM"),
+            Grounded(block = "BROWN_MUSHROOM", surface = "MYCELIUM")
         )
 
         val PROMOTIONS = listOf(
-            Promotion("bamboo_sapling", "BAMBOO_SAPLING", "BAMBOO"),
-            Promotion("kelp_plant", "KELP_PLANT", "KELP", stackedColumn = true)
+            Promotion(id = "bamboo_sapling", block = "BAMBOO_SAPLING", becomes = "BAMBOO"),
+            Promotion(id = "kelp_plant", block = "KELP_PLANT", becomes = "KELP", stackedColumn = true)
         )
 
         /**

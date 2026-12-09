@@ -35,7 +35,7 @@ data class MinionState(
      */
     val level: Int
         get() = if (definition.levelling.enabled) {
-            storedLevel.coerceIn(1, definition.levelling.maxLevel)
+            storedLevel.coerceIn(minimumValue = 1, maximumValue = definition.levelling.maxLevel)
         } else {
             storedLevel
         }
@@ -90,8 +90,9 @@ data class MinionState(
             fuel == other.fuel &&
             storedExperience == other.storedExperience &&
             customName == other.customName &&
-            killSample.map { it.experience to it.drops.size } == other.killSample.map { it.experience to it.drops.size } &&
-            (inventoryBytes?.contentEquals(other.inventoryBytes) ?: (other.inventoryBytes == null))
+            killSample.map { it.experience to it.drops.size } ==
+            other.killSample.map { it.experience to it.drops.size } &&
+            inventoryBytes.contentEquals(other.inventoryBytes)
     }
 
     override fun hashCode(): Int {

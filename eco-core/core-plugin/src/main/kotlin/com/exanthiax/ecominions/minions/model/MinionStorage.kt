@@ -13,6 +13,7 @@ import org.bukkit.inventory.ItemStack
  * [used] is maintained as slots change rather than recounted, because [isFull]
  * is read on every mine cycle and capacity is no longer bounded at 54.
  *
+ * @param capacity Slots to start with; at least one.
  * @param similar Whether two stacks may merge. Injected because a unit test's
  *        fake [ItemStack] cannot answer `isSimilar`.
  */
@@ -65,7 +66,7 @@ class MinionStorage(
             if (existing.amount >= limit || !similar(existing, item)) {
                 continue
             }
-            val moved = minOf(limit - existing.amount, remaining)
+            val moved = minOf(a = limit - existing.amount, b = remaining)
             existing.amount += moved
             remaining -= moved
         }
@@ -78,7 +79,7 @@ class MinionStorage(
                 continue
             }
             val placed = item.clone()
-            placed.amount = minOf(limit, remaining)
+            placed.amount = minOf(a = limit, b = remaining)
             remaining -= placed.amount
             setItem(index, placed)
         }
@@ -130,7 +131,7 @@ class MinionStorage(
             if (!similar(existing, item)) {
                 continue
             }
-            val moved = minOf(existing.amount, remaining)
+            val moved = minOf(a = existing.amount, b = remaining)
             remaining -= moved
             if (moved >= existing.amount) {
                 setItem(index, null)

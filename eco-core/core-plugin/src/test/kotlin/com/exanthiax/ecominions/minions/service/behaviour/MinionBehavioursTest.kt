@@ -5,6 +5,7 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinionBehavioursTest {
@@ -15,21 +16,24 @@ class MinionBehavioursTest {
     private val behaviours = MinionBehaviours(miner, woodcutter, farmer)
 
     @Test
-    fun `maps each type to its behaviour`() {
+    @DisplayName("maps each type to its behaviour")
+    fun mapsEachTypeBehaviour() {
         assertSame(miner, behaviours[MinionType.MINER])
         assertSame(woodcutter, behaviours[MinionType.WOODCUTTER])
         assertSame(farmer, behaviours[MinionType.FARMER])
     }
 
     @Test
-    fun `every block type has a behaviour`() {
+    @DisplayName("every block type has a behaviour")
+    fun everyBlockTypeBehaviour() {
         for (type in listOf(MinionType.MINER, MinionType.WOODCUTTER, MinionType.FARMER)) {
             assertNotNull(behaviours[type], "no behaviour for $type")
         }
     }
 
     @Test
-    fun `types that break no blocks have no behaviour`() {
+    @DisplayName("types that break no blocks have no behaviour")
+    fun typesBreakNoBlocksNoBehaviour() {
         for (type in listOf(MinionType.SLAYER, MinionType.FISHING, MinionType.COLLECTOR)) {
             assertThrows(IllegalStateException::class.java) { behaviours[type] }
         }

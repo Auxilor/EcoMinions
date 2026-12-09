@@ -36,19 +36,13 @@ class MinionCounter(
 
     /** @return The XP this method grants, or null if it does not apply at all. */
     fun amountFor(dispatched: DispatchedTrigger): Double? {
-        if (dispatched.trigger != trigger) {
-            return null
-        }
+        val applies = dispatched.trigger == trigger &&
+            filters.isMet(dispatched.data) &&
+            conditions.areMetAndTrigger(dispatched)
+        return if (applies && argumentsMet(dispatched)) valueFor(dispatched) else null
+    }
 
-        val data = dispatched.data
-
-        if (!filters.isMet(data)) {
-            return null
-        }
-        if (!conditions.areMetAndTrigger(dispatched)) {
-            return null
-        }
-
+    private fun argumentsMet(dispatched: DispatchedTrigger): Boolean {
         for (filter in filters) {
             filter.config.addInjectablePlaceholder(dispatched.placeholders)
         }
@@ -58,18 +52,20 @@ class MinionCounter(
         config.addInjectablePlaceholder(dispatched.placeholders)
 
         val (argumentsMet, met, notMet) = arguments.checkMet(this, dispatched)
-        if (!argumentsMet) {
+        if (argumentsMet) {
+            met.forEach { it.ifMet(this, dispatched) }
+        } else {
             notMet.forEach { it.ifNotMet(this, dispatched) }
-            return null
         }
-        met.forEach { it.ifMet(this, dispatched) }
+        return argumentsMet
+    }
 
-        if (valueExpression != null) {
-            return evaluate(valueExpression, dispatched)
+    private fun valueFor(dispatched: DispatchedTrigger): Double {
+        val data = dispatched.data
+        return when {
+            valueExpression != null -> evaluate(valueExpression, dispatched)
+            multiplierExpression != null -> data.value * evaluate(multiplierExpression, dispatched)
+            else -> data.value
         }
-        if (multiplierExpression != null) {
-            return data.value * evaluate(multiplierExpression, dispatched)
-        }
-        return data.value
     }
 }

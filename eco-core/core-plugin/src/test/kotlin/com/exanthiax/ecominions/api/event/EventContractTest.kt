@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class EventContractTest {
@@ -21,7 +22,8 @@ class EventContractTest {
     private val player = mockk<Player>(relaxed = true)
 
     @Test
-    fun `handler lists are shared per event type`() {
+    @DisplayName("handler lists are shared per event type")
+    fun handlerListsSharedPerEventType() {
         assertSame(MinionDestroyEvent.getHandlerList(), MinionDestroyEvent(minion, DestroyCause.API).handlers)
         assertSame(MinionOpenEvent.getHandlerList(), MinionOpenEvent(player, minion, MinionMenuType.MAIN).handlers)
         assertSame(MinionStorageFullEvent.getHandlerList(), MinionStorageFullEvent(minion).handlers)
@@ -38,7 +40,8 @@ class EventContractTest {
     }
 
     @Test
-    fun `cancellable events start uncancelled and remember cancelling`() {
+    @DisplayName("cancellable events start uncancelled and remember cancelling")
+    fun cancellableEventsStart() {
         val event = MinionDestroyEvent(minion, DestroyCause.COMMAND)
         assertFalse(event.isCancelled)
 
@@ -70,7 +73,8 @@ class EventContractTest {
     }
 
     @Test
-    fun `mutable fields are writable by listeners`() {
+    @DisplayName("mutable fields are writable by listeners")
+    fun mutableFieldsWritableListeners() {
         val sell = MinionSellEvent(minion, 10.0, emptyList())
         sell.total = 25.0
         assertEquals(25.0, sell.total)
@@ -82,11 +86,12 @@ class EventContractTest {
     }
 
     @Test
-    fun `minion events expose their minion through the marker`() {
+    @DisplayName("minion events expose their minion through the marker")
+    fun minionEventsExposeTheirMinion() {
         val events: List<MinionEvent> = listOf(
             MinionDestroyEvent(minion, DestroyCause.API),
             MinionStorageFullEvent(minion),
-            MinionLevelUpEvent(minion, 1, 2),
+            MinionLevelUpEvent(minion = minion, previousLevel = 1, newLevel = 2),
             MinionCollectItemEvent(minion, mockk(relaxed = true)),
             MinionFeedEvent(minion, minion, mockk(relaxed = true), 1000L),
             MinionBreedEvent(minion, mockk(relaxed = true), mockk(relaxed = true), ItemStack(Material.WHEAT)),
@@ -99,8 +104,13 @@ class EventContractTest {
     }
 
     @Test
-    fun `reporting events are not cancellable`() {
-        val reporting = listOf(MinionCloseEvent::class.java, MinionStorageFullEvent::class.java, MinionLevelUpEvent::class.java)
+    @DisplayName("reporting events are not cancellable")
+    fun reportingEventsNotCancellable() {
+        val reporting = listOf(
+            MinionCloseEvent::class.java,
+            MinionStorageFullEvent::class.java,
+            MinionLevelUpEvent::class.java
+        )
 
         assertTrue(reporting.none { Cancellable::class.java.isAssignableFrom(it) })
     }

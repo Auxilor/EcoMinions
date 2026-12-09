@@ -1,10 +1,11 @@
 package com.exanthiax.ecominions.minions.model
 
 import com.exanthiax.ecominions.api.minion.MinionType
+import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class MinionStatsTest {
 
@@ -18,7 +19,7 @@ class MinionStatsTest {
         regenDelayTicks = "60"
     )
 
-    /** Base stats scaled by level, with plain arithmetic standing in for eco's evaluator. */
+    // Base stats scaled by level, with plain arithmetic standing in for eco's evaluator.
     private fun stats(level: Int) = MinionStats(
         base = MinionDefinition.BaseStats(
             speedTicks = "60 - %level%",
@@ -29,7 +30,7 @@ class MinionStatsTest {
             hardSlotCap = 54,
             regenDelayTicks = "100"
         ) { expression, atLevel ->
-            expression.replace("%level%", atLevel.toString())
+            expression.replace(oldValue = "%level%", newValue = atLevel.toString())
                 .split(" - ")
                 .map { it.trim().toInt() }
                 .reduce(Int::minus)
@@ -38,7 +39,8 @@ class MinionStatsTest {
     )
 
     @Test
-    fun `no contributions leaves base stats untouched`() {
+    @DisplayName("no contributions leaves base stats untouched")
+    fun noContributionsLeavesBaseStats() {
         val stats = MinionStats(base, level = 1)
 
         assertEquals(40, stats.speedTicks)
@@ -49,29 +51,33 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `stats built without a type fall back to a three-block box`() {
+    @DisplayName("stats built without a type fall back to a three-block box")
+    fun statsBuiltWithoutTypeFallBack() {
         val stats = MinionStats(base, level = 1)
 
         assertEquals(3, stats.height)
     }
 
     @Test
-    fun `an unset height defaults by type`() {
+    @DisplayName("an unset height defaults by type")
+    fun unsetHeightDefaultsType() {
         assertEquals("1", MinionDefinition.defaultHeight(MinionType.MINER))
         assertEquals("1", MinionDefinition.defaultHeight(MinionType.FARMER))
         assertEquals("5", MinionDefinition.defaultHeight(MinionType.WOODCUTTER))
     }
 
+    // The box tops out at height - 1 above the minion; a sapling may sit one above it.
     /** Otherwise the woodcutter default leaves the top log of every tree standing. */
     @Test
-    fun `the woodcutter default reaches the top of a tree`() {
+    @DisplayName("the woodcutter default reaches the top of a tree")
+    fun woodcutterDefaultReachesTop() {
         val height = MinionDefinition.defaultHeight(MinionType.WOODCUTTER).toInt()
-        // The box tops out at height - 1 above the minion; a sapling may sit one above it.
         assertTrue(height - 1 >= TreeShape.MAX_REACHABLE_TRUNK)
     }
 
     @Test
-    fun `height never drops below one block`() {
+    @DisplayName("height never drops below one block")
+    fun heightNeverDropsBelowOneBlock() {
         val stats = MinionStats(base, level = 1)
         stats.contribute(MinionStat.HEIGHT, UUID.randomUUID(), -999)
 
@@ -79,13 +85,15 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `base stats are evaluated at the minion's level`() {
+    @DisplayName("base stats are evaluated at the minion's level")
+    fun baseStatsEvaluatedAtMinion() {
         assertEquals(59, stats(level = 1).speedTicks)
         assertEquals(50, stats(level = 10).speedTicks)
     }
 
     @Test
-    fun `changing level recomputes the base`() {
+    @DisplayName("changing level recomputes the base")
+    fun changingLevelRecomputesBase() {
         val stats = stats(level = 1)
         stats.level = 20
 
@@ -93,7 +101,8 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `contributions layer on top of the level-scaled base`() {
+    @DisplayName("contributions layer on top of the level-scaled base")
+    fun contributionsLayerTopLevel() {
         val stats = stats(level = 10)
         stats.contribute(MinionStat.SPEED_TICKS, UUID.randomUUID(), -5)
 
@@ -101,7 +110,8 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `clamping still applies after level scaling`() {
+    @DisplayName("clamping still applies after level scaling")
+    fun clampingStillAppliesAfterLevel() {
         val stats = stats(level = 10)
         stats.contribute(MinionStat.SPEED_TICKS, UUID.randomUUID(), -1000)
 
@@ -109,7 +119,8 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `contributions sum onto the base`() {
+    @DisplayName("contributions sum onto the base")
+    fun contributionsSumOntoBase() {
         val stats = MinionStats(base, level = 1)
         stats.contribute(MinionStat.SPEED_TICKS, UUID.randomUUID(), -15)
         stats.contribute(MinionStat.SPEED_TICKS, UUID.randomUUID(), -5)
@@ -118,7 +129,8 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `removing a contribution reverses it exactly`() {
+    @DisplayName("removing a contribution reverses it exactly")
+    fun removingContributionReverses() {
         val stats = MinionStats(base, level = 1)
         val id = UUID.randomUUID()
 
@@ -130,7 +142,8 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `re-contributing under the same id replaces rather than stacks`() {
+    @DisplayName("re-contributing under the same id replaces rather than stacks")
+    fun reContributingUnderSameId() {
         val stats = MinionStats(base, level = 1)
         val id = UUID.randomUUID()
 
@@ -141,7 +154,8 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `speed clamps to one and efficiency clamps to zero`() {
+    @DisplayName("speed clamps to one and efficiency clamps to zero")
+    fun speedClampsOneEfficiencyClamps() {
         val stats = MinionStats(base, level = 1)
         stats.contribute(MinionStat.SPEED_TICKS, UUID.randomUUID(), -999)
         stats.contribute(MinionStat.EFFICIENCY_TICKS, UUID.randomUUID(), -999)
@@ -151,7 +165,8 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `inventory slots clamp to the type maximum`() {
+    @DisplayName("inventory slots clamp to the type maximum")
+    fun inventorySlotsClampTypeMaximum() {
         val stats = MinionStats(base, level = 1)
         stats.contribute(MinionStat.INVENTORY_SLOTS, UUID.randomUUID(), 999)
 
@@ -159,7 +174,8 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `clamping happens on read so contribution order does not matter`() {
+    @DisplayName("clamping happens on read so contribution order does not matter")
+    fun clampingHappensReadSo() {
         val forwards = MinionStats(base, level = 1)
         forwards.contribute(MinionStat.SPEED_TICKS, UUID.randomUUID(), -100)
         forwards.contribute(MinionStat.SPEED_TICKS, UUID.randomUUID(), 70)
@@ -173,14 +189,16 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `cycle ticks are speed plus efficiency, never below one`() {
+    @DisplayName("cycle ticks are speed plus efficiency, never below one")
+    fun cycleTicksSpeedPlusEfficiency() {
         val stats = MinionStats(base, level = 1)
 
         assertEquals(50, stats.cycleTicks)
     }
 
     @Test
-    fun `clearing removes every contribution`() {
+    @DisplayName("clearing removes every contribution")
+    fun clearingRemovesEvery() {
         val stats = MinionStats(base, level = 1)
         stats.contribute(MinionStat.RADIUS, UUID.randomUUID(), 5)
         stats.contribute(MinionStat.SPEED_TICKS, UUID.randomUUID(), -20)
@@ -192,7 +210,8 @@ class MinionStatsTest {
     }
 
     @Test
-    fun `rebasing swaps the base and keeps contributions`() {
+    @DisplayName("rebasing swaps the base and keeps contributions")
+    fun rebasingSwapsBaseKeeps() {
         val stats = MinionStats(base, level = 1)
         stats.contribute(MinionStat.RADIUS, UUID.randomUUID(), 3)
 

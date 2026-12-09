@@ -3,6 +3,7 @@ package com.exanthiax.ecominions.upgrades.model
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.rules.holder.Holder
 
@@ -17,7 +18,8 @@ class UpgradeTest {
     )
 
     @Test
-    fun `holderFor returns the holder compiled for that tier`() {
+    @DisplayName("holderFor returns the holder compiled for that tier")
+    fun holderForReturnsHolderCompiled() {
         val tierOne = mockk<Holder>()
         val tierTwo = mockk<Holder>()
         val upgrade = Upgrade(
@@ -32,7 +34,8 @@ class UpgradeTest {
     }
 
     @Test
-    fun `holderFor returns null for an unowned or unconfigured tier`() {
+    @DisplayName("holderFor returns null for an unowned or unconfigured tier")
+    fun holderForReturnsNullUnownedOr() {
         val upgrade = Upgrade(
             id = "speed",
             name = "Speed",
@@ -45,7 +48,8 @@ class UpgradeTest {
     }
 
     @Test
-    fun `a tier with no effects block has no holder`() {
+    @DisplayName("a tier with no effects block has no holder")
+    fun tierNoEffectsBlockNoHolder() {
         val upgrade = Upgrade(
             id = "speed",
             name = "Speed",

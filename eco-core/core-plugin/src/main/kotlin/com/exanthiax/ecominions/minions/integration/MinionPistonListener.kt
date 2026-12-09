@@ -37,12 +37,10 @@ class MinionPistonListener(
         }
     }
 
-    /**
-     * Covers every moved block and its neighbours along the piston axis, plus
-     * the space above - entities resting on a moving block ride along with it.
-     * Both axis neighbours are checked as servers disagree on which way a
-     * retract event's direction points.
-     */
+    // Covers every moved block and its neighbours along the piston axis, plus
+    // the space above - entities resting on a moving block ride along with it.
+    // Both axis neighbours are checked as servers disagree on which way a
+    // retract event's direction points.
     private fun sweepsMinion(event: BlockPistonEvent, moved: List<Block>): Boolean {
         val direction = event.direction
         val world = event.block.world

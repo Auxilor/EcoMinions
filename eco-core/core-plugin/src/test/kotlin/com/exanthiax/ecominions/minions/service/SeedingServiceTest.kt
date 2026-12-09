@@ -7,6 +7,7 @@ import com.exanthiax.ecominions.testsupport.FakeWorld
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlin.math.abs
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.block.Block
@@ -16,15 +17,16 @@ import org.bukkit.entity.ArmorStand
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.game.block.lookup.TestableBlock
-import kotlin.math.abs
 
 class SeedingServiceTest {
 
     /** One block per pass, the nearest one. */
     @Test
-    fun `seeds the nearest air block on a solid surface`() {
+    @DisplayName("seeds the nearest air block on a solid surface")
+    fun seedsNearestAirBlockSolid() {
         val world = FakeWorld()
         world.fillFloor()
         val minion = minionAt(world, placement = selfSeeding(Material.COAL_ORE))
@@ -34,15 +36,16 @@ class SeedingServiceTest {
     }
 
     @Test
-    fun `seeds nowhere the owner cannot build`() {
+    @DisplayName("seeds nowhere the owner cannot build")
+    fun seedsNowhereOwnerCannotBuild() {
         val world = FakeWorld()
         world.fillFloor()
         val minion = minionAt(world, placement = selfSeeding(Material.COAL_ORE))
         val service = SeedingService { _, block -> block.x != 1 }
 
-        while (service.tick(minion)) {
-            // seed until nowhere is left
-        }
+        do {
+            val seeded = service.tick(minion)
+        } while (seeded)
 
         assertTrue(world.countOf(Material.COAL_ORE) > 0)
         assertTrue(world.positionsOf(Material.COAL_ORE).none { it.first == 1 })
@@ -50,7 +53,8 @@ class SeedingServiceTest {
 
     /** Ground the owner cannot build at is not converted to the seed's surface. */
     @Test
-    fun `does not lay a surface the owner cannot build at`() {
+    @DisplayName("does not lay a surface the owner cannot build at")
+    fun notLaySurfaceOwnerCannotBuild() {
         val world = FakeWorld()
         world.fillFloor()
         val minion = minionAt(world, placement = cropSeeding())
@@ -61,7 +65,8 @@ class SeedingServiceTest {
 
     /** The whole area is seeded before anything is mined, a block per cycle. */
     @Test
-    fun `keeps seeding until the area is full`() {
+    @DisplayName("keeps seeding until the area is full")
+    fun keepsSeedingUntilAreaFull() {
         val world = FakeWorld()
         world.fillFloor()
         val minion = minionAt(world, placement = selfSeeding(Material.COAL_ORE), height = 2)
@@ -81,21 +86,22 @@ class SeedingServiceTest {
      * with no regen delay at all.
      */
     @Test
-    fun `leaves a spot that is waiting on regen`() {
+    @DisplayName("leaves a spot that is waiting on regen")
+    fun leavesSpotWaitingRegen() {
         val world = FakeWorld()
         world.fillFloor()
         world.fillLayer(0, Material.COAL_ORE)
-        world.set(1, 0, 0, Material.AIR)
+        world.set(x = 1, y = 0, z = 0, material = Material.AIR)
         val minion = minionAt(world, placement = selfSeeding(Material.COAL_ORE), height = 2)
         minion.mining.regenQueue += MiningState.RegenEntry(
-            location = world.blockAt(1, 0, 0).location,
+            location = world.blockAt(x = 1, y = 0, z = 0).location,
             regenData = mockk<BlockData>(),
             surfaceBlock = null,
             regenAt = REGEN_DELAY_TICKS.toLong()
         )
 
         assertFalse(service().tick(minion))
-        assertEquals(Material.AIR, world.typeAt(1, 0, 0))
+        assertEquals(Material.AIR, world.typeAt(x = 1, y = 0, z = 0))
     }
 
     /** Every target is seeded, not only the first one listed. */
@@ -120,14 +126,15 @@ class SeedingServiceTest {
 
     /** A regen marker is a stand-in, so a plant set on it pops when the regen fires. */
     @Test
-    fun `does not seed on top of a spot waiting on regen`() {
+    @DisplayName("does not seed on top of a spot waiting on regen")
+    fun notSeedTopSpotWaitingRegen() {
         val world = FakeWorld()
         world.fillFloor()
         world.fillLayer(0, Material.COAL_ORE)
-        world.set(1, 0, 0, Material.COBBLESTONE)
+        world.set(x = 1, y = 0, z = 0, material = Material.COBBLESTONE)
         val minion = minionAt(world, placement = selfSeeding(Material.COAL_ORE), height = 3)
         minion.mining.regenQueue += MiningState.RegenEntry(
-            location = world.blockAt(1, 0, 0).location,
+            location = world.blockAt(x = 1, y = 0, z = 0).location,
             regenData = mockk<BlockData>(),
             surfaceBlock = null,
             regenAt = REGEN_DELAY_TICKS.toLong()
@@ -135,12 +142,13 @@ class SeedingServiceTest {
 
         repeat(SPOTS_AROUND_MINION) { service().tick(minion) }
 
-        assertEquals(Material.AIR, world.typeAt(1, 1, 0))
+        assertEquals(Material.AIR, world.typeAt(x = 1, y = 1, z = 0))
     }
 
     /** A full area has nothing pending, so the minion reports blocked rather than waiting. */
     @Test
-    fun `is pending only while somewhere is left to seed`() {
+    @DisplayName("is pending only while somewhere is left to seed")
+    fun pendingOnlyWhileSomewhereLeft() {
         val world = FakeWorld()
         world.fillFloor()
         val minion = minionAt(world, placement = selfSeeding(Material.COAL_ORE), height = 2)
@@ -152,7 +160,8 @@ class SeedingServiceTest {
     }
 
     @Test
-    fun `does nothing when self-seeding is off`() {
+    @DisplayName("does nothing when self-seeding is off")
+    fun nothingSelfSeedingOff() {
         val world = FakeWorld()
         world.fillFloor()
         val minion = minionAt(world, placement = PlacementSettings.NONE)
@@ -170,8 +179,8 @@ class SeedingServiceTest {
 
         service().tick(minion)
 
-        assertEquals(Material.AIR, world.typeAt(0, 0, 0))
-        assertEquals(Material.AIR, world.typeAt(0, 1, 0))
+        assertEquals(Material.AIR, world.typeAt(x = 0, y = 0, z = 0))
+        assertEquals(Material.AIR, world.typeAt(x = 0, y = 1, z = 0))
     }
 
     /** Air over air is not a surface - a minion over a hole has nowhere to seed. */
@@ -186,34 +195,37 @@ class SeedingServiceTest {
 
     /** A crop type declares its surface, and the minion lays it on bare ground. */
     @Test
-    fun `lays its configured surface under a seeded crop`() {
+    @DisplayName("lays its configured surface under a seeded crop")
+    fun laysConfiguredSurfaceUnder() {
         val world = FakeWorld()
         world.fillFloor(Material.STONE)
         val minion = minionAt(world, placement = cropSeeding())
 
         assertTrue(service().tick(minion))
-        assertEquals(Material.WHEAT, world.typeAt(-1, 0, 0))
-        assertEquals(Material.FARMLAND, world.typeAt(-1, -1, 0))
+        assertEquals(Material.WHEAT, world.typeAt(x = -1, y = 0, z = 0))
+        assertEquals(Material.FARMLAND, world.typeAt(x = -1, y = -1, z = 0))
         assertEquals(1, world.countOf(Material.WHEAT))
         assertEquals(1, world.countOf(Material.FARMLAND))
     }
 
     /** Ground already prepared is used as-is, ahead of converting anything. */
     @Test
-    fun `seeds on existing surface without converting more ground`() {
+    @DisplayName("seeds on existing surface without converting more ground")
+    fun seedsExistingSurfaceWithout() {
         val world = FakeWorld()
         world.fillFloor(Material.STONE)
-        world.set(1, -1, 0, Material.FARMLAND)
+        world.set(x = 1, y = -1, z = 0, material = Material.FARMLAND)
         val minion = minionAt(world, placement = cropSeeding())
 
         assertTrue(service().tick(minion))
-        assertEquals(Material.WHEAT, world.typeAt(1, 0, 0))
+        assertEquals(Material.WHEAT, world.typeAt(x = 1, y = 0, z = 0))
         assertEquals(1, world.countOf(Material.FARMLAND))
     }
 
     /** The surface is only ever laid on solid ground, never in mid-air. */
     @Test
-    fun `does not lay a surface over a hole`() {
+    @DisplayName("does not lay a surface over a hole")
+    fun notLaySurfaceOverHole() {
         val world = FakeWorld()
         val minion = minionAt(world, placement = cropSeeding())
 
@@ -223,7 +235,8 @@ class SeedingServiceTest {
 
     /** A seeded crop is placed fully grown, ready to mine. */
     @Test
-    fun `seeds ageable blocks at max age`() {
+    @DisplayName("seeds ageable blocks at max age")
+    fun seedsAgeableBlocksAtMaxAge() {
         val world = FakeWorld()
         world.fillFloor()
         val crop = mockk<Ageable>(relaxed = true) { every { maximumAge } returns 7 }
@@ -234,7 +247,12 @@ class SeedingServiceTest {
         }
         val minion = minionAt(
             world,
-            placement = PlacementSettings(liftRegen = false, surfaceBlock = null, selfSeed = true, seedBlocks = listOf(seed))
+            placement = PlacementSettings(
+                liftRegen = false,
+                surfaceBlock = null,
+                selfSeed = true,
+                seedBlocks = listOf(seed)
+            )
         )
 
         assertTrue(service().tick(minion))
@@ -254,7 +272,8 @@ class SeedingServiceTest {
      * would bury itself in ore it cannot reach.
      */
     @Test
-    fun `does not seed above the mining box`() {
+    @DisplayName("does not seed above the mining box")
+    fun notSeedAboveMiningBox() {
         val world = FakeWorld()
         world.fillFloor()
         world.fillLayer(0)
@@ -266,14 +285,15 @@ class SeedingServiceTest {
 
     /** The same spots are fair game once the box is tall enough to mine them back. */
     @Test
-    fun `seeds higher up when the height reaches there`() {
+    @DisplayName("seeds higher up when the height reaches there")
+    fun seedsHigherUpHeightReaches() {
         val world = FakeWorld()
         world.fillFloor()
         world.fillLayer(0)
         val minion = minionAt(world, placement = selfSeeding(Material.COAL_ORE), height = 3)
 
         assertTrue(service().tick(minion))
-        assertEquals(Material.COAL_ORE, world.typeAt(-1, 1, 0))
+        assertEquals(Material.COAL_ORE, world.typeAt(x = -1, y = 1, z = 0))
     }
 
     /** A spacing of 1 keeps the four side neighbours clear, but not the diagonals. */
@@ -284,9 +304,9 @@ class SeedingServiceTest {
         val minion = minionAt(world, placement = selfSeeding(Material.CACTUS, spacing = 1), radius = 2, height = 2)
         val service = service()
 
-        while (service.tick(minion)) {
-            // seed until nowhere is left
-        }
+        do {
+            val seeded = service.tick(minion)
+        } while (seeded)
 
         val seeded = world.positionsOf(Material.CACTUS)
         assertTrue(seeded.size > 1)
@@ -301,62 +321,66 @@ class SeedingServiceTest {
 
     /** Diagonals don't count towards spacing, so seeds may touch corner to corner. */
     @Test
-    fun `seeds diagonally beside a plant`() {
+    @DisplayName("seeds diagonally beside a plant")
+    fun seedsDiagonallyBesidePlant() {
         val world = FakeWorld()
         world.fillFloor()
         world.fillLayer(0, Material.STONE)
-        world.set(0, 0, 0, Material.AIR)
-        world.set(1, 0, 1, Material.AIR)
-        world.set(2, 0, 2, Material.CACTUS)
+        world.set(x = 0, y = 0, z = 0, material = Material.AIR)
+        world.set(x = 1, y = 0, z = 1, material = Material.AIR)
+        world.set(x = 2, y = 0, z = 2, material = Material.CACTUS)
         val minion = minionAt(world, placement = selfSeeding(Material.CACTUS, spacing = 1), height = 2)
 
         assertTrue(service().tick(minion))
-        assertEquals(Material.CACTUS, world.typeAt(1, 0, 1))
+        assertEquals(Material.CACTUS, world.typeAt(x = 1, y = 0, z = 1))
     }
 
     /** Spacing 0 packs seeds side by side, as before spacing existed. */
     @Test
-    fun `packs seeds tightly without spacing`() {
+    @DisplayName("packs seeds tightly without spacing")
+    fun packsSeedsTightlyWithout() {
         val world = FakeWorld()
         world.fillFloor()
         val minion = minionAt(world, placement = selfSeeding(Material.CACTUS), height = 2)
         val service = service()
 
-        while (service.tick(minion)) {
-            // seed until nowhere is left
-        }
+        do {
+            val seeded = service.tick(minion)
+        } while (seeded)
 
         assertEquals(SPOTS_AROUND_MINION, world.countOf(Material.CACTUS))
     }
 
     /** A plant higher up still counts - spacing is about whole columns, not one layer. */
     @Test
-    fun `spacing counts plants at other heights`() {
+    @DisplayName("spacing counts plants at other heights")
+    fun spacingCountsPlantsAtOther() {
         val world = FakeWorld()
         world.fillFloor()
-        world.set(1, 0, 0, Material.STONE)
-        world.set(1, 1, 0, Material.CACTUS)
+        world.set(x = 1, y = 0, z = 0, material = Material.STONE)
+        world.set(x = 1, y = 1, z = 0, material = Material.CACTUS)
         val minion = minionAt(world, placement = selfSeeding(Material.CACTUS, spacing = 1), height = 3)
         val service = service()
 
-        while (service.tick(minion)) {
-            // seed until nowhere is left
-        }
+        do {
+            val seeded = service.tick(minion)
+        } while (seeded)
 
-        for ((x, _, z) in world.positionsOf(Material.CACTUS) - Triple(1, 1, 0)) {
+        for ((x, _, z) in world.positionsOf(Material.CACTUS) - Triple(first = 1, second = 1, third = 0)) {
             assertTrue(abs(x - 1) + abs(z) > 1, "seeded next to the raised cactus at x=$x z=$z")
         }
     }
 
     /** Nowhere spaced far enough is not pending, so the minion reports blocked. */
     @Test
-    fun `is not pending when every spot is too close`() {
+    @DisplayName("is not pending when every spot is too close")
+    fun notPendingEverySpotTooClose() {
         val world = FakeWorld()
         world.fillFloor()
-        world.set(1, 0, 0, Material.CACTUS)
-        world.set(-1, 0, 0, Material.CACTUS)
-        world.set(0, 0, 1, Material.CACTUS)
-        world.set(0, 0, -1, Material.CACTUS)
+        world.set(x = 1, y = 0, z = 0, material = Material.CACTUS)
+        world.set(x = -1, y = 0, z = 0, material = Material.CACTUS)
+        world.set(x = 0, y = 0, z = 1, material = Material.CACTUS)
+        world.set(x = 0, y = 0, z = -1, material = Material.CACTUS)
         val minion = minionAt(world, placement = selfSeeding(Material.CACTUS, spacing = 1), height = 2)
 
         assertFalse(service().isPending(minion))
@@ -380,12 +404,10 @@ class SeedingServiceTest {
     ): Minion {
         val type = MinionDefinitionFixture.build(placement = placement)
         return mockk<Minion>().also { minion ->
-            every { minion.state } returns mockk { every { this@mockk.definition } returns type }
-            every { minion.stats } returns mockk {
-                every { this@mockk.radius } returns radius
-                every { this@mockk.height } returns height
-                every { this@mockk.regenDelayTicks } returns REGEN_DELAY_TICKS
-            }
+            every { minion.state } returns mockk { every { definition } returns type }
+            every { minion.stats.radius } returns radius
+            every { minion.stats.height } returns height
+            every { minion.stats.regenDelayTicks } returns REGEN_DELAY_TICKS
             every { minion.entity } returns stand(world)
             every { minion.mining } returns MiningState()
         }

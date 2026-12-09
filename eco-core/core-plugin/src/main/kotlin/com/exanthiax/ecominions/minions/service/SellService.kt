@@ -3,10 +3,12 @@ package com.exanthiax.ecominions.minions.service
 import com.exanthiax.ecominions.api.event.MinionSellEvent
 import com.exanthiax.ecominions.core.event.EventDispatcher
 import com.exanthiax.ecominions.minions.integration.shop.ShopIntegrationService
+import java.math.BigDecimal
+import java.util.UUID
 import org.bukkit.Bukkit
+import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.provider.economy.ExternalEconomyService
-import java.math.BigDecimal
 
 /**
  * Sells a minion's storage to its owner.
@@ -33,21 +35,26 @@ class SellService(
      *         paid in its own currencies.
      */
     fun sellStorage(minion: Minion): Double {
-        val owner = minion.state.owner ?: return 0.0
-        val player = Bukkit.getPlayer(owner) ?: return 0.0
+        val owner = minion.state.owner
+        val player = owner?.let { Bukkit.getPlayer(it) }
+        val sales = if (player != null) salesOf(minion) else emptyList()
+        return if (owner == null || player == null || sales.isEmpty()) 0.0 else sell(minion, owner, player, sales)
+    }
+
+    private fun salesOf(minion: Minion): List<Pair<Int, SellPricingService.Quote>> {
         val type = minion.state.definition
-
-        val sales = (0 until minion.storage.size).mapNotNull { slot ->
-            val item = minion.storage.getItem(slot) ?: return@mapNotNull null
-            if (isCompactorInput(minion, item)) {
-                return@mapNotNull null
-            }
-            pricing.quote(type, item, item.amount)?.let { quote -> slot to quote }
+        return (0 until minion.storage.size).mapNotNull { slot ->
+            val item = minion.storage.getItem(slot)?.takeUnless { isCompactorInput(minion, it) }
+            item?.let { pricing.quote(type, it, it.amount) }?.let { quote -> slot to quote }
         }
-        if (sales.isEmpty()) {
-            return 0.0
-        }
+    }
 
+    private fun sell(
+        minion: Minion,
+        owner: UUID,
+        player: Player,
+        sales: List<Pair<Int, SellPricingService.Quote>>
+    ): Double {
         val event = MinionSellEvent(
             minion,
             sales.sumOf { (_, quote) -> (quote as? SellPricingService.Quote.Configured)?.totalValue ?: 0.0 },
@@ -71,9 +78,10 @@ class SellService(
                 is SellPricingService.Quote.Configured -> minion.storage.setItem(slot, null)
 
                 is SellPricingService.Quote.Shop -> {
-                    val item = minion.storage.getItem(slot) ?: continue
-                    shop.sell(player, item, quote.units, quote.multiplier)?.let {
-                        shopPaid += it
+                    val paid = minion.storage.getItem(slot)
+                        ?.let { shop.sell(player, it, quote.units, quote.multiplier) }
+                    if (paid != null) {
+                        shopPaid += paid
                         minion.storage.setItem(slot, null)
                     }
                 }

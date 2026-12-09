@@ -22,8 +22,8 @@ object ConditionMinionHasUpgrade : Condition<NoCompileData>("minion_has_upgrade"
 
     override val arguments = arguments {
         require(
-            "upgrade",
-            "You must specify the upgrade!",
+            name = "upgrade",
+            message = "You must specify the upgrade!",
             description = "The id of the upgrade to check.",
             type = ArgType.STRING
         )

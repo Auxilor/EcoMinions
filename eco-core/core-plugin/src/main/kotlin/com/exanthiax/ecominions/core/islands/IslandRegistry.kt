@@ -79,7 +79,8 @@ class IslandRegistry(private val warn: (String) -> Unit) : IslandsManager {
 
     private fun reportFailure(providerId: String, failure: Throwable) {
         if (warnedIds.add(providerId)) {
-            warn("Island provider '$providerId' failed and will be ignored: ${failure.message ?: failure.javaClass.name}")
+            warn("Island provider '$providerId' failed and will be ignored: " +
+                "${failure.message ?: failure.javaClass.name}")
         }
     }
 
@@ -90,9 +91,9 @@ class IslandRegistry(private val warn: (String) -> Unit) : IslandsManager {
         override val owner: UUID? = island.owner
 
         override fun isAllowed(player: Player, privilege: IslandPrivilege): Boolean =
-            guarded(providerId) { island.isAllowed(player, privilege) } ?: false
+            guarded(providerId) { island.isAllowed(player, privilege) } == true
 
-        override fun isMember(uuid: UUID): Boolean = guarded(providerId) { island.isMember(uuid) } ?: false
+        override fun isMember(uuid: UUID): Boolean = guarded(providerId) { island.isMember(uuid) } == true
 
         override fun members(): Collection<UUID> = guarded(providerId) { island.members() }.orEmpty()
     }

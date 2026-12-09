@@ -21,8 +21,8 @@ object ConditionMinionStorageAbovePercent : Condition<NoCompileData>("minion_sto
 
     override val arguments = arguments {
         require(
-            "percent",
-            "You must specify the percentage!",
+            name = "percent",
+            message = "You must specify the percentage!",
             description = "How full the storage must be, from 0 to 100.",
             type = ArgType.EXPRESSION
         )
@@ -34,10 +34,7 @@ object ConditionMinionStorageAbovePercent : Condition<NoCompileData>("minion_sto
         holder: ProvidedHolder,
         compileData: NoCompileData
     ): Boolean {
-        val minion = dispatcher.get<Minion>() ?: return false
-        if (minion.storageSize == 0) {
-            return false
-        }
+        val minion = dispatcher.get<Minion>()?.takeIf { it.storageSize != 0 } ?: return false
 
         val filled = minion.usedStorage.toDouble() / minion.storageSize * 100.0
         return filled >= config.getDoubleFromExpression("percent", null as TriggerData?)

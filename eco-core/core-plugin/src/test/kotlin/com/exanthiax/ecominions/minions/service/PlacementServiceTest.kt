@@ -19,20 +19,21 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
 import io.mockk.verify
+import java.util.UUID
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.World
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class PlacementServiceTest {
     private val world = mockk<World>(relaxed = true) { every { name } returns "world" }
     private val location = Location(world, 1.0, 64.0, 2.0)
     private val ownerId = UUID.randomUUID()
     private val memberId = UUID.randomUUID()
-    private val island = FakeIsland("fake", "island", ownerId, mutableSetOf(memberId))
+    private val island = FakeIsland(provider = "fake", id = "island", owner = ownerId, members = mutableSetOf(memberId))
     private val provider = spyk(FakeIslandProvider("fake").apply { claim(island, location) })
     private val registry = IslandRegistry { }.apply { register(provider) }
     private val settings = SettingsHolder(
@@ -84,7 +85,7 @@ class PlacementServiceTest {
         val standing = Location(world, 0.0, 64.0, 0.0)
         return mockk<Player> {
             every { uniqueId } returns id
-            every { this@mockk.location } returns standing
+            every { location } returns standing
             every { hasPermission("ecominions.admin") } returns admin
         }
     }
@@ -97,7 +98,8 @@ class PlacementServiceTest {
     }
 
     @Test
-    fun `placing on a full island is refused with the limit`() {
+    @DisplayName("placing on a full island is refused with the limit")
+    fun placingFullIslandRefusedLimit() {
         val member = placeAllowed()
         owns(member.uniqueId, 0)
         fillIsland(10)
@@ -115,7 +117,8 @@ class PlacementServiceTest {
     }
 
     @Test
-    fun `per-player limit still applies on an island`() {
+    @DisplayName("per-player limit still applies on an island")
+    fun perPlayerLimitStillApplies() {
         val member = placeAllowed()
         owns(member.uniqueId, 5)
         fillIsland(1)
@@ -124,7 +127,8 @@ class PlacementServiceTest {
     }
 
     @Test
-    fun `the island privilege is checked before the player limit`() {
+    @DisplayName("the island privilege is checked before the player limit")
+    fun islandPrivilegeCheckedBefore() {
         val member = player(memberId)
         owns(member.uniqueId, 5)
 
@@ -132,7 +136,8 @@ class PlacementServiceTest {
     }
 
     @Test
-    fun `placing looks the island up once`() {
+    @DisplayName("placing looks the island up once")
+    fun placingLooksIslandUpOnce() {
         val member = placeAllowed()
         owns(member.uniqueId, 0)
 
@@ -142,7 +147,8 @@ class PlacementServiceTest {
     }
 
     @Test
-    fun `placing with privileges and island limits off never looks the island up`() {
+    @DisplayName("placing with privileges and island limits off never looks the island up")
+    fun placingPrivilegesIslandLimits() {
         settings.update(settings.value.copy(islandPrivileges = false, islandLimitsEnabled = false))
         val member = player(memberId)
         owns(member.uniqueId, 0)
@@ -153,20 +159,22 @@ class PlacementServiceTest {
     }
 
     @Test
-    fun `picking up without the pickup privilege reports no island permission`() {
+    @DisplayName("picking up without the pickup privilege reports no island permission")
+    fun pickingUpWithoutPickup() {
         island.allowed[memberId] = mutableSetOf(IslandPrivilege.PLACE, IslandPrivilege.USE)
         val minionState = MinionState(definition = MinionDefinitionFixture.build(), owner = ownerId)
         val minionLocation = location
         val minion = mockk<Minion> {
-            every { this@mockk.state } returns minionState
-            every { this@mockk.location } returns minionLocation
+            every { state } returns minionState
+            every { location } returns minionLocation
         }
 
         assertEquals(PlacementService.PickUpResult.NoIslandPermission, placement.pickUp(player(memberId), minion))
     }
 
     @Test
-    fun `placing past a minion limit is refused`() {
+    @DisplayName("placing past a minion limit is refused")
+    fun placingPastMinionLimitRefused() {
         val member = placeAllowed()
         owns(member.uniqueId, 2, "coal")
 
@@ -177,16 +185,21 @@ class PlacementServiceTest {
     }
 
     @Test
-    fun `placing past a type limit is refused`() {
+    @DisplayName("placing past a type limit is refused")
+    fun placingPastTypeLimitRefused() {
         settings.update(settings.value.copy(typeLimitsEnabled = true, typeLimits = mapOf(MinionType.MINER to 2)))
         val member = placeAllowed()
         owns(member.uniqueId, 2)
 
-        assertEquals(PlacementService.PlaceResult.TypeLimitReached(MinionType.MINER, 2), placement.place(member, state, location))
+        assertEquals(
+            PlacementService.PlaceResult.TypeLimitReached(MinionType.MINER, 2),
+            placement.place(member, state, location)
+        )
     }
 
     @Test
-    fun `limits count the owner not the placer`() {
+    @DisplayName("limits count the owner not the placer")
+    fun limitsCountOwnerNotPlacer() {
         val member = placeAllowed()
         owns(ownerId, 5)
 
@@ -197,7 +210,8 @@ class PlacementServiceTest {
     }
 
     @Test
-    fun `inactive mode never refuses for limits`() {
+    @DisplayName("inactive mode never refuses for limits")
+    fun inactiveModeNeverRefusesLimits() {
         settings.update(settings.value.copy(overLimit = OverLimitMode.INACTIVE))
         val member = placeAllowed()
         owns(member.uniqueId, 5)

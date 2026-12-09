@@ -3,7 +3,6 @@ package com.exanthiax.ecominions.minions.model
 import com.exanthiax.ecominions.api.minion.MinionType
 import com.exanthiax.ecominions.compactor.model.CompactorRecipeDefinition
 import com.exanthiax.ecominions.levelling.model.LevellingSpec
-import org.bukkit.Material
 import wiki.ecohub.rules.holder.Holder
 import kotlin.math.roundToInt
 import com.exanthiax.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
@@ -101,12 +100,18 @@ class MinionDefinition(
             MinionStat.EFFICIENCY_TICKS -> evaluate(efficiencyTicks, level).coerceAtLeast(0)
             MinionStat.RADIUS -> evaluate(radius, level).coerceAtLeast(1)
             MinionStat.HEIGHT -> evaluate(height, level).coerceAtLeast(1)
-            MinionStat.INVENTORY_SLOTS -> evaluate(storageSlots, level).coerceIn(1, maxStorageSlotsAt(level))
+            MinionStat.INVENTORY_SLOTS -> evaluate(
+                storageSlots,
+                level
+            ).coerceIn(minimumValue = 1, maximumValue = maxStorageSlotsAt(level))
         }
 
         fun regenDelayAt(level: Int): Int = evaluate(regenDelayTicks, level).coerceAtLeast(1)
 
-        fun maxStorageSlotsAt(level: Int): Int = evaluateRounded(maxStorageSlots, level).coerceIn(1, hardSlotCap)
+        fun maxStorageSlotsAt(level: Int): Int = evaluateRounded(
+            maxStorageSlots,
+            level
+        ).coerceIn(minimumValue = 1, maximumValue = hardSlotCap)
     }
 
     override fun toString(): String = "MinionDefinition(id=$id)"

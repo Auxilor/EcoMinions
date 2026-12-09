@@ -20,14 +20,11 @@ class MinionPickListener(
 
     @EventHandler(ignoreCancelled = true)
     fun onCreativePick(event: InventoryCreativeEvent) {
-        if (event.cursor.type != Material.ARMOR_STAND) {
-            return
+        val player = (event.whoClicked as? Player)?.takeIf { event.cursor.type == Material.ARMOR_STAND }
+        val stand = player?.targetedArmorStand(PICK_RANGE)
+        if (stand != null && minions.getByEntity(stand) != null) {
+            event.isCancelled = true
         }
-        val player = event.whoClicked as? Player ?: return
-        val stand = player.targetedArmorStand(PICK_RANGE) ?: return
-        minions.getByEntity(stand) ?: return
-
-        event.isCancelled = true
     }
 
     private companion object {

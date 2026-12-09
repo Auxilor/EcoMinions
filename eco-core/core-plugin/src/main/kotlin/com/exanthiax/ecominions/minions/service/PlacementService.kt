@@ -48,7 +48,10 @@ class PlacementService(
     private val canPlace: (Player, Block) -> Boolean
 ) {
     sealed interface PlaceResult {
-        /** @property limited The limit holding the new minion back in `inactive` mode, or null. */
+        /**
+         * @property minion The minion that was placed.
+         * @property limited The limit holding the new minion back in `inactive` mode, or null.
+         */
         data class Placed(val minion: Minion, val limited: LimitBreach? = null) : PlaceResult
         data object WorldDisabled : PlaceResult
         data class LimitReached(val limit: Int) : PlaceResult
@@ -68,27 +71,23 @@ class PlacementService(
     }
 
     fun place(player: Player, state: MinionState, location: Location): PlaceResult {
-        if (isDisabled(location)) {
-            return PlaceResult.WorldDisabled
-        }
-        if (!state.definition.bypassAntigrief && !canPlace(player, location.block)) {
-            return PlaceResult.Protected
-        }
         val island by lazy { islands.islandAt(location) }
-        if (!access.canPlace(player) { island }) {
-            return PlaceResult.NoIslandPermission
+        val refused = when {
+            isDisabled(location) -> PlaceResult.WorldDisabled
+            !state.definition.bypassAntigrief && !canPlace(player, location.block) -> PlaceResult.Protected
+            !access.canPlace(player) { island } -> PlaceResult.NoIslandPermission
+            settings.value.overLimit == OverLimitMode.PREVENT ->
+                limits.checkPlacement(player, state.owner ?: player.uniqueId, state.definition) { island }
+                    ?.let { refusal(it, state.definition) }
+            else -> null
         }
-        if (settings.value.overLimit == OverLimitMode.PREVENT) {
-            limits.checkPlacement(player, state.owner ?: player.uniqueId, state.definition) { island }
-                ?.let { return refusal(it, state.definition) }
+        if (refused != null) {
+            return refused
         }
 
         val owner = state.owner?.takeIf { it != player.uniqueId }?.let { Bukkit.getOfflinePlayer(it) } ?: player
         val result = placeAs(player, state, location.facing(player), owner)
-        if (result is PlaceResult.Placed) {
-            return result.copy(limited = limits.breachOf(result.minion))
-        }
-        return result
+        return if (result is PlaceResult.Placed) result.copy(limited = limits.breachOf(result.minion)) else result
     }
 
     private fun refusal(breach: LimitBreach, definition: MinionDefinition): PlaceResult = when (breach.scope) {
@@ -101,24 +100,24 @@ class PlacementService(
     /**
      * Places [state] with no player involved, so no placement limit applies.
      *
+     * @param state The minion to place.
+     * @param location Where to place it.
      * @param owner Who owns the minion. Null keeps whoever [state] names.
      */
     fun placeUnattended(state: MinionState, location: Location, owner: OfflinePlayer?): PlaceResult =
         placeAs(null, state, location, owner ?: state.owner?.let { Bukkit.getOfflinePlayer(it) })
 
     private fun placeAs(player: Player?, state: MinionState, location: Location, owner: OfflinePlayer?): PlaceResult {
-        if (isDisabled(location)) {
-            return PlaceResult.WorldDisabled
-        }
-
         val event = MinionPlaceEvent(player, state.definition, state.level, location, owner)
-        if (!events.dispatch(event)) {
-            return PlaceResult.Cancelled
+        return when {
+            isDisabled(location) -> PlaceResult.WorldDisabled
+            !events.dispatch(event) -> PlaceResult.Cancelled
+            isDisabled(event.location) -> PlaceResult.WorldDisabled
+            else -> spawnPlaced(state, event)
         }
-        if (isDisabled(event.location)) {
-            return PlaceResult.WorldDisabled
-        }
+    }
 
+    private fun spawnPlaced(state: MinionState, event: MinionPlaceEvent): PlaceResult {
         val placed = state.copy(
             owner = event.owner?.uniqueId,
             uuid = state.uuid ?: UUID.randomUUID()
@@ -135,27 +134,33 @@ class PlacementService(
 
     /** Removes [minion] and hands back the item that carries its contents. */
     fun pickUp(player: Player, minion: Minion): PickUpResult {
-        if (!access.canPickUp(player, minion)) {
-            return if (access.deniedByIsland(player, minion, IslandPrivilege.PICKUP)) {
+        val event = if (access.canPickUp(player, minion)) MinionPickupEvent(player, minion, itemFor(minion)) else null
+        return when {
+            event == null && access.deniedByIsland(player, minion, IslandPrivilege.PICKUP) -> {
                 PickUpResult.NoIslandPermission
-            } else {
+            }
+
+            event == null -> {
                 PickUpResult.NotOwner
             }
-        }
 
-        val event = MinionPickupEvent(player, minion, itemFor(minion))
-        if (!events.dispatch(event) || !events.dispatch(MinionDestroyEvent(minion, DestroyCause.PICKUP))) {
-            return PickUpResult.Cancelled
-        }
+            !events.dispatch(event) || !events.dispatch(MinionDestroyEvent(minion, DestroyCause.PICKUP)) -> {
+                PickUpResult.Cancelled
+            }
 
-        remove(minion)
-        triggers.trigger(minion, TriggerMinionPickup)
-        return PickUpResult.PickedUp(event.item)
+            else -> {
+                remove(minion)
+                triggers.trigger(minion, TriggerMinionPickup)
+                PickUpResult.PickedUp(event.item)
+            }
+        }
     }
 
     /**
      * Removes [minion] from the world.
      *
+     * @param minion The minion to remove.
+     * @param cause Why it is being removed.
      * @param dropItem Whether to drop the minion's item, storage included, where it stood.
      * @return Whether it was removed.
      */
@@ -180,7 +185,7 @@ class PlacementService(
             )
         )
 
-    /** A slayer's frozen mobs would stand forever without it. */
+    // A slayer's frozen mobs would stand forever without it.
     private fun removeSpawnedMobs(minion: Minion) {
         for (uuid in minion.mining.spawnedMobs.toList()) {
             Bukkit.getServer().getEntity(uuid)?.remove()
@@ -198,7 +203,7 @@ class PlacementService(
         minion.entity.remove()
     }
 
-    /** Minions look back at whoever placed them, squared to the nearest cardinal direction. */
+    // Minions look back at whoever placed them, squared to the nearest cardinal direction.
     private fun Location.facing(player: Player): Location = clone().apply {
         yaw = MinionFacing.towards(player.location.yaw)
         pitch = 0.0f
@@ -235,13 +240,13 @@ class PlacementService(
         val configured = state.definition.equipment
         val equipment = stand.equipment
         equipment.helmet = configured.helmet?.toItemStack() ?: itemFactory.headFor(state.definition)
-        configured.chestplate?.toItemStack()?.let { equipment.chestplate = it }
-        configured.leggings?.toItemStack()?.let { equipment.leggings = it }
-        configured.boots?.toItemStack()?.let { equipment.boots = it }
+        configured.chestplate?.let { equipment.chestplate = it.toItemStack() }
+        configured.leggings?.let { equipment.leggings = it.toItemStack() }
+        configured.boots?.let { equipment.boots = it.toItemStack() }
         equipment.setItemInMainHand(configured.hand?.toItemStack() ?: ItemStack(Material.IRON_PICKAXE))
     }
 
-    /** Regen markers are real blocks; leaving them behind would grief the world. */
+    // Regen markers are real blocks; leaving them behind would grief the world.
     private fun clearRegenMarkers(minion: Minion) {
         val fallback = settings.value.regenMarkerFallback
         for (location in minion.mining.pendingRegen) {
@@ -253,14 +258,15 @@ class PlacementService(
         minion.mining.pendingRegen.clear()
     }
 
-    /** Clears what [minion] placed, leaving any spot a player has since built on. */
+    // Clears what [minion] placed, leaving any spot a player has since built on.
     private fun clearSeeded(minion: Minion) {
         val definition = minion.state.definition
         val own = definition.placement.seedBlocks +
             definition.targetBlocks.definitions.flatMap { listOfNotNull(it.block, it.plant, it.leaves) }
         for (location in minion.mining.seeded) {
             val block = location.block
-            if (block.type == Material.WATER || block.type == RegenService.MARKER_BLOCK || own.any { it.matches(block) }) {
+            val isClearable = block.type == Material.WATER || block.type == RegenService.MARKER_BLOCK
+            if (isClearable || own.any { it.matches(block) }) {
                 block.type = Material.AIR
             }
         }

@@ -28,16 +28,14 @@ object SeedSurface {
 
     /** @return true if a seed can go on top of [below], once [prepare]d. */
     fun accepts(below: Block, surface: TestableBlock?, targets: TargetSet): Boolean {
-        if (surface == null) {
-            return below.isSolidBlock
+        return when {
+            surface == null -> below.isSolidBlock
+            surface.matches(below) -> true
+            else -> below.isSolidBlock &&
+                below.blockData !is Leaves &&
+                !targets.matches(below) &&
+                below.state !is TileState
         }
-        if (surface.matches(below)) {
-            return true
-        }
-        return below.isSolidBlock &&
-            below.blockData !is Leaves &&
-            !targets.matches(below) &&
-            below.state !is TileState
     }
 
     /** @return true if [below] needs nothing laid before a seed goes on it. */

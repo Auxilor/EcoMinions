@@ -27,25 +27,21 @@ class SellPricingService(
     }
 
     /**
+     * @param definition The minion type whose prices apply.
      * @param item The stack as it is, not its material: a custom drop only
      * answers to a test against the whole stack.
+     * @param amount How many of [item] to price.
      */
     fun quote(definition: MinionDefinition, item: ItemStack, amount: Int): Quote? {
-        if (amount <= 0) {
-            return null
-        }
-
-        definition.prices.priceOf(item)?.let {
-            return Quote.Configured(it * amount)
-        }
-
+        val configured = if (amount > 0) definition.prices.priceOf(item) else null
         val current = settings.value
-        if (!current.autoFromEcoShop) {
-            return null
+        return when {
+            amount <= 0 -> null
+            configured != null -> Quote.Configured(configured * amount)
+            current.autoFromEcoShop && shopUnitsFor(item) != null ->
+                Quote.Shop(units = amount, multiplier = current.multiplier)
+            else -> null
         }
-        shopUnitsFor(item) ?: return null
-
-        return Quote.Shop(units = amount, multiplier = current.multiplier)
     }
 
     /** @return Whether [item] has a price from either source. */

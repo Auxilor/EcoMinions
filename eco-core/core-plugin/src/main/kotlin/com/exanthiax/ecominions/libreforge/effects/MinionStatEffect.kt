@@ -56,8 +56,8 @@ abstract class MinionStatEffect(
         afterChange(minion)
     }
 
+    // Override when needed.
     /** Hook for stats that need more than a number changing. */
     protected open fun afterChange(minion: Minion) {
-        // Override when needed.
     }
 }

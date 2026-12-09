@@ -28,7 +28,9 @@ class FishingActivity(
     private val ownerOf: (Minion) -> Player? = { it.ownerPlayer() },
     private val listening: (HandlerList) -> Boolean = { it.registeredListeners.isNotEmpty() },
     private val isWaterSource: (Block) -> Boolean = ::isStillWater,
-    private val splash: (Block) -> Unit = { it.world.spawnParticle(Particle.SPLASH, it.location.add(0.5, 1.0, 0.5), SPLASH_COUNT) },
+    private val splash: (Block) -> Unit = { block ->
+        block.world.spawnParticle(Particle.SPLASH, block.location.add(BLOCK_CENTRE, 1.0, BLOCK_CENTRE), SPLASH_COUNT)
+    },
     private val random: Random = Random.Default,
     private val canWork: (Minion, Block) -> Boolean = { _, _ -> true }
 ) : MinionActivity {
@@ -45,21 +47,38 @@ class FishingActivity(
     }
 
     override fun act(minion: Minion, now: Long): ActivityResult {
-        val settings = minion.state.definition.fishing ?: return ActivityResult.BLOCKED
-        if (minion.state.definition.placement.selfSeed && !minion.mining.seededLastCycle && seed(minion)) {
-            return ActivityResult.SEEDED
+        val settings = minion.state.definition.fishing
+        val seeded = settings != null &&
+            minion.state.definition.placement.selfSeed &&
+            !minion.mining.seededLastCycle &&
+            seed(minion)
+        val water = if (settings == null || seeded) {
+            null
+        } else {
+            waterOf(minion, settings.minWater).takeIf { it.size >= settings.minWater }?.random(random)
         }
 
-        val water = waterOf(minion, settings.minWater).takeIf { it.size >= settings.minWater }?.random(random)
-        if (water == null) {
-            minion.blockedReason = NO_WATER
-            return ActivityResult.BLOCKED
-        }
+        return when {
+            settings == null -> {
+                ActivityResult.BLOCKED
+            }
 
-        minion.mining.pendingCatch = water
-        minion.mining.breakAt = now + minion.stats.efficiencyTicks
-        splash(water)
-        return ActivityResult.WORKED
+            seeded -> {
+                ActivityResult.SEEDED
+            }
+
+            water == null -> {
+                minion.blockedReason = NO_WATER
+                ActivityResult.BLOCKED
+            }
+
+            else -> {
+                minion.mining.pendingCatch = water
+                minion.mining.breakAt = now + minion.stats.efficiencyTicks
+                splash(water)
+                ActivityResult.WORKED
+            }
+        }
     }
 
     override fun hasWork(minion: Minion): Boolean {
@@ -72,8 +91,8 @@ class FishingActivity(
         if (minion.mining.waterBlocks.isEmpty()) {
             minion.mining.waterBlocks = scan(minion)
         }
-        val water = minion.mining.waterBlocks.takeIf { it.size >= settings.minWater }?.random(random) ?: return null
-        return roller.roll(minion, water.location, null)
+        val water = minion.mining.waterBlocks.takeIf { it.size >= settings.minWater }?.random(random)
+        return water?.let { roller.roll(minion, it.location, null) }
     }
 
     private fun catch(minion: Minion, water: Block) {
@@ -94,7 +113,7 @@ class FishingActivity(
         experience.add(minion, event.experience + result.results.sumOf { it.xp } + result.contributedExperience)
     }
 
-    /** Cached between rescans, except while short of water, so a pool built by hand is found on the next cycle. */
+    // Cached between rescans, except while short of water, so a pool built by hand is found on the next cycle.
     private fun waterOf(minion: Minion, minWater: Int): List<Block> {
         val mining = minion.mining
         if (mining.waterScanDue <= 0 || mining.waterBlocks.size < minWater) {
@@ -126,6 +145,7 @@ class FishingActivity(
         const val NO_WATER = "no-water"
         const val RESCAN_CYCLES = 20
         const val SPLASH_COUNT = 8
+        const val BLOCK_CENTRE = 0.5
     }
 }
 

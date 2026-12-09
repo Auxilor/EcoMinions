@@ -16,6 +16,7 @@ import org.bukkit.entity.ArmorStand
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinionFuelServiceTest {
@@ -33,7 +34,7 @@ class MinionFuelServiceTest {
         level = 1
     )
 
-    /** Twenty ticks of burn, so one item is worth a round second. */
+    // Twenty ticks of burn, so one item is worth a round second.
     private fun fuel(id: String) = Fuel(
         id = id,
         displayName = id,
@@ -59,7 +60,7 @@ class MinionFuelServiceTest {
         events = RecordingEventDispatcher()
     )
 
-    /** A service whose fuels are keyed off material, so stacks can stand in. */
+    // A service whose fuels are keyed off material, so stacks can stand in.
     private fun serviceWith(vararg fuels: Pair<Material, Fuel>): MinionFuelService {
         val byMaterial = fuels.toMap()
         val lookup = mockk<FuelService>(relaxed = true)
@@ -83,21 +84,23 @@ class MinionFuelServiceTest {
         assertEquals(2_000L, subject.burningFuelEndsAt)
     }
 
+    // 600ms was left of the first second when the second item went in.
     @Test
-    fun `more of the same fuel adds to the time left`() {
+    @DisplayName("more of the same fuel adds to the time left")
+    fun moreSameFuelAddsTimeLeft() {
         val subject = minion()
         val service = service()
 
         service.apply(subject, fuel("coal"), now = 1_000L)
         service.apply(subject, fuel("coal"), now = 1_400L)
 
-        // 600ms was left of the first second when the second item went in.
         assertEquals(1_600L, subject.burningFuelRemainingMillis)
         assertEquals(3_000L, subject.burningFuelEndsAt)
     }
 
     @Test
-    fun `a burn that already expired does not carry time forward`() {
+    @DisplayName("a burn that already expired does not carry time forward")
+    fun burnAlreadyExpiredNotCarryTime() {
         val subject = minion()
         val service = service()
 
@@ -109,7 +112,8 @@ class MinionFuelServiceTest {
     }
 
     @Test
-    fun `a different fuel replaces the burn instead of stacking`() {
+    @DisplayName("a different fuel replaces the burn instead of stacking")
+    fun differentFuelReplacesBurn() {
         val subject = minion()
         val service = service()
 
@@ -122,7 +126,8 @@ class MinionFuelServiceTest {
     }
 
     @Test
-    fun `fuelling an idle minion stays frozen and stacks on the remainder`() {
+    @DisplayName("fuelling an idle minion stays frozen and stacks on the remainder")
+    fun fuellingIdleMinionStaysFrozen() {
         val subject = minion(shutdownTimestamp = 500L)
         subject.burningFuelId = "coal"
         subject.burningFuelRemainingMillis = 700L
@@ -134,7 +139,8 @@ class MinionFuelServiceTest {
     }
 
     @Test
-    fun `a deposit of many items is worth many times the burn`() {
+    @DisplayName("a deposit of many items is worth many times the burn")
+    fun depositManyItemsWorthManyTimes() {
         val subject = minion()
 
         service().apply(subject, fuel("coal"), count = 5, now = 1_000L)
@@ -144,7 +150,8 @@ class MinionFuelServiceTest {
     }
 
     @Test
-    fun `taking one fuel leaves the rest of the stack`() {
+    @DisplayName("taking one fuel leaves the rest of the stack")
+    fun takingOneFuelLeavesRestStack() {
         val service = serviceWith(Material.COAL to fuel("coal"))
         val contents = arrayOf<ItemStack?>(ItemStack(Material.COAL, 8))
 
@@ -155,7 +162,8 @@ class MinionFuelServiceTest {
     }
 
     @Test
-    fun `an unlimited deposit drains every stack of the one fuel`() {
+    @DisplayName("an unlimited deposit drains every stack of the one fuel")
+    fun unlimitedDepositDrainsEvery() {
         val service = serviceWith(Material.COAL to fuel("coal"))
         val contents = arrayOf<ItemStack?>(
             ItemStack(Material.COAL, 8),
@@ -172,7 +180,8 @@ class MinionFuelServiceTest {
     }
 
     @Test
-    fun `a limited deposit stops once it has enough`() {
+    @DisplayName("a limited deposit stops once it has enough")
+    fun limitedDepositStopsOnceEnough() {
         val service = serviceWith(Material.COAL to fuel("coal"))
         val contents = arrayOf<ItemStack?>(ItemStack(Material.COAL, 4), ItemStack(Material.COAL, 4))
 
@@ -184,7 +193,8 @@ class MinionFuelServiceTest {
     }
 
     @Test
-    fun `a deposit prefers the fuel already burning over the first one found`() {
+    @DisplayName("a deposit prefers the fuel already burning over the first one found")
+    fun depositPrefersFuelAlready() {
         val service = serviceWith(
             Material.BLAZE_ROD to fuel("blaze_rod"),
             Material.COAL to fuel("coal")
@@ -195,13 +205,14 @@ class MinionFuelServiceTest {
 
         val taken = service.take(contents, subject, limit = Int.MAX_VALUE)
 
-        assertEquals("coal", taken?.fuel?.id)
+        assertEquals("coal", taken?.run { fuel.id })
         assertEquals(2, taken?.count)
         assertEquals(2, contents[0]?.amount)
     }
 
     @Test
-    fun `an inventory with no fuel takes nothing`() {
+    @DisplayName("an inventory with no fuel takes nothing")
+    fun inventoryNoFuelTakesNothing() {
         val service = serviceWith(Material.COAL to fuel("coal"))
         val contents = arrayOf<ItemStack?>(ItemStack(Material.DIRT, 3), null)
 

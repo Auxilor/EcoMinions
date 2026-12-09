@@ -49,14 +49,25 @@ class MinionFuelService(
      */
     fun fuelFrom(player: Player, minion: Minion, limit: Int = 1): Outcome {
         val preview = player.inventory.contents.map { it?.clone() }.toTypedArray()
-        val planned = take(preview, minion, limit) ?: return Outcome.NoFuel
-        val duration = authorise(minion, player, planned) ?: return Outcome.Cancelled
+        val planned = take(preview, minion, limit)
+        val duration = planned?.let { authorise(minion, player, it) }
+        return when {
+            planned == null -> {
+                Outcome.NoFuel
+            }
 
-        val contents = player.inventory.contents
-        take(contents, minion, limit)
-        player.inventory.contents = contents
-        start(minion, planned.fuel, duration)
-        return Outcome.Applied(planned)
+            duration == null -> {
+                Outcome.Cancelled
+            }
+
+            else -> {
+                val contents = player.inventory.contents
+                take(contents, minion, limit)
+                player.inventory.contents = contents
+                start(minion, planned.fuel, duration)
+                Outcome.Applied(planned)
+            }
+        }
     }
 
     /**
@@ -80,7 +91,7 @@ class MinionFuelService(
                 continue
             }
 
-            val moved = minOf(stack.amount, limit - taken)
+            val moved = minOf(a = stack.amount, b = limit - taken)
             stack.amount -= moved
             if (stack.amount <= 0) {
                 contents[slot] = null
@@ -101,15 +112,23 @@ class MinionFuelService(
      * @return [Outcome.NoFuel] if [item] is not a fuel.
      */
     fun fuelFromItem(player: Player, minion: Minion, item: ItemStack, count: Int): Outcome {
-        if (count <= 0) {
-            return Outcome.NoFuel
-        }
-        val fuel = fuels.matching(item) ?: return Outcome.NoFuel
-        val application = Application(fuel, minOf(count, item.amount))
-        val duration = authorise(minion, player, application) ?: return Outcome.Cancelled
+        val fuel = if (count > 0) fuels.matching(item) else null
+        val application = fuel?.let { Application(it, minOf(a = count, b = item.amount)) }
+        val duration = application?.let { authorise(minion, player, it) }
+        return when {
+            fuel == null || application == null -> {
+                Outcome.NoFuel
+            }
 
-        start(minion, fuel, duration)
-        return Outcome.Applied(application)
+            duration == null -> {
+                Outcome.Cancelled
+            }
+
+            else -> {
+                start(minion, fuel, duration)
+                Outcome.Applied(application)
+            }
+        }
     }
 
     /**
@@ -142,11 +161,9 @@ class MinionFuelService(
     /** @return How long one unit of [fuel] burns for. */
     fun unitMillis(fuel: Fuel): Long = fuel.durationTicks * MILLIS_PER_TICK
 
-    /**
-     * @return The fuel a deposit should take, preferring the burning one so a
-     *         player topping up a minion extends the burn rather than
-     *         replacing it.
-     */
+    // Returns the fuel a deposit should take, preferring the burning one so a
+    // player topping up a minion extends the burn rather than
+    // replacing it.
     private fun chooseFuel(contents: Array<ItemStack?>, minion: Minion): Fuel? {
         var first: Fuel? = null
         for (stack in contents) {
@@ -161,12 +178,10 @@ class MinionFuelService(
         return first
     }
 
-    /**
-     * Fires once per deposit rather than once per item: a stack of coal is one
-     * thing the player did.
-     *
-     * @return How long the burn should last, or null if it was cancelled.
-     */
+    // Fires once per deposit rather than once per item: a stack of coal is one
+    // thing the player did.
+    //
+    // Returns How long the burn should last, or null if it was cancelled.
     private fun authorise(minion: Minion, player: Player, application: Application): Long? {
         val event = MinionFuelEvent(minion, player, application.fuel, unitMillis(application.fuel) * application.count)
         return if (events.dispatch(event)) event.durationMillis else null
@@ -185,14 +200,14 @@ class MinionFuelService(
         applyMillis(minion, fuel, unitMillis(fuel) * count, now)
     }
 
+    // An idle minion holds its fuel frozen as a remainder; giving it an
+    // absolute expiry here would burn the fuel off while it is not working.
     /** As [apply], for a burn measured in milliseconds rather than items. */
     fun applyMillis(minion: Minion, fuel: Fuel, duration: Long, now: Long = System.currentTimeMillis()) {
         val carried = if (minion.burningFuelId == fuel.id) remainingOf(minion, now) else 0L
 
         minion.burningFuelId = fuel.id
         minion.burningFuelRemainingMillis = carried + duration
-        // An idle minion holds its fuel frozen as a remainder; giving it an
-        // absolute expiry here would burn the fuel off while it is not working.
         minion.burningFuelEndsAt = if (minion.state.shutdownTimestamp != null) {
             0L
         } else {
@@ -201,7 +216,7 @@ class MinionFuelService(
         repository.save(minion)
     }
 
-    /** @return What is left of the current burn, live or frozen. */
+    // Returns What is left of the current burn, live or frozen.
     private fun remainingOf(minion: Minion, now: Long): Long =
         if (minion.burningFuelEndsAt > 0L) {
             (minion.burningFuelEndsAt - now).coerceAtLeast(0L)

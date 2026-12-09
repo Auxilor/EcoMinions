@@ -17,8 +17,8 @@ object EffectMinionRadius : MinionStatEffect(
     )
     override val arguments = arguments {
         require(
-            "blocks",
-            "You must specify blocks!",
+            name = "blocks",
+            message = "You must specify blocks!",
             description = "How many blocks to add to the radius.",
             type = ArgType.EXPRESSION,
             example = "%tier_value%"

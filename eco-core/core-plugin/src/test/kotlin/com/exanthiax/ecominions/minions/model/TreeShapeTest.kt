@@ -3,6 +3,7 @@ package com.exanthiax.ecominions.minions.model
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class TreeShapeTest {
@@ -11,7 +12,8 @@ class TreeShapeTest {
     private fun TreeShape.leaves() = blocks().filter { it.kind == TreeBlock.Kind.LEAF }
 
     @Test
-    fun `the trunk is a straight column from the sapling`() {
+    @DisplayName("the trunk is a straight column from the sapling")
+    fun trunkStraightColumnFromSapling() {
         val logs = TreeShape(trunk = 4, radius = 2, layers = 2, style = TreeShape.Style.ROUND).logs()
 
         assertEquals(listOf(0, 1, 2, 3), logs.map { it.y })
@@ -19,7 +21,8 @@ class TreeShapeTest {
     }
 
     @Test
-    fun `no leaf ever occupies the trunk column`() {
+    @DisplayName("no leaf ever occupies the trunk column")
+    fun noLeafEverOccupiesTrunkColumn() {
         for (style in TreeShape.Style.entries) {
             val shape = TreeShape(trunk = 4, radius = 3, layers = 2, style = style)
             val trunkYs = shape.logs().map { it.y }.toSet()
@@ -38,14 +41,15 @@ class TreeShapeTest {
 
             assertEquals(
                 blocks.size,
-                blocks.map { Triple(it.x, it.y, it.z) }.toSet().size,
+                blocks.map { Triple(first = it.x, second = it.y, third = it.z) }.toSet().size,
                 "$style placed two blocks in the same position"
             )
         }
     }
 
     @Test
-    fun `a round canopy loses its top corners`() {
+    @DisplayName("a round canopy loses its top corners")
+    fun roundCanopyLosesTopCorners() {
         val shape = TreeShape(trunk = 4, radius = 2, layers = 2, style = TreeShape.Style.ROUND)
         val top = shape.leaves().filter { it.y == 3 }
 
@@ -57,7 +61,8 @@ class TreeShapeTest {
     }
 
     @Test
-    fun `a conifer narrows towards the top`() {
+    @DisplayName("a conifer narrows towards the top")
+    fun coniferNarrowsTowardsTop() {
         val shape = TreeShape(trunk = 4, radius = 3, layers = 3, style = TreeShape.Style.CONIFER)
         val widthAt = { y: Int -> shape.leaves().filter { it.y == y }.maxOfOrNull { kotlin.math.abs(it.x) } ?: 0 }
 
@@ -65,7 +70,8 @@ class TreeShapeTest {
     }
 
     @Test
-    fun `a flat canopy is a single wide slab`() {
+    @DisplayName("a flat canopy is a single wide slab")
+    fun flatCanopySingleWideSlab() {
         val shape = TreeShape(trunk = 4, radius = 3, layers = 1, style = TreeShape.Style.FLAT)
         val canopyLevels = shape.leaves().map { it.y }.toSet()
 
@@ -73,7 +79,8 @@ class TreeShapeTest {
     }
 
     @Test
-    fun `every block of a default tree is within a woodcutter's reach`() {
+    @DisplayName("every block of a default tree is within a woodcutter's reach")
+    fun everyBlockDefaultTreeWithin() {
         val shape = TreeShape.DEFAULT
 
         assertTrue(
@@ -83,7 +90,8 @@ class TreeShapeTest {
     }
 
     @Test
-    fun `a one-block canopy keeps its corners`() {
+    @DisplayName("a one-block canopy keeps its corners")
+    fun oneBlockCanopyKeepsCorners() {
         val shape = TreeShape(trunk = 4, radius = 1, layers = 1, style = TreeShape.Style.ROUND)
 
         assertTrue(
@@ -94,7 +102,8 @@ class TreeShapeTest {
     }
 
     @Test
-    fun `a wider tree gets a plus-shaped crown and a narrow one a single leaf`() {
+    @DisplayName("a wider tree gets a plus-shaped crown and a narrow one a single leaf")
+    fun widerTreeGetsPlusShapedCrown() {
         val narrow = TreeShape(trunk = 4, radius = 1, layers = 1, style = TreeShape.Style.ROUND)
         val wide = TreeShape(trunk = 4, radius = 3, layers = 2, style = TreeShape.Style.ROUND)
 

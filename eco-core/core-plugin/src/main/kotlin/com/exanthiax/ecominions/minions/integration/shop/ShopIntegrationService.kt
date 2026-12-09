@@ -36,25 +36,20 @@ class ShopIntegrationService(
      * Sell prices are per item, so one unit is one item; the count only matters
      * at payment time.
      */
-    fun unitsFor(item: ItemStack): Int? {
-        if (!isEnabled()) {
-            return null
-        }
-        val shopItem = item.shopItem ?: return null
-        return if (shopItem.sellPrice != null) 1 else null
-    }
+    fun unitsFor(item: ItemStack): Int? = if (isEnabled() && item.shopItem?.sellPrice != null) 1 else null
 
     /**
      * What [units] of [item] would pay [player] at EcoShop's price, in the shop
      * item's own currency, or null if EcoShop would not buy it.
      */
     fun valueOf(player: Player, item: ItemStack, units: Int, multiplier: Double): Double? {
-        if (!isEnabled() || units <= 0) {
-            return null
+        val shopItem = if (isEnabled() && units > 0) item.shopItem else null
+        val price = shopItem?.sellPrice
+        return if (shopItem != null && price != null) {
+            price.getValue(player, units.toDouble() * shopItem.getEffectiveSellMultiplier(player) * multiplier)
+        } else {
+            null
         }
-        val shopItem = item.shopItem ?: return null
-        val price = shopItem.sellPrice ?: return null
-        return price.getValue(player, units.toDouble() * shopItem.getEffectiveSellMultiplier(player) * multiplier)
     }
 
     /**
@@ -66,13 +61,9 @@ class ShopIntegrationService(
      * @return What was paid, in the shop item's own currency, or null if the sale did not go through.
      */
     fun sell(player: Player, item: ItemStack, units: Int, multiplier: Double): Double? {
-        if (!isEnabled() || units <= 0) {
-            return null
-        }
-        val shopItem = item.shopItem ?: return null
-        val price = shopItem.sellPrice ?: return null
-
-        if (shopItem.getSellStatus(player, units) != SellStatus.ALLOW) {
+        val shopItem = if (isEnabled() && units > 0) item.shopItem else null
+        val price = shopItem?.sellPrice
+        if (shopItem == null || price == null || shopItem.getSellStatus(player, units) != SellStatus.ALLOW) {
             return null
         }
 

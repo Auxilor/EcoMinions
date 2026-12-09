@@ -10,17 +10,17 @@ import com.exanthiax.ecominions.minions.model.MinionState
 import com.exanthiax.ecominions.minions.model.MinionStats
 import com.exanthiax.ecominions.minions.model.MinionStorage
 import com.exanthiax.ecominions.minions.model.SellPricingSettings
-import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.util.UUID
 import org.bukkit.Material
 import org.bukkit.entity.ArmorStand
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class MinionActivityServiceTest {
 
@@ -79,7 +79,7 @@ class MinionActivityServiceTest {
         limitBreach = limitBreach
     )
 
-    private val breach = LimitBreach(LimitScope.MINION, 3, 2)
+    private val breach = LimitBreach(scope = LimitScope.MINION, count = 3, max = 2)
 
     private val member = UUID.randomUUID()
 
@@ -95,28 +95,32 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `a minion with an online owner is active`() {
+    @DisplayName("a minion with an online owner is active")
+    fun minionOnlineOwnerActive() {
         val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
 
         assertTrue(service().isActive(subject))
     }
 
     @Test
-    fun `a minion with an offline owner is inactive`() {
+    @DisplayName("a minion with an offline owner is inactive")
+    fun minionOfflineOwnerInactive() {
         val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
 
         assertFalse(service(online = emptySet()).isActive(subject))
     }
 
     @Test
-    fun `a minion with no owner is inactive`() {
+    @DisplayName("a minion with no owner is inactive")
+    fun minionNoOwnerInactive() {
         val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = null))
 
         assertFalse(service().isActive(subject))
     }
 
     @Test
-    fun `marking idle stamps the shutdown timestamp and freezes fuel`() {
+    @DisplayName("marking idle stamps the shutdown timestamp and freezes fuel")
+    fun markingIdleStampsShutdown() {
         val repository = mockk<MinionStateRepository>(relaxed = true)
         val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
         subject.burningFuelId = "coal"
@@ -131,7 +135,8 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `marking idle twice does not restamp`() {
+    @DisplayName("marking idle twice does not restamp")
+    fun markingIdleTwiceNotRestamp() {
         val repository = mockk<MinionStateRepository>(relaxed = true)
         val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
         val service = service(repository = repository)
@@ -144,7 +149,8 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `resuming credits the absence, clears the stamp and thaws fuel`() {
+    @DisplayName("resuming credits the absence, clears the stamp and thaws fuel")
+    fun resumingCreditsAbsenceClears() {
         val repository = mockk<MinionStateRepository>(relaxed = true)
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val subject = minion(
@@ -156,14 +162,15 @@ class MinionActivityServiceTest {
         service(repository = repository, offlineProgress = offlineProgress)
             .resume(subject, now = 3_000L)
 
-        verify(exactly = 1) { offlineProgress.apply(subject, 1_000L, 3_000L) }
+        verify(exactly = 1) { offlineProgress.apply(minion = subject, idleSince = 1_000L, now = 3_000L) }
         assertNull(subject.state.shutdownTimestamp)
         assertEquals(7_000L, subject.burningFuelEndsAt)
         verify(exactly = 1) { repository.clearShutdown(subject) }
     }
 
     @Test
-    fun `resuming a minion that was never idle does nothing`() {
+    @DisplayName("resuming a minion that was never idle does nothing")
+    fun resumingMinionNeverIdleNothing() {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
 
@@ -173,7 +180,8 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `disabling offline calculation still clears the stamp`() {
+    @DisplayName("disabling offline calculation still clears the stamp")
+    fun disablingOfflineCalculation() {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         settings.update(settings.value.copy(offlineEnabled = false))
         val subject = minion(
@@ -188,14 +196,16 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `toggle off keeps owner only activity`() = withToggle(false) {
+    @DisplayName("toggle off keeps owner only activity")
+    fun toggleOffKeepsOwnerOnly() = withToggle(false) {
         val subject = ownedMinion()
 
         assertFalse(service(online = setOf(member), members = listOf(owner, member)).isActive(subject))
     }
 
     @Test
-    fun `toggle on runs while a member is online`() = withToggle(true) {
+    @DisplayName("toggle on runs while a member is online")
+    fun toggleRunsWhileMemberOnline() = withToggle(true) {
         val subject = ownedMinion()
 
         assertTrue(service(online = setOf(member), members = listOf(owner, member)).isActive(subject))
@@ -203,21 +213,27 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `toggle on never activates an unowned minion`() = withToggle(true) {
+    @DisplayName("toggle on never activates an unowned minion")
+    fun toggleNeverActivatesUnowned() = withToggle(true) {
         val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = null))
 
         assertFalse(service(online = setOf(member), members = listOf(member)).isActive(subject))
     }
 
     @Test
-    fun `leaving with the toggle off is inactive even for the owner`() = withToggle(false) {
+    @DisplayName("leaving with the toggle off is inactive even for the owner")
+    fun leavingToggleOffInactiveEven() = withToggle(false) {
         val subject = ownedMinion()
 
-        assertFalse(service(online = setOf(owner, member), members = listOf(owner, member)).isActiveWithout(subject, owner))
+        assertFalse(service(
+            online = setOf(owner, member),
+            members = listOf(owner, member)
+        ).isActiveWithout(subject, owner))
     }
 
     @Test
-    fun `the owner leaving keeps a minion running while members are on`() = withToggle(true) {
+    @DisplayName("the owner leaving keeps a minion running while members are on")
+    fun ownerLeavingKeepsMinionRunning() = withToggle(true) {
         val subject = ownedMinion()
         val subjectService = service(online = setOf(owner, member), members = listOf(owner, member))
 
@@ -225,7 +241,8 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `the last member leaving makes a minion inactive`() = withToggle(true) {
+    @DisplayName("the last member leaving makes a minion inactive")
+    fun lastMemberLeavingMakesMinion() = withToggle(true) {
         val subject = ownedMinion()
         val subjectService = service(online = setOf(member), members = listOf(owner, member))
 
@@ -233,14 +250,16 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `leaving does not count the leaver as online`() = withToggle(true) {
+    @DisplayName("leaving does not count the leaver as online")
+    fun leavingNotCountLeaverOnline() = withToggle(true) {
         val subject = ownedMinion()
 
         assertFalse(service(online = setOf(owner), members = listOf(owner)).isActiveWithout(subject, owner))
     }
 
     @Test
-    fun `reconciling resumes a stamped minion that became active`() = withToggle(true) {
+    @DisplayName("reconciling resumes a stamped minion that became active")
+    fun reconcilingResumesStamped() = withToggle(true) {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val subject = minion(
             MinionState(definition = MinionDefinitionFixture.build(), owner = owner, shutdownTimestamp = 1_000L)
@@ -251,12 +270,13 @@ class MinionActivityServiceTest {
 
         assertTrue(subjectService.reconcile(subject, now = 3_000L))
 
-        verify(exactly = 1) { offlineProgress.apply(subject, 1_000L, 3_000L) }
+        verify(exactly = 1) { offlineProgress.apply(minion = subject, idleSince = 1_000L, now = 3_000L) }
         assertNull(subject.state.shutdownTimestamp)
     }
 
     @Test
-    fun `reconciling stamps a running minion that became inactive`() = withToggle(true) {
+    @DisplayName("reconciling stamps a running minion that became inactive")
+    fun reconcilingStampsRunningMinion() = withToggle(true) {
         val repository = mockk<MinionStateRepository>(relaxed = true)
         val subject = ownedMinion()
         val subjectService = service(online = emptySet(), repository = repository, members = listOf(owner, member))
@@ -268,7 +288,8 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `reconciling a minion already in step changes nothing`() = withToggle(true) {
+    @DisplayName("reconciling a minion already in step changes nothing")
+    fun reconcilingMinionAlreadyStep() = withToggle(true) {
         val repository = mockk<MinionStateRepository>(relaxed = true)
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val idle = minion(
@@ -287,7 +308,8 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `an unowned minion is not stamped by the reconcile`() {
+    @DisplayName("an unowned minion is not stamped by the reconcile")
+    fun unownedMinionNotStamped() {
         val repository = mockk<MinionStateRepository>(relaxed = true)
         val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = null))
 
@@ -298,12 +320,14 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `a limit-idle minion is not active even with its owner online`() {
+    @DisplayName("a limit-idle minion is not active even with its owner online")
+    fun limitIdleMinionNotActiveEven() {
         assertFalse(service(limitBreach = { breach }).isActive(ownedMinion()))
     }
 
     @Test
-    fun `owner joining does not resume or pay a limit-idle minion`() {
+    @DisplayName("owner joining does not resume or pay a limit-idle minion")
+    fun ownerJoiningNotResumeOrPay() {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val subject = ownedMinion()
         subject.state = subject.state.copy(shutdownTimestamp = 1_000L, limitedSince = 1_000L)
@@ -325,28 +349,34 @@ class MinionActivityServiceTest {
         limited = false
         assertTrue(service.reconcile(subject, now = 5_000L))
 
-        verify(exactly = 0) { offlineProgress.apply(any(), 1_000L, any()) }
+        verify(exactly = 0) { offlineProgress.apply(minion = any(), idleSince = 1_000L, now = any()) }
         assertNull(subject.state.limitedSince)
         assertNull(subject.state.shutdownTimestamp)
     }
 
     @Test
-    fun `offline window before becoming limited is paid when seen allowed`() {
+    @DisplayName("offline window before becoming limited is paid when seen allowed")
+    fun offlineWindowBeforeBecoming() {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val subject = ownedMinion()
         var limited = false
-        val service = service(online = emptySet(), offlineProgress = offlineProgress, limitBreach = { breach.takeIf { limited } })
+        val service = service(
+            online = emptySet(),
+            offlineProgress = offlineProgress,
+            limitBreach = { breach.takeIf { limited } }
+        )
 
         service.reconcile(subject, now = 1_000L)
         limited = true
         service.reconcile(subject, now = 3_000L)
 
-        verify(exactly = 1) { offlineProgress.apply(subject, 1_000L, 3_000L) }
+        verify(exactly = 1) { offlineProgress.apply(minion = subject, idleSince = 1_000L, now = 3_000L) }
         assertEquals(3_000L, subject.state.limitedSince)
     }
 
     @Test
-    fun `unloaded window is not paid when limited at wake`() {
+    @DisplayName("unloaded window is not paid when limited at wake")
+    fun unloadedWindowNotPaidLimitedAt() {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val subject = ownedMinion()
         subject.state = subject.state.copy(shutdownTimestamp = 1_000L)
@@ -358,7 +388,8 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `needsReconcile only when limit status changed`() {
+    @DisplayName("needsReconcile only when limit status changed")
+    fun needsReconcileOnlyLimitStatus() {
         val subject = ownedMinion()
         var limited = false
         val service = service(limitBreach = { breach.takeIf { limited } })
@@ -371,22 +402,28 @@ class MinionActivityServiceTest {
     }
 
     @Test
-    fun `a minion loaded within its limits pays its window when it becomes limited`() {
+    @DisplayName("a minion loaded within its limits pays its window when it becomes limited")
+    fun minionLoadedWithinLimitsPays() {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val subject = ownedMinion()
         subject.state = subject.state.copy(shutdownTimestamp = 1_000L)
         var limited = false
-        val service = service(online = emptySet(), offlineProgress = offlineProgress, limitBreach = { breach.takeIf { limited } })
+        val service = service(
+            online = emptySet(),
+            offlineProgress = offlineProgress,
+            limitBreach = { breach.takeIf { limited } }
+        )
 
         service.noteLoaded(subject)
         limited = true
         service.reconcile(subject, now = 3_000L)
 
-        verify(exactly = 1) { offlineProgress.apply(subject, 1_000L, 3_000L) }
+        verify(exactly = 1) { offlineProgress.apply(minion = subject, idleSince = 1_000L, now = 3_000L) }
     }
 
     @Test
-    fun `resuming a minion over a limit pays nothing and marks it limited`() {
+    @DisplayName("resuming a minion over a limit pays nothing and marks it limited")
+    fun resumingMinionOverLimitPays() {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val subject = ownedMinion()
         subject.state = subject.state.copy(shutdownTimestamp = 1_000L)

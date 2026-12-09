@@ -27,23 +27,19 @@ import wiki.ecohub.ui.placeholder.placeholderContext
  */
 class LevellingLoader {
 
-    fun load(config: Config, context: LoadContext): LevellingSpec {
-        if (!config.has(SECTION)) {
-            return LevellingSpec.DISABLED
+    fun load(config: Config, context: LoadContext): LevellingSpec =
+        if (config.has(SECTION) && config.getSubsection(SECTION).getBool("enabled")) {
+            loadEnabled(config.getSubsection(SECTION), context.with(SECTION))
+        } else {
+            LevellingSpec.DISABLED
         }
 
-        val section = config.getSubsection(SECTION)
-        val scoped = context.with(SECTION)
-
-        if (!section.getBool("enabled")) {
-            return LevellingSpec.DISABLED
-        }
-
+    private fun loadEnabled(section: Config, scoped: LoadContext): LevellingSpec {
         val curve = readCurve(section, scoped)
         if (curve == null) {
             scoped.violation(
-                "xp-formula",
-                "levelling is enabled but no xp-formula or xp-requirements is set - " +
+                param = "xp-formula",
+                message = "levelling is enabled but no xp-formula or xp-requirements is set - " +
                     "the minion could never level, so levelling has been disabled for this type"
             )
             return LevellingSpec.DISABLED
@@ -65,6 +61,10 @@ class LevellingLoader {
         )
     }
 
+    // load() reports this case itself, with a message specific to a
+    // levelling block that is enabled but has nothing to level from -
+    // skip LevelCurves' generic problem so the existing violation
+    // output is not duplicated.
     internal fun readCurve(section: Config, context: LoadContext): LevelCurve? {
         val maxLevel = section.getIntOrNull("max-level")
         val formula = section.getStringOrNull("xp-formula")
@@ -84,15 +84,11 @@ class LevellingLoader {
         }
 
         if (parsed.curve is LevelCurve.None) {
-            // load() reports this case itself, with a message specific to a
-            // levelling block that is enabled but has nothing to level from -
-            // skip LevelCurves' generic problem so the existing violation
-            // output is not duplicated.
             return null
         }
 
         for (problem in parsed.problems) {
-            context.violation(problem.path, problem.message)
+            context.violation(param = problem.path, message = problem.message)
         }
 
         return parsed.curve
@@ -105,39 +101,50 @@ class LevellingLoader {
 
     private fun readGainMethod(config: Config, context: LoadContext): MinionCounter? {
         val triggerId = config.getStringOrNull("trigger")
-            ?: return context.required(null, "trigger", "no trigger set - the method could never grant xp")
-
-        val trigger = Triggers[triggerId]
-            ?: return context.unknown("trigger", triggerId, Triggers.values().map { it.id })
-
+        val trigger = triggerId?.let { Triggers[it] }
         val multiplier = config.getStringOrNull("multiplier")
         val value = config.getStringOrNull("value")
-
-        if (multiplier != null && value != null) {
-            context.violation("value", "cannot specify both multiplier and value")
-            return null
-        }
-
         val violations = context.violationContext
 
-        return MinionCounter(
-            trigger = trigger,
-            conditions = Conditions.compile(
-                config.getSubsections("conditions"),
-                violations.with("conditions")
-            ),
-            filters = Filters.compile(
-                config.getSubsection("filters"),
-                violations.with("filters")
-            ),
-            config = config.getSubsection("args"),
-            arguments = EffectArguments.compile(
-                config.getSubsection("args"),
-                violations.with("args")
-            ),
-            multiplierExpression = multiplier,
-            valueExpression = value
-        ) { expression, dispatched -> evaluateFor(expression, dispatched) }
+        return when {
+            triggerId == null -> {
+                context.required(
+                    value = null,
+                    param = "trigger",
+                    message = "no trigger set - the method could never grant xp"
+                )
+            }
+
+            trigger == null -> {
+                context.unknown(param = "trigger", value = triggerId, known = Triggers.values().map { it.id })
+            }
+
+            multiplier != null && value != null -> {
+                context.violation(param = "value", message = "cannot specify both multiplier and value")
+                null
+            }
+
+            else -> {
+                MinionCounter(
+                    trigger = trigger,
+                    conditions = Conditions.compile(
+                        config.getSubsections("conditions"),
+                        violations.with("conditions")
+                    ),
+                    filters = Filters.compile(
+                        config.getSubsection("filters"),
+                        violations.with("filters")
+                    ),
+                    config = config.getSubsection("args"),
+                    arguments = EffectArguments.compile(
+                        config.getSubsection("args"),
+                        violations.with("args")
+                    ),
+                    multiplierExpression = multiplier,
+                    valueExpression = value
+                ) { expression, dispatched -> evaluateFor(expression, dispatched) }
+            }
+        }
     }
 
     private fun evaluateFor(expression: String, dispatched: DispatchedTrigger): Double =

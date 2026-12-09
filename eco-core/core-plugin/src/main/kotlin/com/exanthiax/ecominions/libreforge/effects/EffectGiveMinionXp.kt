@@ -20,7 +20,8 @@ class EffectGiveMinionXp(
     override val description = "Gives XP to a minion."
     override val categories = setOf("minion")
     override val additionalInfo = listOf(
-        "Only works on minions: in a minion type's effects, an upgrade's effects, or level-up-effects. Anywhere else it does nothing.",
+        "Only works on minions: in a minion type's effects, an upgrade's effects, or level-up-effects. Anywhere else " +
+            "it does nothing.",
         "Use it to feed levelling from something that is not an xp-gain-method, such as an upgrade."
     )
 
@@ -28,8 +29,8 @@ class EffectGiveMinionXp(
 
     override val arguments = arguments {
         require(
-            "amount",
-            "You must specify the amount of xp!",
+            name = "amount",
+            message = "You must specify the amount of xp!",
             description = "The XP to give the minion.",
             type = ArgType.EXPRESSION,
             example = "10"
@@ -41,10 +42,10 @@ class EffectGiveMinionXp(
         data: TriggerData,
         compileData: NoCompileData
     ): Boolean {
-        val minion = data.dispatcher.get<Minion>() ?: return false
+        val minion = data.dispatcher.get<Minion>()
         val amount = config.getDoubleFromExpression("amount", data)
 
-        if (amount <= 0.0) {
+        if (minion == null || amount <= 0.0) {
             return false
         }
 

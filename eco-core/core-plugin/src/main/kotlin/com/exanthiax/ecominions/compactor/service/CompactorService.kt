@@ -38,7 +38,7 @@ class CompactorService {
     fun canCompact(storage: MinionStorage, recipe: CompactorRecipe): Boolean =
         countMatching(storage, recipe) >= recipe.inputAmount
 
-    /** Runs a recipe after the one it's a `higher-level-of`, e.g. coal -> coal_block first. */
+    // Runs a recipe after the one it's a `higher-level-of`, e.g. coal -> coal_block first.
     private fun orderByChain(recipes: List<CompactorRecipe>): List<CompactorRecipe> {
         val byId = recipes.associateBy { it.id }
         val ordered = mutableListOf<CompactorRecipe>()
@@ -83,7 +83,7 @@ class CompactorService {
             if (!input.matches(item)) {
                 continue
             }
-            val taken = minOf(item.amount, remaining)
+            val taken = minOf(a = item.amount, b = remaining)
             item.amount -= taken
             if (item.amount <= 0) {
                 storage.setItem(slot, null)

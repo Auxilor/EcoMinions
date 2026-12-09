@@ -6,18 +6,19 @@ import com.exanthiax.ecominions.minions.model.SellPricingSettings
 import com.exanthiax.ecominions.testsupport.FakeIsland
 import io.mockk.every
 import io.mockk.mockk
+import java.util.UUID
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.permissions.PermissionAttachmentInfo
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class IslandLimitsTest {
     private val ownerId = UUID.randomUUID()
-    private val island = FakeIsland("fake", "island", ownerId)
+    private val island = FakeIsland(provider = "fake", id = "island", owner = ownerId)
     private var minionEntries = emptyList<String>()
     private var limitEntries = emptyList<String>()
     private val index = IslandMinionIndex(
@@ -55,7 +56,8 @@ class IslandLimitsTest {
     }
 
     @Test
-    fun `island limits off means unlimited`() {
+    @DisplayName("island limits off means unlimited")
+    fun islandLimitsOffMeansUnlimited() {
         settings.update(enabledSettings.copy(islandLimitsEnabled = false))
 
         assertEquals(Int.MAX_VALUE, limits.limitFor(island))
@@ -63,21 +65,24 @@ class IslandLimitsTest {
     }
 
     @Test
-    fun `the default applies with no overrides`() {
+    @DisplayName("the default applies with no overrides")
+    fun defaultAppliesNoOverrides() {
         owner = ownerWith()
 
         assertEquals(10, limits.limitFor(island))
     }
 
     @Test
-    fun `the owner's highest island-limit permission wins`() {
+    @DisplayName("the owner's highest island-limit permission wins")
+    fun ownerHighestIslandLimit() {
         owner = ownerWith("ecominions.island-limit.15", "ecominions.island-limit.25")
 
         assertEquals(25, limits.limitFor(island))
     }
 
     @Test
-    fun `permission overrides off keeps the default`() {
+    @DisplayName("permission overrides off keeps the default")
+    fun permissionOverridesOffKeeps() {
         settings.update(enabledSettings.copy(islandPermissionOverrides = false))
         owner = ownerWith("ecominions.island-limit.25")
 
@@ -85,7 +90,8 @@ class IslandLimitsTest {
     }
 
     @Test
-    fun `an offline owner uses the cached limit`() {
+    @DisplayName("an offline owner uses the cached limit")
+    fun offlineOwnerUsesCachedLimit() {
         owner = ownerWith("ecominions.island-limit.25")
         limits.limitFor(island)
         owner = null
@@ -94,12 +100,14 @@ class IslandLimitsTest {
     }
 
     @Test
-    fun `an offline owner with no cache uses the default`() {
+    @DisplayName("an offline owner with no cache uses the default")
+    fun offlineOwnerNoCacheUsesDefault() {
         assertEquals(10, limits.limitFor(island))
     }
 
     @Test
-    fun `an island is full once it holds its limit`() {
+    @DisplayName("an island is full once it holds its limit")
+    fun islandFullOnceHoldsLimit() {
         owner = ownerWith()
         repeat(9) { index.record(island, UUID.randomUUID()) }
         assertFalse(limits.isFull(island))

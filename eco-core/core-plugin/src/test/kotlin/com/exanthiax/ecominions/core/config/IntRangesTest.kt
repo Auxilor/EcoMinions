@@ -2,11 +2,13 @@ package com.exanthiax.ecominions.core.config
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class IntRangesTest {
     @Test
-    fun `a single number is a one value range`() {
+    @DisplayName("a single number is a one value range")
+    fun singleNumberOneValueRange() {
         assertEquals(3..3, IntRanges.parse("3"))
     }
 
@@ -16,7 +18,8 @@ class IntRangesTest {
     }
 
     @Test
-    fun `reversed, negative and junk values are rejected`() {
+    @DisplayName("reversed, negative and junk values are rejected")
+    fun reversedNegativeJunkValues() {
         assertNull(IntRanges.parse("5-2"))
         assertNull(IntRanges.parse("-1"))
         assertNull(IntRanges.parse("abc"))

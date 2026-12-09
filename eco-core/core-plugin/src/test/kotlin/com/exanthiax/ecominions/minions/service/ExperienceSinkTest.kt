@@ -13,6 +13,7 @@ import io.mockk.mockk
 import org.bukkit.Material
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class ExperienceSinkTest {
@@ -49,7 +50,12 @@ class ExperienceSinkTest {
         level = 1
     )
 
-    private fun minion() = Minion(MinionState(definition = MinionDefinitionFixture.build()), mockk(relaxed = true), MinionStorage(1), stats)
+    private fun minion() = Minion(
+        MinionState(definition = MinionDefinitionFixture.build()),
+        mockk(relaxed = true),
+        MinionStorage(1),
+        stats
+    )
 
     @Test
     fun `store mode adds to the counter`() {
@@ -65,7 +71,8 @@ class ExperienceSinkTest {
     }
 
     @Test
-    fun `orb mode spawns an orb and stores nothing`() {
+    @DisplayName("orb mode spawns an orb and stores nothing")
+    fun orbModeSpawnsOrbStoresNothing() {
         val orbs = mutableListOf<Int>()
         val subject = minion()
 

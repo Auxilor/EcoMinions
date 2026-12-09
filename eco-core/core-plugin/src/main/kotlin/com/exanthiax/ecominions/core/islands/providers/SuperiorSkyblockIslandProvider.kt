@@ -51,7 +51,10 @@ class SuperiorSkyblockIslandProvider(
         return SuperiorSkyblockMinionIsland(island, warn)
     }
 
-    private class SuperiorSkyblockMinionIsland(private val island: Island, private val warn: (String) -> Unit) : MinionIsland {
+    private class SuperiorSkyblockMinionIsland(
+        private val island: Island,
+        private val warn: (String) -> Unit
+    ) : MinionIsland {
         override val provider = PLUGIN_NAME
         override val id: String = island.uniqueId.toString()
         override val owner: UUID? = island.owner?.uniqueId
@@ -124,16 +127,14 @@ class SuperiorSkyblockIslandProvider(
             }
         }
 
-        /**
-         * Gives [island] the default EcoMinions privileges: place and use for the default
-         * member role and above. Pickup stays owner only, which is what SuperiorSkyblock2
-         * assigns to a privilege nothing else covers.
-         *
-         * A privilege counts as unset only when the island has no explicit role for it in
-         * its role permissions and the required role is still the last (owner) role, meaning
-         * no SuperiorSkyblock2 config default applies either. Anything else is an admin
-         * choice and is left alone.
-         */
+        // Gives [island] the default EcoMinions privileges: place and use for the default
+        // member role and above. Pickup stays owner only, which is what SuperiorSkyblock2
+        // assigns to a privilege nothing else covers.
+        //
+        // A privilege counts as unset only when the island has no explicit role for it in
+        // its role permissions and the required role is still the last (owner) role, meaning
+        // no SuperiorSkyblock2 config default applies either. Anything else is an admin
+        // choice and is left alone.
         private fun applyDefaults(island: Island) {
             val memberRole = SuperiorSkyblockAPI.getRoles().defaultRole
             listOf(IslandPrivilege.PLACE, IslandPrivilege.USE).forEach { privilege ->

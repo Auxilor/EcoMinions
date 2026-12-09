@@ -1,6 +1,7 @@
 package com.exanthiax.ecominions.fuel.service
 
 import com.exanthiax.ecominions.api.event.MinionFuelEvent
+import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
 import com.exanthiax.ecominions.core.event.RecordingEventDispatcher
 import com.exanthiax.ecominions.fuel.model.Fuel
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
@@ -14,6 +15,7 @@ import com.exanthiax.ecominions.minions.service.MinionResolver
 import com.exanthiax.ecominions.minions.service.MinionService
 import io.mockk.every
 import io.mockk.mockk
+import java.util.UUID
 import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -21,14 +23,19 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import java.util.UUID
-import com.exanthiax.ecominions.api.minion.Minion as ApiMinion
 
 class FuelsApiServiceTest {
 
-    private val coal = Fuel(id = "coal", displayName = "Coal", itemLookup = "coal", durationTicks = 20L, speedMultiplier = 2.0)
+    private val coal = Fuel(
+        id = "coal",
+        displayName = "Coal",
+        itemLookup = "coal",
+        durationTicks = 20L,
+        speedMultiplier = 2.0
+    )
 
     private val minion = Minion(
         state = MinionState(definition = MinionDefinitionFixture.build()),
@@ -61,7 +68,8 @@ class FuelsApiServiceTest {
     )
 
     @Test
-    fun `one unit of fuel burns for its configured duration`() {
+    @DisplayName("one unit of fuel burns for its configured duration")
+    fun oneUnitFuelBurnsConfigured() {
         val events = RecordingEventDispatcher()
 
         assertTrue(manager(events).applyFuel(minion, coal))
@@ -72,7 +80,8 @@ class FuelsApiServiceTest {
     }
 
     @Test
-    fun `a listener's duration is the one burnt`() {
+    @DisplayName("a listener's duration is the one burnt")
+    fun listenerDurationOneBurnt() {
         val events = RecordingEventDispatcher { (it as? MinionFuelEvent)?.durationMillis = 250L }
 
         manager(events).applyFuel(minion, coal, 500L)
@@ -81,7 +90,8 @@ class FuelsApiServiceTest {
     }
 
     @Test
-    fun `a cancelled fuelling burns nothing`() {
+    @DisplayName("a cancelled fuelling burns nothing")
+    fun cancelledFuellingBurnsNothing() {
         val applied = manager(RecordingEventDispatcher(allow = false)).applyFuel(minion, coal)
 
         assertFalse(applied)

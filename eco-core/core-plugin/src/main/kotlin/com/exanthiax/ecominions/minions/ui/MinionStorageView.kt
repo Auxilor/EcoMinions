@@ -22,6 +22,8 @@ import org.bukkit.inventory.ItemStack
  */
 object StorageContents {
     /**
+     * @param storage The storage to read.
+     * @param limit The most entries to return.
      * @param similar Whether two stacks count as the same entry. Injected
      *        because a unit test's fake [ItemStack] cannot answer `isSimilar`.
      * @return One sample stack per distinct item, each with the total stored,
@@ -73,17 +75,17 @@ class MinionStorageView(
      * what the minion is mining while the player watches.
      */
     fun entriesFor(minion: Minion, settings: MenuSettings, capacity: Int): List<Pair<ItemStack, Int>> =
-        StorageContents.top(minion.storage, minOf(settings.storageSlots, capacity))
+        StorageContents.top(minion.storage, minOf(a = settings.storageSlots, b = capacity))
 
     /** @return The item shown for [sample], which must never be used to match or hand out stored items. */
     fun displayItem(sample: ItemStack, count: Int, settings: MenuSettings): ItemStack =
         buildItem(sample, count, settings.storageDisplay)
 
-    /**
-     * Builds the display item from the stored stack itself, so a compacted or
-     * custom item keeps its name, its lore and the rest of its meta instead of
-     * being redrawn as a plain material.
-     */
+    // Builds the display item from the stored stack itself, so a compacted or
+    // custom item keeps its name, its lore and the rest of its meta instead of
+    // being redrawn as a plain material.
+    // Appended rather than assigned: the item's own lore is part of what
+    // it is, and a compacted item's tier or source often lives there.
     private fun buildItem(sample: ItemStack, count: Int, display: MenuSettings.StorageDisplay): ItemStack {
         val item = sample.clone()
         val meta = item.itemMeta ?: return item
@@ -95,8 +97,6 @@ class MinionStorageView(
         if (display.showsCountInName) {
             meta.setDisplayName(messages.line("gui.main.storage-item.name", context))
         }
-        // Appended rather than assigned: the item's own lore is part of what
-        // it is, and a compacted item's tier or source often lives there.
         meta.lore = buildList {
             addAll(meta.lore.orEmpty())
             if (display.showsCountInLore) {
@@ -120,7 +120,7 @@ class MinionStorageView(
         }
     }
 
-    /** `SMOOTH_STONE` reads as `Smooth Stone`. */
+    // `SMOOTH_STONE` reads as `Smooth Stone`.
     private fun titleCase(material: Material): String =
         material.name
             .lowercase()

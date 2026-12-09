@@ -23,7 +23,9 @@ class MinionDropList(val entries: List<Entry>) {
         val hits = entries.filter { random.nextDouble() < it.chance }
         return OfflineYield(
             drops = hits.map { entry ->
-                entry.item.clone().apply { amount = entry.amount.random(random).coerceIn(1, type.maxStackSize) }
+                entry.item.clone().apply {
+                    amount = entry.amount.random(random).coerceIn(minimumValue = 1, maximumValue = type.maxStackSize)
+                }
             },
             experience = hits.sumOf { it.experience?.random(random) ?: 0 }
         )

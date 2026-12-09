@@ -6,11 +6,13 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class MinionWorkAreaTest {
     @Test
-    fun `blocks covers the box and skips the minion's column`() {
+    @DisplayName("blocks covers the box and skips the minion's column")
+    fun blocksCoversBoxSkipsMinion() {
         val world = FakeWorld()
         val type = MinionDefinitionFixture.build(
             baseStats = MinionDefinitionFixture.build().baseStats.copy(floorOffset = 0)

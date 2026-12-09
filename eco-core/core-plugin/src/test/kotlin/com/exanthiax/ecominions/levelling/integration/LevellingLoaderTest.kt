@@ -5,7 +5,9 @@ import com.exanthiax.ecominions.core.error.LoadReport
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ViolationContext
@@ -34,17 +36,19 @@ class LevellingLoaderTest {
     }
 
     @Test
-    fun `max-level above the requirements ceiling is clamped and reported`() {
+    @DisplayName("max-level above the requirements ceiling is clamped and reported")
+    fun maxLevelAboveRequirements() {
         val (context, report) = context()
 
         val curve = loader.readCurve(section(maxLevel = 50, requirements = listOf(100.0)), context)
 
-        assertEquals(2, (curve as LevelCurve.Requirements).maxLevel)
+        assertEquals(2, assertInstanceOf(LevelCurve.Requirements::class.java, curve).maxLevel)
         assertEquals(1, report.violationCount)
     }
 
     @Test
-    fun `max-level within the requirements ceiling is left alone`() {
+    @DisplayName("max-level within the requirements ceiling is left alone")
+    fun maxLevelWithinRequirements() {
         val (context, report) = context()
 
         val curve = loader.readCurve(
@@ -52,22 +56,24 @@ class LevellingLoaderTest {
             context
         )
 
-        assertEquals(2, (curve as LevelCurve.Requirements).maxLevel)
+        assertEquals(2, assertInstanceOf(LevelCurve.Requirements::class.java, curve).maxLevel)
         assertEquals(0, report.violationCount)
     }
 
     @Test
-    fun `no explicit max-level is untouched and unreported`() {
+    @DisplayName("no explicit max-level is untouched and unreported")
+    fun noExplicitMaxLevelUntouched() {
         val (context, report) = context()
 
         val curve = loader.readCurve(section(maxLevel = null, requirements = listOf(100.0)), context)
 
-        assertEquals(2, (curve as LevelCurve.Requirements).maxLevel)
+        assertEquals(2, assertInstanceOf(LevelCurve.Requirements::class.java, curve).maxLevel)
         assertEquals(0, report.violationCount)
     }
 
     @Test
-    fun `a formula curve has no natural ceiling to clamp against`() {
+    @DisplayName("a formula curve has no natural ceiling to clamp against")
+    fun formulaCurveNoNaturalCeiling() {
         val (context, report) = context()
 
         val curve = loader.readCurve(
@@ -75,12 +81,13 @@ class LevellingLoaderTest {
             context
         )
 
-        assertEquals(500, (curve as LevelCurve.Formula).maxLevel)
+        assertEquals(500, assertInstanceOf(LevelCurve.Formula::class.java, curve).maxLevel)
         assertEquals(0, report.violationCount)
     }
 
     @Test
-    fun `neither a formula nor requirements yields no curve`() {
+    @DisplayName("neither a formula nor requirements yields no curve")
+    fun neitherFormulaNorRequirements() {
         val (context, _) = context()
 
         val curve = loader.readCurve(section(maxLevel = null, requirements = null), context)

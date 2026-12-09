@@ -1,12 +1,14 @@
 package com.exanthiax.ecominions.minions.model
 
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
 import kotlin.random.Random
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 
 class VanillaFishingTableTest {
     @Test
-    fun `ten thousand rolls stay near vanilla weights`() {
+    @DisplayName("ten thousand rolls stay near vanilla weights")
+    fun tenThousandRollsStayNear() {
         val random = Random(42)
         val rolls = (0 until 10_000).map { VanillaFishingTable.roll(random).type }
 

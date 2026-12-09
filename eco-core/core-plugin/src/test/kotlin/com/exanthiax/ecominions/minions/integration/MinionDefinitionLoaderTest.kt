@@ -15,6 +15,7 @@ import org.bukkit.Material
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ConfigViolation
@@ -47,7 +48,8 @@ class MinionDefinitionLoaderTest {
     }
 
     @Test
-    fun `rejects an unknown type and lists what would have worked`() {
+    @DisplayName("rejects an unknown type and lists what would have worked")
+    fun rejectsUnknownTypeListsWhat() {
         val messages = mutableListOf<String>()
 
         assertNull(load(type = "wizard", context = context(messages = messages)))
@@ -58,7 +60,8 @@ class MinionDefinitionLoaderTest {
     }
 
     @Test
-    fun `rejects a woodcutter aimed at something that is not a tree`() {
+    @DisplayName("rejects a woodcutter aimed at something that is not a tree")
+    fun rejectsWoodcutterAimedAt() {
         val messages = mutableListOf<String>()
 
         val loaded = load(
@@ -76,8 +79,13 @@ class MinionDefinitionLoaderTest {
     }
 
     @Test
-    fun `rejects a woodcutter whose target has a plant but no leaves`() {
-        val oak = MinionBlock.regenDefault("oak", "OAK_LOG", FakeBlockLookup.testable(Material.OAK_LOG))
+    @DisplayName("rejects a woodcutter whose target has a plant but no leaves")
+    fun rejectsWoodcutterWhoseTarget() {
+        val oak = MinionBlock.regenDefault(
+            id = "oak",
+            lookup = "OAK_LOG",
+            block = FakeBlockLookup.testable(Material.OAK_LOG)
+        )
             .copy(plant = FakeBlockLookup.testable(Material.OAK_SAPLING))
 
         val loaded = load(
@@ -103,8 +111,13 @@ class MinionDefinitionLoaderTest {
      * this asserts on the violation rather than on the returned definition.
      */
     @Test
-    fun `resolves a block definition by its block id, not its file name`() {
-        val oak = MinionBlock.regenDefault("oak", "OAK_LOG", FakeBlockLookup.testable(Material.OAK_LOG))
+    @DisplayName("resolves a block definition by its block id, not its file name")
+    fun resolvesBlockDefinitionBlockId() {
+        val oak = MinionBlock.regenDefault(
+            id = "oak",
+            lookup = "OAK_LOG",
+            block = FakeBlockLookup.testable(Material.OAK_LOG)
+        )
             .copy(
                 plant = FakeBlockLookup.testable(Material.OAK_SAPLING),
                 leaves = FakeBlockLookup.testable(Material.OAK_LEAVES)
@@ -171,18 +184,21 @@ class MinionDefinitionLoaderTest {
     )
 
     @Test
-    fun `floor-offset overrides the type default`() {
+    @DisplayName("floor-offset overrides the type default")
+    fun floorOffsetOverridesType() {
         assertEquals(-1, MinionDefinitionLoader.floorOffset("-1", MinionType.FARMER, context()))
     }
 
     @Test
-    fun `no floor-offset uses the type default`() {
+    @DisplayName("no floor-offset uses the type default")
+    fun noFloorOffsetUsesTypeDefault() {
         assertEquals(0, MinionDefinitionLoader.floorOffset(null, MinionType.FARMER, context()))
         assertEquals(-1, MinionDefinitionLoader.floorOffset("  ", MinionType.MINER, context()))
     }
 
     @Test
-    fun `a floor-offset that is not a whole number is reported and ignored`() {
+    @DisplayName("a floor-offset that is not a whole number is reported and ignored")
+    fun floorOffsetNotWholeNumber() {
         val violations = mutableListOf<String>()
 
         assertEquals(0, MinionDefinitionLoader.floorOffset("abc", MinionType.WOODCUTTER, context(violations)))
@@ -273,7 +289,8 @@ class MinionDefinitionLoaderTest {
     }
 
     @Test
-    fun `a collector needs no target blocks`() {
+    @DisplayName("a collector needs no target blocks")
+    fun collectorNeedsNoTargetBlocks() {
         val violations = mutableListOf<String>()
 
         runCatching { load(type = "collector", context = context(violations)) }
@@ -282,7 +299,8 @@ class MinionDefinitionLoaderTest {
     }
 
     @Test
-    fun `target blocks on a collector are reported as unused`() {
+    @DisplayName("target blocks on a collector are reported as unused")
+    fun targetBlocksCollectorReported() {
         val messages = mutableListOf<String>()
 
         runCatching {

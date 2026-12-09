@@ -7,6 +7,7 @@ import com.exanthiax.ecominions.testsupport.FakeIsland
 import com.exanthiax.ecominions.testsupport.FakeIslandProvider
 import io.mockk.every
 import io.mockk.mockk
+import java.util.UUID
 import org.bukkit.Location
 import org.bukkit.World
 import org.bukkit.entity.Player
@@ -14,8 +15,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class IslandRegistryTest {
     private val warnings = mutableListOf<String>()
@@ -31,9 +32,14 @@ class IslandRegistryTest {
     }
 
     @Test
-    fun `the first provider to claim a location wins`() {
-        val first = FakeIslandProvider("first").apply { claim(FakeIsland("first", "a", owner), location) }
-        val second = FakeIslandProvider("second").apply { claim(FakeIsland("second", "b", owner), location) }
+    @DisplayName("the first provider to claim a location wins")
+    fun firstProviderClaimLocationWins() {
+        val first = FakeIslandProvider("first").apply {
+            claim(FakeIsland(provider = "first", id = "a", owner = owner), location)
+        }
+        val second = FakeIslandProvider("second").apply {
+            claim(FakeIsland(provider = "second", id = "b", owner = owner), location)
+        }
         registry.register(first)
         registry.register(second)
 
@@ -41,7 +47,8 @@ class IslandRegistryTest {
     }
 
     @Test
-    fun `a provider that throws counts as no island`() {
+    @DisplayName("a provider that throws counts as no island")
+    fun providerThrowsCountsNoIsland() {
         val failing = mockk<IslandProvider> {
             every { id } returns "failing"
             every { islandAt(any()) } throws IllegalStateException("island deleted")
@@ -55,32 +62,39 @@ class IslandRegistryTest {
     }
 
     @Test
-    fun `a throwing provider does not hide a later one`() {
+    @DisplayName("a throwing provider does not hide a later one")
+    fun throwingProviderNotHideLater() {
         val failing = mockk<IslandProvider> {
             every { id } returns "failing"
             every { islandAt(any()) } throws IllegalStateException("boom")
         }
         registry.register(failing)
-        registry.register(FakeIslandProvider("good").apply { claim(FakeIsland("good", "a", owner), location) })
+        registry.register(FakeIslandProvider("good").apply {
+            claim(FakeIsland(provider = "good", id = "a", owner = owner), location)
+        })
 
         assertEquals("good", registry.islandAt(location)?.provider)
     }
 
     @Test
-    fun `islandsOf skips a provider that throws`() {
+    @DisplayName("islandsOf skips a provider that throws")
+    fun islandsOfSkipsProviderThrows() {
         val failing = mockk<IslandProvider> {
             every { id } returns "failing"
             every { islandsOf(any()) } throws IllegalStateException("boom")
         }
         registry.register(failing)
-        registry.register(FakeIslandProvider("good").apply { claim(FakeIsland("good", "a", owner), location) })
+        registry.register(FakeIslandProvider("good").apply {
+            claim(FakeIsland(provider = "good", id = "a", owner = owner), location)
+        })
 
         assertEquals(listOf("a"), registry.islandsOf(owner).map { it.id })
         assertEquals(1, warnings.size)
     }
 
     @Test
-    fun `registering the same id replaces the old provider`() {
+    @DisplayName("registering the same id replaces the old provider")
+    fun registeringSameIdReplacesOld() {
         registry.register(FakeIslandProvider("same"))
         val replacement = FakeIslandProvider("same")
         registry.register(replacement)
@@ -89,7 +103,8 @@ class IslandRegistryTest {
     }
 
     @Test
-    fun `unregister removes the provider`() {
+    @DisplayName("unregister removes the provider")
+    fun unregisterRemovesProvider() {
         registry.register(FakeIslandProvider("gone"))
         registry.unregister("gone")
 
@@ -97,7 +112,8 @@ class IslandRegistryTest {
     }
 
     @Test
-    fun `a provider that throws a linkage error counts as no island`() {
+    @DisplayName("a provider that throws a linkage error counts as no island")
+    fun providerThrowsLinkageError() {
         val failing = mockk<IslandProvider> {
             every { id } returns "failing"
             every { islandAt(any()) } throws NoClassDefFoundError()
@@ -109,7 +125,8 @@ class IslandRegistryTest {
     }
 
     @Test
-    fun `an island that throws denies and has no members`() {
+    @DisplayName("an island that throws denies and has no members")
+    fun islandThrowsDeniesNoMembers() {
         val broken = mockk<MinionIsland> {
             every { provider } returns "broken"
             every { id } returns "a"

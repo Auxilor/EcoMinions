@@ -21,8 +21,8 @@ object ConditionMinionLevelAbove : Condition<NoCompileData>("minion_level_above"
 
     override val arguments = arguments {
         require(
-            "level",
-            "You must specify the level!",
+            name = "level",
+            message = "You must specify the level!",
             description = "The minimum minion level.",
             type = ArgType.EXPRESSION
         )

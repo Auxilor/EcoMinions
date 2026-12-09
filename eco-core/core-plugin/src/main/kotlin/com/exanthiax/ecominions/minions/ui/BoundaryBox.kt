@@ -14,9 +14,9 @@ object BoundaryBox {
 
     /** @return One point per [SPACING] blocks along the box's twelve edges, corners included once. */
     fun edges(radius: Int, height: Int, floorOffset: Int): List<Vector> {
-        val xs = samples(-radius.toDouble(), (radius + 1).toDouble())
-        val ys = samples(floorOffset.toDouble(), (floorOffset + height).toDouble())
-        val zs = samples(-radius.toDouble(), (radius + 1).toDouble())
+        val xs = samples(from = -radius.toDouble(), to = (radius + 1).toDouble())
+        val ys = samples(from = floorOffset.toDouble(), to = (floorOffset + height).toDouble())
+        val zs = samples(from = -radius.toDouble(), to = (radius + 1).toDouble())
 
         if (xs.size * ys.size * zs.size > MAX_VOLUME_SAMPLES) {
             return emptyList()
@@ -35,7 +35,7 @@ object BoundaryBox {
         return points.toList()
     }
 
-    /** A point is on an edge when it is at the extreme of at least two axes. */
+    // A point is on an edge when it is at the extreme of at least two axes.
     private fun onEdge(
         x: Double,
         xs: List<Double>,
@@ -54,7 +54,7 @@ object BoundaryBox {
     private fun isExtreme(value: Double, axis: List<Double>): Boolean =
         value == axis.first() || value == axis.last()
 
-    /** Inclusive of both ends, so the far face always lands on the box edge. */
+    // Inclusive of both ends, so the far face always lands on the box edge.
     private fun samples(from: Double, to: Double): List<Double> {
         val result = mutableListOf(from)
         var next = from + SPACING
@@ -68,9 +68,7 @@ object BoundaryBox {
 
     private const val SPACING = 1.0
 
-    /**
-     * Guards against a heavily upgraded radius turning one draw into thousands of
-     * particles. Comfortably above the largest box any shipped type produces.
-     */
+    // Guards against a heavily upgraded radius turning one draw into thousands of
+    // particles. Comfortably above the largest box any shipped type produces.
     private const val MAX_VOLUME_SAMPLES = 8000
 }

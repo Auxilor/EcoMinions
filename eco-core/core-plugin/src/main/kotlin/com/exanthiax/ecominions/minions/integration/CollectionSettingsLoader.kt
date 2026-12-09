@@ -12,8 +12,12 @@ class CollectionSettingsLoader(
     fun load(config: Config, context: LoadContext): CollectionSettings =
         CollectionSettings(
             targetItems = config.getStrings("target-items").filter { it.isNotBlank() }.mapNotNull { id ->
-                items.lookup(id) ?: context.invalid("target-items", id, "an item or custom item id")
+                items.lookup(id) ?: context.invalid(
+                    param = "target-items",
+                    value = id,
+                    expected = "an item or custom item id"
+                )
             },
-            collectExperience = config.getBoolOrNull("collect-xp") ?: true
+            collectExperience = config.getBoolOrNull("collect-xp") != false
         )
 }

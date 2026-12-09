@@ -3,19 +3,22 @@ package com.exanthiax.ecominions.libreforge.triggers
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class TriggerGroupMinionStaticTest {
 
     @Test
-    fun `a plain integer creates a fixed-interval trigger`() {
+    @DisplayName("a plain integer creates a fixed-interval trigger")
+    fun plainIntegerCreatesFixed() {
         val trigger = TriggerGroupMinionStatic.create("200")
 
         assertEquals("minion_static_200", trigger?.id)
     }
 
     @Test
-    fun `the same interval string returns the same trigger instance`() {
+    @DisplayName("the same interval string returns the same trigger instance")
+    fun sameIntervalStringReturnsSame() {
         val first = TriggerGroupMinionStatic.create("50")
         val second = TriggerGroupMinionStatic.create("50")
 
@@ -23,14 +26,16 @@ class TriggerGroupMinionStaticTest {
     }
 
     @Test
-    fun `a non-integer value is treated as an expression, not rejected`() {
+    @DisplayName("a non-integer value is treated as an expression, not rejected")
+    fun nonIntegerValueTreated() {
         val trigger = TriggerGroupMinionStatic.create("20 * 3")
 
         assertEquals("minion_static_20 * 3", trigger?.id)
     }
 
     @Test
-    fun `a non-positive fixed interval is rejected`() {
+    @DisplayName("a non-positive fixed interval is rejected")
+    fun nonPositiveFixedInterval() {
         assertNull(TriggerGroupMinionStatic.create("0"))
         assertNull(TriggerGroupMinionStatic.create("-5"))
     }
@@ -43,7 +48,8 @@ class TriggerGroupMinionStaticTest {
     // uses an interval no other test registers, and checks membership rather than an exact set
     // (dueFixed may also carry fixed-interval triggers other tests created).
     @Test
-    fun `dueFixed only returns triggers whose interval divides the tick evenly`() {
+    @DisplayName("dueFixed only returns triggers whose interval divides the tick evenly")
+    fun dueFixedOnlyReturnsTriggers() {
         val hundred = TriggerGroupMinionStatic.create("101")
         val sixty = TriggerGroupMinionStatic.create("61")
 

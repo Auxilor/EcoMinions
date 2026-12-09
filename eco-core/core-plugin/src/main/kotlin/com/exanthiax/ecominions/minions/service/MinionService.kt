@@ -80,9 +80,9 @@ class MinionService(
 
     /** Unregisters a minion that is leaving the world for good, so its owner no longer counts it. */
     fun retire(minion: Minion) {
-        minion.state.owner?.let {
-            placed.remove(it, minion.uuid)
-            onPlacedChanged(it)
+        minion.state.owner?.let { previous ->
+            placed.remove(owner = previous, minion = minion.uuid)
+            onPlacedChanged(previous)
         }
         onRetire(minion)
         unregister(minion)
@@ -106,15 +106,15 @@ class MinionService(
 
     /** Moves [minion] to [owner], or makes it unowned, keeping the owner index in step. */
     fun changeOwner(minion: Minion, owner: UUID?) {
-        minion.state.owner?.let {
-            byOwner[it]?.remove(minion.uuid)
-            placed.remove(it, minion.uuid)
-            onPlacedChanged(it)
+        minion.state.owner?.let { previous ->
+            byOwner[previous]?.remove(minion.uuid)
+            placed.remove(owner = previous, minion = minion.uuid)
+            onPlacedChanged(previous)
         }
-        owner?.let {
-            byOwner.computeIfAbsent(it) { ConcurrentHashMap.newKeySet() }.add(minion.uuid)
-            placed.add(it, minion.uuid, minion.state.definition.id)
-            onPlacedChanged(it)
+        owner?.let { ownerId ->
+            byOwner.computeIfAbsent(ownerId) { ConcurrentHashMap.newKeySet() }.add(minion.uuid)
+            placed.add(owner = ownerId, minion = minion.uuid, typeId = minion.state.definition.id)
+            onPlacedChanged(ownerId)
         }
         updateState(minion, minion.state.copy(owner = owner))
 
@@ -229,9 +229,11 @@ class MinionService(
 
     /** @return The minion backed by [stand], loading it if it is not live yet. */
     fun hydrate(stand: ArmorStand): Minion? {
-        getByEntity(stand)?.let { return it }
+        return getByEntity(stand)
+            ?: repository.read(stand.persistentDataContainer)?.let { state -> hydrate(stand, state) }
+    }
 
-        val state = repository.read(stand.persistentDataContainer) ?: return null
+    private fun hydrate(stand: ArmorStand, state: MinionState): Minion {
         val minion = factory.create(state.copy(uuid = state.uuid ?: stand.uniqueId), stand)
         minion.mining.seeded += repository.readSeeded(stand)
 

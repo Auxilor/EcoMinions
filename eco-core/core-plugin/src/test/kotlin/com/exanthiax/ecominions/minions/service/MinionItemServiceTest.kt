@@ -17,6 +17,7 @@ import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.PlayerInventory
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.game.entity.player.giveOrDrop
 
@@ -39,7 +40,9 @@ class MinionItemServiceTest {
         every { contents } answers { slots.copyOf() }
         every { addItem(*anyVararg()) } returns hashMapOf()
     }
-    private val player = mockk<Player>(relaxed = true) { every { inventory } returns this@MinionItemServiceTest.inventory }
+    private val player = mockk<Player>(relaxed = true) {
+        every { inventory } returns this@MinionItemServiceTest.inventory
+    }
 
     init {
         mockkStatic("wiki.ecohub.game.entity.player.PlayerItemsKt")
@@ -47,7 +50,8 @@ class MinionItemServiceTest {
     }
 
     @Test
-    fun `giving builds the listener's level and amount`() {
+    @DisplayName("giving builds the listener's level and amount")
+    fun givingBuildsListenerLevel() {
         val events = RecordingEventDispatcher { event ->
             (event as? MinionGiveEvent)?.apply {
                 level = 4
@@ -62,7 +66,8 @@ class MinionItemServiceTest {
     }
 
     @Test
-    fun `a cancelled give builds nothing`() {
+    @DisplayName("a cancelled give builds nothing")
+    fun cancelledGiveBuildsNothing() {
         val given = MinionItemService(itemFactory, RecordingEventDispatcher(allow = false)).give(player, type, 1, 1)
 
         assertEquals(0, given)
@@ -70,7 +75,8 @@ class MinionItemServiceTest {
     }
 
     @Test
-    fun `taking removes only minion items, up to the amount`() {
+    @DisplayName("taking removes only minion items, up to the amount")
+    fun takingRemovesOnlyMinionItemsUp() {
         slots[0] = ItemStack(Material.PLAYER_HEAD, 2)
         slots[1] = ItemStack(Material.STONE, 5)
         slots[2] = ItemStack(Material.PLAYER_HEAD, 3)
@@ -84,7 +90,8 @@ class MinionItemServiceTest {
     }
 
     @Test
-    fun `a listener can lower how many are taken`() {
+    @DisplayName("a listener can lower how many are taken")
+    fun listenerCanLowerHowManyTaken() {
         slots[0] = ItemStack(Material.PLAYER_HEAD, 5)
         val events = RecordingEventDispatcher { (it as? MinionTakeEvent)?.amount = 2 }
 
@@ -95,7 +102,8 @@ class MinionItemServiceTest {
     }
 
     @Test
-    fun `counting sums every minion stack`() {
+    @DisplayName("counting sums every minion stack")
+    fun countingSumsEveryMinionStack() {
         slots[0] = ItemStack(Material.PLAYER_HEAD, 2)
         slots[3] = ItemStack(Material.PLAYER_HEAD, 6)
 

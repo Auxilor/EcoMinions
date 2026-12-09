@@ -49,7 +49,7 @@ class MinionItemService(
             if (!isOfType(stack, type)) {
                 continue
             }
-            val taken = minOf(stack.amount, remaining)
+            val taken = minOf(a = stack.amount, b = remaining)
             remaining -= taken
             if (taken >= stack.amount) {
                 inventory.setItem(slot, null)
@@ -68,5 +68,5 @@ class MinionItemService(
         }
 
     private fun isOfType(stack: ItemStack, type: MinionDefinition): Boolean =
-        itemFactory.read(stack)?.definition?.id == type.id
+        itemFactory.read(stack)?.run { definition.id } == type.id
 }

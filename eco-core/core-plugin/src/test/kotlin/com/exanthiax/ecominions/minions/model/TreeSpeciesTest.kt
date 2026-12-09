@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 /**
@@ -20,21 +21,23 @@ import org.junit.jupiter.api.Test
  */
 class TreeSpeciesTest {
 
-    /** Every tree [VanillaBlockDefaults] knows, taken from the source of truth rather than retyped. */
+    // Every tree [VanillaBlockDefaults] knows, taken from the source of truth rather than retyped.
     private val vanillaTrees: List<String> =
         VanillaBlockDefaults(everyBlockResolves()).all()
             .filter { it.plant != null && it.leaves != null }
             .map { it.id }
 
     @Test
-    fun `every vanilla tree species has its own shape`() {
+    @DisplayName("every vanilla tree species has its own shape")
+    fun everyVanillaTreeSpeciesOwn() {
         val missing = vanillaTrees.filterNot { TreeShape.forSpecies(it) != null }
 
         assertTrue(missing.isEmpty(), "these species would silently grow the generic shape: $missing")
     }
 
     @Test
-    fun `the species are not all the same tree`() {
+    @DisplayName("the species are not all the same tree")
+    fun speciesNotAllSameTree() {
         assertTrue(
             TreeShape.SPECIES.values.toSet().size > 1,
             "every species resolves to one shape - this is the empty-species-map bug"
@@ -42,7 +45,8 @@ class TreeSpeciesTest {
     }
 
     @Test
-    fun `no species grows a trunk its own minion cannot reach`() {
+    @DisplayName("no species grows a trunk its own minion cannot reach")
+    fun noSpeciesGrowsTrunkOwnMinion() {
         for ((id, shape) in TreeShape.SPECIES) {
             assertTrue(
                 shape.trunk <= TreeShape.MAX_REACHABLE_TRUNK,
@@ -57,7 +61,8 @@ class TreeSpeciesTest {
     }
 
     @Test
-    fun `an unknown species has no shape, so the caller falls back`() {
+    @DisplayName("an unknown species has no shape, so the caller falls back")
+    fun unknownSpeciesNoShapeSoCaller() {
         assertNull(TreeShape.forSpecies("ebony"))
     }
 
@@ -72,7 +77,8 @@ class TreeSpeciesTest {
     }
 
     @Test
-    fun `every shape places at least one log and one leaf`() {
+    @DisplayName("every shape places at least one log and one leaf")
+    fun everyShapePlacesAtLeastOneLog() {
         for ((id, shape) in TreeShape.SPECIES) {
             val blocks = shape.blocks()
             assertNotNull(blocks.firstOrNull { it.kind == TreeBlock.Kind.LOG }, "'$id' has no trunk")
@@ -80,7 +86,7 @@ class TreeSpeciesTest {
         }
     }
 
-    /** A lookup that resolves anything, so the defaults table is fully populated. */
+    // A lookup that resolves anything, so the defaults table is fully populated.
     private fun everyBlockResolves() = object : BlockLookup {
         override fun lookup(id: String) = FakeBlockLookup.testable(Material.STONE)
     }

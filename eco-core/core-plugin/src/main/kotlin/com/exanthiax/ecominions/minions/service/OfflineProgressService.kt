@@ -23,6 +23,7 @@ class OfflineProgressService(
     private val activityOf: (MinionType) -> MinionActivity
 ) {
     /**
+     * @param minion The minion to credit.
      * @param idleSince When the minion went idle.
      * @param now The current wall-clock time.
      */
@@ -43,13 +44,13 @@ class OfflineProgressService(
             fuelRemainingMillis = minion.burningFuelRemainingMillis,
             fueledCycleTicks = fueledCycleTicksOf(minion)
         ) {
-            val cycle = activity.offlineCycle(minion) ?: return@simulate false
-            if (room.store(cycle.drops).isNotEmpty()) {
-                return@simulate false
+            val cycle = activity.offlineCycle(minion)
+            val stored = cycle != null && room.store(cycle.drops).isEmpty()
+            if (stored) {
+                accumulated += cycle.drops
+                earned += cycle.experience
             }
-            accumulated += cycle.drops
-            earned += cycle.experience
-            true
+            stored
         }
 
         val event = MinionOfflineProgressEvent(minion, now - idleSince, accumulated)
@@ -63,24 +64,20 @@ class OfflineProgressService(
             (minion.burningFuelRemainingMillis - result.fuelMillisConsumed).coerceAtLeast(0L)
     }
 
-    /**
-     * Fuel speed is read against the frozen remainder, so a minion that still has
-     * fuel when it went idle mines at the fuelled rate for as long as it lasts.
-     */
+    // Fuel speed is read against the frozen remainder, so a minion that still has
+    // fuel when it went idle mines at the fuelled rate for as long as it lasts.
     private fun fueledCycleTicksOf(minion: Minion): Int {
         val fuel = minion.burningFuelId?.let { fuels.getById(it) } ?: return minion.stats.cycleTicks
         return (fuel.applyTo(minion.stats.speedTicks) + minion.stats.efficiencyTicks).coerceAtLeast(1)
     }
 
-    /**
-     * Runs the whole window's drops through one trigger dispatch.
-     *
-     * One dispatch rather than one per cycle: the walk can credit up to
-     * [OfflineProgress.MAX_SIMULATED_CYCLES] cycles on the login tick, and drop
-     * effects are per-ItemStack modifiers, so they compose correctly over a batch.
-     * The visible trade is that `chance:` rolls once per window - acceptable on a
-     * path that is already scaled by offline-efficiency.
-     */
+    // Runs the whole window's drops through one trigger dispatch.
+    //
+    // One dispatch rather than one per cycle: the walk can credit up to
+    // [OfflineProgress.MAX_SIMULATED_CYCLES] cycles on the login tick, and drop
+    // effects are per-ItemStack modifiers, so they compose correctly over a batch.
+    // The visible trade is that `chance:` rolls once per window - acceptable on a
+    // path that is already scaled by offline-efficiency.
     private fun creditDrops(minion: Minion, drops: List<ItemStack>): Int {
         if (drops.isEmpty()) {
             return 0

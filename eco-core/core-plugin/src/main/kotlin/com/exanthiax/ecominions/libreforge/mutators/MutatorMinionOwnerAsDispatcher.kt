@@ -31,9 +31,7 @@ object MutatorMinionOwnerAsDispatcher : Mutator<NoCompileData>("minion_owner_as_
     }
 
     override fun mutate(data: TriggerData, config: Config, compileData: NoCompileData): TriggerData {
-        val minion = data.dispatcher.get<Minion>() ?: return data
-        val owner = minion.ownerPlayer() ?: return data
-
-        return data.copy(dispatcher = owner.toDispatcher(), player = owner)
+        val owner = data.dispatcher.get<Minion>()?.ownerPlayer()
+        return owner?.let { data.copy(dispatcher = it.toDispatcher(), player = it) } ?: data
     }
 }

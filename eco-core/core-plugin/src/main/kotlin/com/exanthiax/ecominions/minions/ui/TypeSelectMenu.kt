@@ -101,11 +101,11 @@ class TypeSelectMenu(
         return slot(item) {
             onLeftClick { event, _ ->
                 event.whoClicked.closeInventory()
-                if (!player.hasPermission(GIVE_PERMISSION)) {
+                if (player.hasPermission(GIVE_PERMISSION)) {
+                    items.give(player, type, 1, 1)
+                } else {
                     player.sendMessage(messages.line("messages.no-permission"))
-                    return@onLeftClick
                 }
-                items.give(player, type, 1, 1)
             }
         }
     }

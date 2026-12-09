@@ -22,6 +22,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.game.block.lookup.TestableBlock
 
@@ -36,27 +37,31 @@ class RegenServiceTest {
 
     /** The static mock is global, so it must not outlive this class. */
     @AfterEach
-    fun releaseBlockData() = unmockkStatic(Bukkit::class)
+    fun releaseBlockData() {
+        unmockkStatic(Bukkit::class)
+    }
 
     /** Bedrock read as a bug report; the marker is the stone the minion works in. */
     @Test
-    fun `marks a broken block with the regen marker`() {
+    @DisplayName("marks a broken block with the regen marker")
+    fun marksBrokenBlockRegenMarker() {
         val world = FakeWorld()
         val minion = minion(world)
 
-        service(showMarker = true).queue(minion, world.blockAt(1, 0, 0), null, Material.COAL_ORE, now = 0L)
+        service(showMarker = true).queue(minion, world.blockAt(x = 1, y = 0, z = 0), null, Material.COAL_ORE, now = 0L)
 
-        assertEquals(RegenService.MARKER_BLOCK, world.typeAt(1, 0, 0))
+        assertEquals(RegenService.MARKER_BLOCK, world.typeAt(x = 1, y = 0, z = 0))
     }
 
     @Test
-    fun `leaves a hole when the marker is turned off`() {
+    @DisplayName("leaves a hole when the marker is turned off")
+    fun leavesHoleMarkerTurnedOff() {
         val world = FakeWorld()
         val minion = minion(world)
 
-        service(showMarker = false).queue(minion, world.blockAt(1, 0, 0), null, Material.COAL_ORE, now = 0L)
+        service(showMarker = false).queue(minion, world.blockAt(x = 1, y = 0, z = 0), null, Material.COAL_ORE, now = 0L)
 
-        assertEquals(Material.AIR, world.typeAt(1, 0, 0))
+        assertEquals(Material.AIR, world.typeAt(x = 1, y = 0, z = 0))
     }
 
     /** A custom block is drawn with a vanilla state, so its material alone would put back the wrong block. */
@@ -68,7 +73,7 @@ class RegenServiceTest {
         val definition = MinionBlock.regenDefault(id = "ruby_ore", lookup = "ecoitems:ruby_ore", block = custom)
         val service = service(showMarker = true)
 
-        service.queue(minion, world.blockAt(1, 0, 0), definition, Material.NOTE_BLOCK, now = 0L)
+        service.queue(minion, world.blockAt(x = 1, y = 0, z = 0), definition, Material.NOTE_BLOCK, now = 0L)
         service.process(minion, now = 60L)
 
         verify { custom.place(any()) }
@@ -81,7 +86,9 @@ class RegenServiceTest {
         val crop = mockk<Ageable>(relaxed = true) { every { maximumAge } returns 7 }
         every { Bukkit.createBlockData(Material.WHEAT) } returns crop
         val block = mockk<Block>(relaxed = true)
-        every { block.location } returns mockk<Location>(relaxed = true) { every { this@mockk.block } returns block }
+        every { block.location } returns mockk<Location>(relaxed = true).also { mock ->
+            every { mock.block } returns block
+        }
         val minion = minion(FakeWorld())
         val definition = MinionBlock.regenDefault(id = "wheat", lookup = "WHEAT", block = mockk<TestableBlock>())
             .copy(vanillaMaterial = Material.WHEAT)
@@ -102,9 +109,9 @@ class RegenServiceTest {
 
     private fun minion(world: FakeWorld): Minion = mockk<Minion>().also { minion ->
         every { minion.state } returns mockk {
-            every { this@mockk.definition } returns MinionDefinitionFixture.build()
+            every { definition } returns MinionDefinitionFixture.build()
         }
-        every { minion.stats } returns mockk { every { this@mockk.regenDelayTicks } returns 60 }
+        every { minion.stats } returns mockk { every { regenDelayTicks } returns 60 }
         every { minion.entity } returns world.stand()
         every { minion.mining } returns MiningState()
     }

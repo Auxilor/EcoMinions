@@ -41,18 +41,14 @@ class MiningTargetFinder(
         return candidates.randomOrNull()
     }
 
-    /** Crops must be ripe, and stacked plants are only cut at their base. */
+    // Crops must be ripe, and stacked plants are only cut at their base.
     private fun isMineableNow(block: Block, targets: TargetSet): Boolean {
         val data = block.blockData
-        if (data is Ageable && data.age < data.maximumAge) {
-            return false
-        }
-        if (targets.definitionFor(block)?.stackedColumn == true) {
-            val below = block.world.getBlockAt(block.x, block.y - 1, block.z)
-            if (below.type == block.type) {
-                return false
-            }
-        }
-        return true
+        val growing = data is Ageable && data.age < data.maximumAge
+        return !growing && !isStackedOnItself(block, targets)
     }
+
+    private fun isStackedOnItself(block: Block, targets: TargetSet): Boolean =
+        targets.definitionFor(block)?.stackedColumn == true &&
+            block.world.getBlockAt(block.x, block.y - 1, block.z).type == block.type
 }

@@ -87,19 +87,32 @@ class IridiumSkyblockIslandProvider(private val warn: (String) -> Unit) : Island
         private fun buildPermission(privilege: IslandPrivilege): Permission {
             val spec = when (privilege) {
                 IslandPrivilege.PLACE -> PermissionSpec(
-                    XMaterial.ARMOR_STAND, 37, "&9Place Minions", "&7Grant the ability to place minions.", MEMBER_RANK
+                    material = XMaterial.ARMOR_STAND,
+                    slot = 37,
+                    displayName = "&9Place Minions",
+                    description = "&7Grant the ability to place minions.",
+                    defaultRank = MEMBER_RANK
                 )
 
                 IslandPrivilege.USE -> PermissionSpec(
-                    XMaterial.CHEST, 38, "&9Use Minions", "&7Grant the ability to open and use minions.", MEMBER_RANK
+                    material = XMaterial.CHEST, slot = 38, displayName = "&9Use Minions", description = "&7Grant the " +
+                        "ability to open and use minions.", defaultRank = MEMBER_RANK
                 )
 
                 IslandPrivilege.PICKUP -> PermissionSpec(
-                    XMaterial.HOPPER, 39, "&9Pick Up Minions", "&7Grant the ability to pick up minions.", OWNER_ONLY_RANK
+                    material = XMaterial.HOPPER,
+                    slot = 39,
+                    displayName = "&9Pick Up Minions",
+                    description = "&7Grant the ability to pick up minions.",
+                    defaultRank = OWNER_ONLY_RANK
                 )
             }
             val lore = listOf(spec.description, "", "&9&lPermission", "%permission%")
-            return Permission(Item(spec.material, spec.slot, 1, spec.displayName, lore), PERMISSION_PAGE, spec.defaultRank)
+            return Permission(
+                Item(spec.material, spec.slot, 1, spec.displayName, lore),
+                PERMISSION_PAGE,
+                spec.defaultRank
+            )
         }
     }
 

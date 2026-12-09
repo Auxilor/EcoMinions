@@ -30,14 +30,16 @@ class MinionProtection(
             mining.protectedBlocks.clear()
             mining.protectionCheckedAt = now
         }
-        val builder = builderOf(minion) ?: return false
+        val builder = builderOf(minion)
+        return builder != null && cachedCanBuild(mining, builder, block)
+    }
+
+    private fun cachedCanBuild(mining: MiningState, builder: Player, block: Block): Boolean {
         if (mining.protectionBuilder != builder.uniqueId) {
             mining.protectedBlocks.clear()
             mining.protectionBuilder = builder.uniqueId
         }
-        val position = BlockPositions.pack(block.location)
-        mining.protectedBlocks[position]?.let { return it }
-        return canBuild(builder, block).also { mining.protectedBlocks[position] = it }
+        return mining.protectedBlocks.getOrPut(BlockPositions.pack(block.location)) { canBuild(builder, block) }
     }
 
     private companion object {

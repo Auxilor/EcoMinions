@@ -25,13 +25,11 @@ object TriggerGroupMinionStatic : TriggerGroup("minion_static") {
 
     override fun create(value: String): Trigger? {
         val interval = value.toIntOrNull()
-        if (interval != null) {
-            if (interval < 1) {
-                return null
-            }
-            return fixed.getOrPut(interval) { MinionStaticTrigger(interval) }
+        return when {
+            interval == null -> dynamic.getOrPut(value) { MinionDynamicStaticTrigger(value) }
+            interval < 1 -> null
+            else -> fixed.getOrPut(interval) { MinionStaticTrigger(interval) }
         }
-        return dynamic.getOrPut(value) { MinionDynamicStaticTrigger(value) }
     }
 
     /** Every registered `minion_static_*` trigger whose interval divides [tick] evenly. */

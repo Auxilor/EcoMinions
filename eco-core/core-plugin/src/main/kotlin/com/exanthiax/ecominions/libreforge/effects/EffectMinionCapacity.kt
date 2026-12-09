@@ -25,8 +25,8 @@ object EffectMinionCapacity : MinionStatEffect(
     )
     override val arguments = arguments {
         require(
-            "slots",
-            "You must specify slots!",
+            name = "slots",
+            message = "You must specify slots!",
             description = "How many storage slots to add, up to the minion's max-storage-slots.",
             type = ArgType.EXPRESSION,
             example = "%tier_value%"

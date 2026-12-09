@@ -60,7 +60,7 @@ class MinionHologram(
             messages.line("hologram.line-1", context),
             messages.line("hologram.line-2", context)
         )
-        generateSequence(3) { it + 1 }
+        generateSequence(FIRST_EXTRA_LINE) { it + 1 }
             .map { "hologram.line-$it" }
             .takeWhile { messages.has(it) }
             .forEach { lines += messages.line(it, context) }
@@ -77,7 +77,10 @@ class MinionHologram(
         return lines + listOfNotNull(status?.let { messages.line(it, context) })
     }
 
-    /** A reason with no lang line falls back to the original "No Blocks to Mine" text. */
+    // A reason with no lang line falls back to the original "No Blocks to Mine" text.
     private fun statusPath(minion: Minion): String =
         "hologram.${minion.blockedReason}".takeIf { messages.has(it) } ?: "hologram.no-target"
 }
+
+// Lines 1 and 2 are always shown; any numbered line after them is optional.
+private const val FIRST_EXTRA_LINE = 3

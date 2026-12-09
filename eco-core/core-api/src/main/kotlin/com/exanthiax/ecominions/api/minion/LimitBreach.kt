@@ -18,6 +18,7 @@ enum class LimitScope {
 /**
  * A limit a minion is over.
  *
+ * @property scope Which limit is over.
  * @property count How many minions are placed in [scope], idle ones included.
  * @property max The cap for [scope].
  */

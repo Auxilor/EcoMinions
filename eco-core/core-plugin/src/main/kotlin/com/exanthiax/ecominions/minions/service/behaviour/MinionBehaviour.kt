@@ -30,9 +30,12 @@ interface MinionBehaviour {
      * with. Implementations own what the block becomes: air, a regen entry, or
      * a replanted seedling.
      *
+     * @param minion The minion that broke [block].
+     * @param block The block that was broken.
      * @param definition What [block] is, or null if nothing defines it.
      * @param original The material the block was before it was broken, needed
      * because [block] has already been emptied of its drops.
+     * @param now The current tick.
      */
     fun onBlockBroken(minion: Minion, block: Block, definition: MinionBlock?, original: Material, now: Long)
 

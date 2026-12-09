@@ -37,24 +37,29 @@ class SeedingService(
             return false
         }
         val seeds = placement.seedBlocks
-        for (offset in seeds.indices) {
-            val index = (minion.mining.nextSeedIndex + offset) % seeds.size
+        val planted = seeds.indices.asSequence()
+            .map { offset -> (minion.mining.nextSeedIndex + offset) % seeds.size }
+            .firstNotNullOfOrNull { index ->
+                findSpot(
+                    minion = minion,
+                    seed = seeds[index],
+                    expectedSurface = placement.surfaceBlock
+                )?.let { spot -> index to spot }
+            }
+        if (planted != null) {
+            val (index, spot) = planted
             val seed = seeds[index]
-            val spot = findSpot(minion, seed, placement.surfaceBlock) ?: continue
             SeedSurface.prepare(SeedSurface.below(spot), placement.surfaceBlock)
             irrigate(minion, seed, spot)
             ripen(seed.place(spot.location))
             minion.mining.seeded += spot.location
             minion.mining.nextSeedIndex = index + 1
-            return true
         }
-        return false
+        return planted != null
     }
 
-    /**
-     * A seeded crop goes in fully grown, so it can be mined as soon as it is
-     * placed rather than sitting unripe in a freshly stocked area.
-     */
+    // A seeded crop goes in fully grown, so it can be mined as soon as it is
+    // placed rather than sitting unripe in a freshly stocked area.
     private fun ripen(block: Block) {
         val data = block.blockData
         if (data is Ageable && data.age < data.maximumAge) {
@@ -72,18 +77,18 @@ class SeedingService(
     fun isPending(minion: Minion): Boolean {
         val placement = minion.state.definition.placement
         return placement.selfSeed &&
-            placement.seedBlocks.any { findSpot(minion, it, placement.surfaceBlock) != null }
+            placement.seedBlocks.any { seed ->
+                findSpot(minion = minion, seed = seed, expectedSurface = placement.surfaceBlock) != null
+            }
     }
 
-    /**
-     * The nearest air block on ground [SeedSurface] accepts, never the minion's
-     * own column. Ground that already has its surface wins over ground that
-     * would have to be converted, so a prepared field is used before more of
-     * the area is dug up.
-     *
-     * The search is [MinionWorkArea], the same box the minion mines in: seeding
-     * above the box it can reach leaves ore stranded above the minion forever.
-     */
+    // The nearest air block on ground [SeedSurface] accepts, never the minion's
+    // own column. Ground that already has its surface wins over ground that
+    // would have to be converted, so a prepared field is used before more of
+    // the area is dug up.
+    //
+    // The search is [MinionWorkArea], the same box the minion mines in: seeding
+    // above the box it can reach leaves ore stranded above the minion forever.
     private fun findSpot(minion: Minion, seed: TestableBlock, expectedSurface: TestableBlock?): Block? {
         val radius = minion.stats.radius
         val center = minion.entity.location.block
@@ -102,8 +107,8 @@ class SeedingService(
                     if (!isSeedable(minion, candidate, seed, expectedSurface)) {
                         continue
                     }
-                    val distance = x * x + y * y + z * z +
-                        if (SeedSurface.isPrepared(SeedSurface.below(candidate), expectedSurface)) 0 else UNPREPARED_PENALTY
+                    val isPrepared = SeedSurface.isPrepared(SeedSurface.below(candidate), expectedSurface)
+                    val distance = x * x + y * y + z * z + if (isPrepared) 0 else UNPREPARED_PENALTY
                     if (distance < bestDistance) {
                         bestDistance = distance
                         best = candidate
@@ -114,34 +119,31 @@ class SeedingService(
         return best
     }
 
-    private fun isSeedable(minion: Minion, block: Block, seed: TestableBlock, expectedSurface: TestableBlock?): Boolean {
-        if (block.type != Material.AIR) {
-            return false
-        }
-        if (minion.mining.isAwaitingRegen(block)) {
-            return false
-        }
-        if (minion.mining.isAwaitingRegen(SeedSurface.below(block))) {
-            return false
-        }
+    private fun isSeedable(
+        minion: Minion,
+        block: Block,
+        seed: TestableBlock,
+        expectedSurface: TestableBlock?
+    ): Boolean {
         val definition = minion.state.definition
         val placement = definition.placement
         val below = SeedSurface.below(block)
-        return SeedSurface.accepts(below, expectedSurface, definition.targetBlocks) &&
+        return block.type == Material.AIR &&
+            !minion.mining.isAwaitingRegen(block) &&
+            !minion.mining.isAwaitingRegen(below) &&
+            SeedSurface.accepts(below, expectedSurface, definition.targetBlocks) &&
             survives(minion, seed, block, below, expectedSurface) &&
             canWork(minion, block) &&
             (SeedSurface.isPrepared(below, expectedSurface) || canWork(minion, below)) &&
-            PlantSpacing.isClear(minion, block, placement.spacing) {
-                definition.targetBlocks.matches(it) || placement.seedBlocks.any { seed -> seed.matches(it) }
+            PlantSpacing.isClear(minion, block, placement.spacing) { neighbour ->
+                definition.targetBlocks.matches(neighbour) || placement.seedBlocks.any { it.matches(neighbour) }
             }
     }
 
-    /**
-     * A vanilla seed only goes where it would stay, so a cactus is never set on
-     * grass or a mushroom in full light to pop off as an item. Ground still to be
-     * converted is judged once the surface is laid, so it is trusted here, as is
-     * a water plant that can be given water of its own.
-     */
+    // A vanilla seed only goes where it would stay, so a cactus is never set on
+    // grass or a mushroom in full light to pop off as an item. Ground still to be
+    // converted is judged once the surface is laid, so it is trusted here, as is
+    // a water plant that can be given water of its own.
     private fun survives(
         minion: Minion,
         seed: TestableBlock,
@@ -149,33 +151,28 @@ class SeedingService(
         below: Block,
         expectedSurface: TestableBlock?
     ): Boolean {
-        val material = (seed as? MaterialTestableBlock)?.getMaterial() ?: return true
-        if (!SeedSurface.isPrepared(below, expectedSurface)) {
-            return true
-        }
-        if (material.createBlockData().isSupported(block)) {
-            return true
-        }
-        return material in WATER_PLANTS && waterSpotFor(minion, below) != null
+        val material = (seed as? MaterialTestableBlock)?.getMaterial()
+        return material == null ||
+            !SeedSurface.isPrepared(below, expectedSurface) ||
+            material.createBlockData().isSupported(block) ||
+            material in WATER_PLANTS && waterSpotFor(minion, below) != null
     }
 
-    /** Lays a water source beside the ground of [spot] when [seed] needs one there. */
+    // Lays a water source beside the ground of [spot] when [seed] needs one there.
     private fun irrigate(minion: Minion, seed: TestableBlock, spot: Block) {
         val material = (seed as? MaterialTestableBlock)?.getMaterial() ?: return
         if (material !in WATER_PLANTS || material.createBlockData().isSupported(spot)) {
             return
         }
-        waterSpotFor(minion, SeedSurface.below(spot))?.let {
-            it.type = Material.WATER
-            minion.mining.seeded += it.location
+        waterSpotFor(minion, SeedSurface.below(spot))?.let { water ->
+            water.type = Material.WATER
+            minion.mining.seeded += water.location
         }
     }
 
-    /**
-     * Ground beside [ground] that can be turned into a water source without it
-     * spreading: walled in on every side, open above, and never under the minion,
-     * a plant, a tile entity or a block waiting on regen.
-     */
+    // Ground beside [ground] that can be turned into a water source without it
+    // spreading: walled in on every side, open above, and never under the minion,
+    // a plant, a tile entity or a block waiting on regen.
     private fun waterSpotFor(minion: Minion, ground: Block): Block? {
         val center = minion.entity.location.block
         val targets = minion.state.definition.targetBlocks

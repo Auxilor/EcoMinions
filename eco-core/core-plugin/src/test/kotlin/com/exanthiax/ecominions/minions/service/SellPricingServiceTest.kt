@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
 class SellPricingServiceTest {
@@ -37,21 +38,24 @@ class SellPricingServiceTest {
     )
 
     @Test
-    fun `a configured price wins and ignores the multiplier`() {
+    @DisplayName("a configured price wins and ignores the multiplier")
+    fun configuredPriceWinsIgnores() {
         val quote = service(multiplier = 10.0).quote(type, ItemStack(Material.COAL), amount = 3)
 
         assertEquals(SellPricingService.Quote.Configured(15.0), quote)
     }
 
     @Test
-    fun `a shop price is used when nothing is configured`() {
+    @DisplayName("a shop price is used when nothing is configured")
+    fun shopPriceUsedNothingConfigured() {
         val quote = service(shopUnitsFor = { 4 }).quote(type, ItemStack(Material.IRON_INGOT), amount = 2)
 
         assertEquals(SellPricingService.Quote.Shop(units = 2, multiplier = 1.0), quote)
     }
 
     @Test
-    fun `the multiplier applies to shop prices`() {
+    @DisplayName("the multiplier applies to shop prices")
+    fun multiplierAppliesShopPrices() {
         val quote = service(multiplier = 0.5, shopUnitsFor = { 4 })
             .quote(type, ItemStack(Material.IRON_INGOT), amount = 2)
 
@@ -59,7 +63,8 @@ class SellPricingServiceTest {
     }
 
     @Test
-    fun `disabling auto pricing falls back to unsellable`() {
+    @DisplayName("disabling auto pricing falls back to unsellable")
+    fun disablingAutoPricingFallsBack() {
         val quote = service(autoFromEcoShop = false, shopUnitsFor = { 4 })
             .quote(type, ItemStack(Material.IRON_INGOT), amount = 2)
 
@@ -67,22 +72,26 @@ class SellPricingServiceTest {
     }
 
     @Test
-    fun `a material with neither price is unsellable`() {
+    @DisplayName("a material with neither price is unsellable")
+    fun materialNeitherPriceUnsellable() {
         assertNull(service().quote(type, ItemStack(Material.IRON_INGOT), amount = 2))
     }
 
     @Test
-    fun `isSellable reports configured materials`() {
+    @DisplayName("isSellable reports configured materials")
+    fun isSellableReportsConfigured() {
         assertTrue(service().isSellable(type, ItemStack(Material.COAL)))
     }
 
     @Test
-    fun `isSellable reports shop backed materials`() {
+    @DisplayName("isSellable reports shop backed materials")
+    fun isSellableReportsShopBacked() {
         assertTrue(service(shopUnitsFor = { 4 }).isSellable(type, ItemStack(Material.IRON_INGOT)))
     }
 
     @Test
-    fun `isSellable rejects a material neither source prices`() {
+    @DisplayName("isSellable rejects a material neither source prices")
+    fun isSellableRejectsMaterial() {
         assertFalse(service().isSellable(type, ItemStack(Material.IRON_INGOT)))
     }
 }

@@ -2,13 +2,14 @@ package com.exanthiax.ecominions.minions.ui
 
 import com.exanthiax.ecominions.minions.model.ParticleSettings
 import io.mockk.mockk
+import kotlin.math.abs
 import org.bukkit.Location
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.game.particle.SpawnableParticle
-import kotlin.math.abs
 
 class ParticleEmitterTest {
 
@@ -17,7 +18,8 @@ class ParticleEmitterTest {
 
     /** eco spawns a whole batch on one point, so the spread has to be built here. */
     @Test
-    fun `every particle in the count is spawned individually`() {
+    @DisplayName("every particle in the count is spawned individually")
+    fun everyParticleCountSpawned() {
         val particle = RecordingParticle()
 
         emitter.emit(origin, layer(particle, count = 4, offset = 0.4))
@@ -27,7 +29,8 @@ class ParticleEmitterTest {
     }
 
     @Test
-    fun `particles are scattered within the layer's offset`() {
+    @DisplayName("particles are scattered within the layer's offset")
+    fun particlesScatteredWithinLayer() {
         val particle = RecordingParticle()
 
         emitter.emit(origin, layer(particle, count = 50, offset = 0.4))
@@ -43,7 +46,8 @@ class ParticleEmitterTest {
 
     /** A wireframe outline has to land exactly on its point, not near it. */
     @Test
-    fun `a zero offset spawns on the point itself`() {
+    @DisplayName("a zero offset spawns on the point itself")
+    fun zeroOffsetSpawnsPointItself() {
         val particle = RecordingParticle()
 
         emitter.emit(origin, layer(particle, count = 2, offset = 0.0))
@@ -52,7 +56,8 @@ class ParticleEmitterTest {
     }
 
     @Test
-    fun `emitting does not move the caller's location`() {
+    @DisplayName("emitting does not move the caller's location")
+    fun emittingNotMoveCallerLocation() {
         val particle = RecordingParticle()
 
         emitter.emit(origin, layer(particle, count = 5, offset = 0.4))
@@ -61,7 +66,8 @@ class ParticleEmitterTest {
     }
 
     @Test
-    fun `targeting a player spawns for that player alone`() {
+    @DisplayName("targeting a player spawns for that player alone")
+    fun targetingPlayerSpawnsPlayer() {
         val particle = RecordingParticle()
         val player = mockk<Player>()
 

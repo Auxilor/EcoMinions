@@ -21,19 +21,16 @@ class IslandLimits(
 ) {
     fun limitFor(island: MinionIsland): Int {
         val current = settings.value
-        if (!current.islandLimitsEnabled) {
-            return Int.MAX_VALUE
-        }
-        val owner = island.owner?.let(onlinePlayer) ?: return index.cachedLimit(island) ?: current.defaultIslandLimit
-        val limit = if (current.islandPermissionOverrides) {
-            owner.highestNumericalPermission(LIMIT_PREFIX, current.defaultIslandLimit.toDouble())
+        val owner = island.owner?.let(onlinePlayer)
+        return when {
+            !current.islandLimitsEnabled -> Int.MAX_VALUE
+            owner == null -> index.cachedLimit(island) ?: current.defaultIslandLimit
+            !current.islandPermissionOverrides -> current.defaultIslandLimit.also { index.cacheLimit(island, it) }
+            else -> owner.highestNumericalPermission(LIMIT_PREFIX, current.defaultIslandLimit.toDouble())
                 .toInt()
                 .coerceAtLeast(current.defaultIslandLimit)
-        } else {
-            current.defaultIslandLimit
+                .also { index.cacheLimit(island, it) }
         }
-        index.cacheLimit(island, limit)
-        return limit
     }
 
     fun isFull(island: MinionIsland): Boolean = index.count(island) >= limitFor(island)

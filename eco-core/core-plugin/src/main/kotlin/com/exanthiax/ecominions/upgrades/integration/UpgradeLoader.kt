@@ -20,7 +20,7 @@ class UpgradeLoader : ConfigLoader<Upgrade> {
     override fun load(id: String, config: Config, context: LoadContext): Upgrade? {
         val tiers = loadTiers(id, config, context)
         if (tiers.isEmpty()) {
-            context.violation("tiers", "no valid tiers - the upgrade could never be bought")
+            context.violation(param = "tiers", message = "no valid tiers - the upgrade could never be bought")
             return null
         }
 
@@ -40,15 +40,15 @@ class UpgradeLoader : ConfigLoader<Upgrade> {
         for (key in section.getKeys(false)) {
             val level = key.toIntOrNull()
             if (level == null) {
-                context.violation("tiers.$key", "tier keys must be whole numbers")
+                context.violation(param = "tiers.$key", message = "tier keys must be whole numbers")
                 continue
             }
             tiers[level] = readTier(
-                id,
-                level,
-                config,
-                section.getSubsection(key),
-                context.with("tiers.$key")
+                upgradeId = id,
+                level = level,
+                upgradeConfig = config,
+                tierConfig = section.getSubsection(key),
+                context = context.with("tiers.$key")
             )
         }
         return tiers
@@ -66,7 +66,7 @@ class UpgradeLoader : ConfigLoader<Upgrade> {
         return UpgradeTier(
             level = level,
             value = value,
-            statDelta = tierConfig.getStringOrNull("stat-delta") ?: "",
+            statDelta = tierConfig.getStringOrNull("stat-delta").orEmpty(),
             costs = readCosts(tierConfig, context),
             holder = compileHolder(upgradeId, level, upgradeConfig, tierConfig, context),
             buyConditions = Conditions.compile(
@@ -76,13 +76,11 @@ class UpgradeLoader : ConfigLoader<Upgrade> {
         )
     }
 
-    /**
-     * Compiles the upgrade's `effects:` block once per tier.
-     *
-     * A tier's own `effects:` block, if present, replaces the upgrade-level one
-     * entirely rather than merging - two half-specified blocks would be far harder
-     * for an admin to reason about than one that wins outright.
-     */
+    // Compiles the upgrade's `effects:` block once per tier.
+    //
+    // A tier's own `effects:` block, if present, replaces the upgrade-level one
+    // entirely rather than merging - two half-specified blocks would be far harder
+    // for an admin to reason about than one that wins outright.
     private fun compileHolder(
         upgradeId: String,
         level: Int,
@@ -93,7 +91,7 @@ class UpgradeLoader : ConfigLoader<Upgrade> {
         val effectConfigs = when {
             tierConfig.has("effects") -> tierConfig.getSubsections("effects")
             upgradeConfig.has("effects") -> upgradeConfig.getSubsections("effects")
-            else -> return null
+            else -> emptyList()
         }
 
         if (effectConfigs.isEmpty()) {
@@ -116,20 +114,26 @@ class UpgradeLoader : ConfigLoader<Upgrade> {
 
     private fun readCosts(config: Config, context: LoadContext): List<TierCost> =
         config.getSubsections("cost-options").mapNotNull { costConfig ->
-            if (!costConfig.has("display")) {
-                context.violation("cost-options", "every cost option needs a display")
-                return@mapNotNull null
+            val price = if (costConfig.has("display")) ConfiguredPrice.create(costConfig) else null
+            when {
+                !costConfig.has("display") -> {
+                    context.violation(param = "cost-options", message = "every cost option needs a display")
+                    null
+                }
+
+                price == null || price.price is PriceFree -> {
+                    context.violation(
+                        param = "cost-options",
+                        message = "could not read a price from '${costConfig.getStringOrNull("type").orEmpty()}' - " +
+                            "expected a registered price type such as coins, a material, or a currency id"
+                    )
+                    null
+                }
+
+                else -> {
+                    ConfiguredPriceCost(price)
+                }
             }
-            val price = ConfiguredPrice.create(costConfig)
-            if (price == null || price.price is PriceFree) {
-                context.violation(
-                    "cost-options",
-                    "could not read a price from '${costConfig.getStringOrNull("type")}' - " +
-                        "expected a registered price type such as coins, a material, or a currency id"
-                )
-                return@mapNotNull null
-            }
-            ConfiguredPriceCost(price)
         }
 
     private companion object {

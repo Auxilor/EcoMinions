@@ -2,13 +2,14 @@ package com.exanthiax.ecominions.minions.model
 
 import com.exanthiax.ecominions.levelling.model.LevellingSpec
 import com.exanthiax.ecominions.minions.MinionDefinitionFixture
+import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.modules.progression.LevelCurve
 import wiki.ecohub.rules.condition.ConditionList
-import java.util.UUID
 
 class MinionStateTest {
 
@@ -30,7 +31,8 @@ class MinionStateTest {
     }
 
     @Test
-    fun `level is one plus the sum of purchased tiers`() {
+    @DisplayName("level is one plus the sum of purchased tiers")
+    fun levelOnePlusSumPurchasedTiers() {
         val state = MinionState(definition = type)
             .withUpgrade("speed", 3)
             .withUpgrade("capacity", 2)
@@ -39,7 +41,8 @@ class MinionStateTest {
     }
 
     @Test
-    fun `buying a higher tier replaces the old one instead of stacking`() {
+    @DisplayName("buying a higher tier replaces the old one instead of stacking")
+    fun buyingHigherTierReplacesOldOne() {
         val state = MinionState(definition = type)
             .withUpgrade("speed", 1)
             .withUpgrade("speed", 4)
@@ -49,12 +52,14 @@ class MinionStateTest {
     }
 
     @Test
-    fun `an unbought upgrade reads as tier zero`() {
+    @DisplayName("an unbought upgrade reads as tier zero")
+    fun unboughtUpgradeReadsTierZero() {
         assertEquals(0, MinionState(definition = type).upgradeLevel("fortune"))
     }
 
     @Test
-    fun `states with equal contents are equal despite the byte array`() {
+    @DisplayName("states with equal contents are equal despite the byte array")
+    fun statesEqualContentsEqual() {
         val first = MinionState(definition = type, inventoryBytes = byteArrayOf(1, 2, 3))
         val second = MinionState(definition = type, inventoryBytes = byteArrayOf(1, 2, 3))
 
@@ -63,7 +68,8 @@ class MinionStateTest {
     }
 
     @Test
-    fun `buying an upgrade does not move the level of a levelling minion`() {
+    @DisplayName("buying an upgrade does not move the level of a levelling minion")
+    fun buyingUpgradeNotMoveLevel() {
         val state = MinionState(definition = levellingType, storedLevel = 2)
             .withUpgrade("speed", 3)
 
@@ -71,7 +77,8 @@ class MinionStateTest {
     }
 
     @Test
-    fun `a levelling minion carries its xp`() {
+    @DisplayName("a levelling minion carries its xp")
+    fun levellingMinionCarriesXp() {
         val state = MinionState(definition = levellingType).withXp(xp = 30.0, level = 2)
 
         assertEquals(30.0, state.xp)
@@ -79,26 +86,30 @@ class MinionStateTest {
     }
 
     @Test
-    fun `a level is clamped to the curve's maximum on read`() {
+    @DisplayName("a level is clamped to the curve's maximum on read")
+    fun levelClampedCurveMaximumRead() {
         val state = MinionState(definition = levellingType, storedLevel = 99)
 
         assertEquals(3, state.level)
     }
 
     @Test
-    fun `a non-levelling minion is never at max level`() {
+    @DisplayName("a non-levelling minion is never at max level")
+    fun nonLevellingMinionNeverAtMax() {
         assertFalse(MinionState(definition = type).isAtMaxLevel)
     }
 
     @Test
-    fun `stored experience is part of equality`() {
+    @DisplayName("stored experience is part of equality")
+    fun storedExperiencePartEquality() {
         val definition = MinionDefinitionFixture.build()
 
         assertNotEquals(MinionState(definition), MinionState(definition).withStoredExperience(3))
     }
 
     @Test
-    fun `withStoredExperience keeps everything else`() {
+    @DisplayName("withStoredExperience keeps everything else")
+    fun withStoredExperienceKeeps() {
         val owner = UUID.randomUUID()
         val state = MinionState(MinionDefinitionFixture.build(), owner = owner, xp = 4.0)
 

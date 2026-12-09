@@ -28,7 +28,7 @@ class MinionCustomItems(
                 key,
                 CustomItem(
                     key,
-                    { itemFactory.read(it)?.definition?.id == type.id },
+                    { itemFactory.read(it)?.run { definition.id } == type.id },
                     itemFactory.build(MinionState(definition = type))
                 )
             )

@@ -10,7 +10,7 @@ class UpgradePlaceholders : PlaceholderSource {
 
     override fun internalPlaceholders(): List<InternalPlaceholder> = listOf(
         InternalPlaceholder("upgrade_name") { it.get<Upgrade>(UPGRADE)?.name },
-        InternalPlaceholder("max_tier") { it.get<Upgrade>(UPGRADE)?.maxTier?.toString() },
+        InternalPlaceholder("max_tier") { it.get<Upgrade>(UPGRADE)?.run { maxTier.toString() } },
         InternalPlaceholder("delta") { it.get<UpgradeTier>(TIER)?.statDelta }
     )
 

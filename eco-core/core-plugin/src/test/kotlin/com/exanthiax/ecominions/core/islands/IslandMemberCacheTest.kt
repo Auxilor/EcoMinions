@@ -4,10 +4,11 @@ import com.exanthiax.ecominions.api.island.MinionIsland
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class IslandMemberCacheTest {
     private val ownerId: UUID = UUID.randomUUID()
@@ -17,14 +18,16 @@ class IslandMemberCacheTest {
     private val minion: UUID = UUID.randomUUID()
 
     @Test
-    fun `members come from the island remembered for the minion`() {
+    @DisplayName("members come from the island remembered for the minion")
+    fun membersComeFromIsland() {
         cache.remember(minion, island)
 
         assertEquals(listOf(ownerId), cache.membersOf(minion))
     }
 
     @Test
-    fun `members are looked up once within the window`() {
+    @DisplayName("members are looked up once within the window")
+    fun membersLookedUpOnceWithin() {
         cache.remember(minion, island)
         cache.membersOf(minion)
         now = 5000L
@@ -34,7 +37,8 @@ class IslandMemberCacheTest {
     }
 
     @Test
-    fun `members refresh after the window`() {
+    @DisplayName("members refresh after the window")
+    fun membersRefreshAfterWindow() {
         cache.remember(minion, island)
         cache.membersOf(minion)
         now = 5001L
@@ -44,7 +48,8 @@ class IslandMemberCacheTest {
     }
 
     @Test
-    fun `a minion with no island has no members`() {
+    @DisplayName("a minion with no island has no members")
+    fun minionNoIslandNoMembers() {
         cache.remember(minion, null)
 
         assertTrue(cache.membersOf(minion).isEmpty())
@@ -52,7 +57,8 @@ class IslandMemberCacheTest {
     }
 
     @Test
-    fun `a forgotten minion has no members`() {
+    @DisplayName("a forgotten minion has no members")
+    fun forgottenMinionNoMembers() {
         cache.remember(minion, island)
         cache.membersOf(minion)
         cache.forget(minion)
@@ -61,7 +67,8 @@ class IslandMemberCacheTest {
     }
 
     @Test
-    fun `remembering a new island drops the cached members`() {
+    @DisplayName("remembering a new island drops the cached members")
+    fun rememberingNewIslandDrops() {
         val other: UUID = UUID.randomUUID()
         cache.remember(minion, island)
         cache.membersOf(minion)

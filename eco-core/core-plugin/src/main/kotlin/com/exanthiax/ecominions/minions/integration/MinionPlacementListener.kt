@@ -4,6 +4,7 @@ import com.exanthiax.ecominions.core.islands.MinionAccess
 import com.exanthiax.ecominions.core.placeholders.TemplateContext
 import com.exanthiax.ecominions.core.text.Messages
 import com.exanthiax.ecominions.libreforge.triggers.TriggerClickMinion
+import com.exanthiax.ecominions.minions.model.MinionState
 import com.exanthiax.ecominions.minions.service.Minion
 import com.exanthiax.ecominions.minions.service.MinionItemFactory
 import com.exanthiax.ecominions.minions.service.MinionService
@@ -12,6 +13,7 @@ import com.exanthiax.ecominions.minions.ui.MainMenu
 import com.exanthiax.ecominions.minions.ui.displayName
 import com.exanthiax.ecominions.minions.ui.limitName
 import org.bukkit.FluidCollisionMode
+import org.bukkit.Location
 import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.entity.ArmorStand
@@ -25,6 +27,7 @@ import org.bukkit.event.player.PlayerBucketFillEvent
 import org.bukkit.event.player.PlayerInteractAtEntityEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.EquipmentSlot
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.entity.player.asAudience
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.TriggerData
@@ -42,20 +45,21 @@ class MinionPlacementListener(
 
     @EventHandler
     fun onPlace(event: PlayerInteractEvent) {
-        if (event.action != Action.RIGHT_CLICK_BLOCK || event.hand != EquipmentSlot.HAND) {
+        val item = event.item
+        val block = event.clickedBlock
+        val isPlacing = event.action == Action.RIGHT_CLICK_BLOCK && event.hand == EquipmentSlot.HAND &&
+            item != null && block != null && itemFactory.isMinionItem(item)
+        if (!isPlacing) {
             return
         }
-        val item = event.item ?: return
-        if (!itemFactory.isMinionItem(item)) {
-            return
-        }
-        val block = event.clickedBlock ?: return
 
         event.isCancelled = true
-        val state = itemFactory.read(item) ?: return
-        val player = event.player
-        val location = block.location.clone().add(CENTRE, 1.0, CENTRE)
+        itemFactory.read(item)?.let { state ->
+            place(event.player, item, state, block.location.clone().add(CENTRE, 1.0, CENTRE))
+        }
+    }
 
+    private fun place(player: Player, item: ItemStack, state: MinionState, location: Location) {
         when (val result = placement.place(player, state, location)) {
             is PlacementService.PlaceResult.WorldDisabled ->
                 player.sendMessage(messages.line("messages.world-disabled"))
@@ -112,30 +116,26 @@ class MinionPlacementListener(
 
     @EventHandler
     fun onInteract(event: PlayerInteractAtEntityEvent) {
-        if (event.hand != EquipmentSlot.HAND) {
+        val stand = (event.rightClicked as? ArmorStand)
+            ?.takeIf { event.hand == EquipmentSlot.HAND && !event.player.inventory.itemInMainHand.isNamedNameTag() }
+        val minion = stand?.let { minions.getByEntity(it) }
+        if (stand == null || minion == null) {
             return
         }
-        if (event.player.inventory.itemInMainHand.isNamedNameTag()) {
-            return
-        }
-        val stand = event.rightClicked as? ArmorStand ?: return
-        val minion = minions.getByEntity(stand) ?: return
 
         if (event.player.isSneaking) {
             clickIfAllowed(event, stand, minion)
             event.isCancelled = true
-            return
+        } else {
+            event.isCancelled = true
+            sendSummary(event.player, minion)
+            openIfAllowed(event.player, minion)
         }
-        event.isCancelled = true
-        sendSummary(event.player, minion)
-        openIfAllowed(event.player, minion)
     }
 
-    /**
-     * Shift-right-click fires [TriggerClickMinion] for the player instead of opening the menu.
-     *
-     * Dispatched before the event is cancelled, as libreforge skips effects on a cancelled event.
-     */
+    // Shift-right-click fires [TriggerClickMinion] for the player instead of opening the menu.
+    //
+    // Dispatched before the event is cancelled, as libreforge skips effects on a cancelled event.
     private fun clickIfAllowed(event: PlayerInteractAtEntityEvent, stand: ArmorStand, minion: Minion) {
         val player = event.player
         if (!access.canUse(player, minion)) {
@@ -199,7 +199,15 @@ class MinionPlacementListener(
     private fun celebrate(minion: Minion) {
         val location = minion.entity.location
         val world = location.world ?: return
-        world.spawnParticle(Particle.HAPPY_VILLAGER, location, PARTICLE_COUNT, 0.4, 0.6, 0.4, 0.0)
+        world.spawnParticle(
+            Particle.HAPPY_VILLAGER,
+            location,
+            PARTICLE_COUNT,
+            PARTICLE_SPREAD_XZ,
+            PARTICLE_SPREAD_Y,
+            PARTICLE_SPREAD_XZ,
+            0.0
+        )
         world.playSound(location, Sound.ENTITY_ARMOR_STAND_PLACE, 1.0f, 1.0f)
     }
 
@@ -217,6 +225,8 @@ class MinionPlacementListener(
     private companion object {
         const val CENTRE = 0.5
         const val PARTICLE_COUNT = 12
+        const val PARTICLE_SPREAD_XZ = 0.4
+        const val PARTICLE_SPREAD_Y = 0.6
         const val BUCKET_REACH = 5.0
     }
 }

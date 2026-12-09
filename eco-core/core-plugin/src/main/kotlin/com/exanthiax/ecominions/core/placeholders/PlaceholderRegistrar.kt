@@ -40,6 +40,6 @@ class PlaceholderRegistrar(
 
     /** @return The resolved value of `%[key]%`, or null if nothing declares it. */
     fun resolveInternal(key: String, context: TemplateContext): String? =
-        internal[key]?.resolve?.invoke(context)
+        internal[key]?.run { resolve(context) }
             ?: dynamic.firstNotNullOfOrNull { it.resolve(key, context) }
 }
