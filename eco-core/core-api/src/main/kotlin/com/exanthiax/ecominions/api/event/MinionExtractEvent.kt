@@ -13,6 +13,9 @@ import org.bukkit.inventory.ItemStack
  * [items] is what will be taken out of storage and handed over. A listener may
  * remove entries or lower their amounts to leave items behind; anything not in
  * storage is ignored.
+ *
+ * @param player The player taking the items.
+ * @property items The items that will be taken out of storage. Mutable.
  */
 class MinionExtractEvent(
     player: Player,
@@ -30,9 +33,17 @@ class MinionExtractEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

@@ -11,6 +11,9 @@ import org.bukkit.event.HandlerList
  *
  * Either owner may be null, for an unowned minion. A listener may redirect the
  * change by setting [newOwner].
+ *
+ * @property oldOwner The current owner, or null if unowned.
+ * @property newOwner The owner after the change, or null for none. Mutable.
  */
 class MinionOwnerChangeEvent(
     override val minion: Minion,
@@ -28,9 +31,17 @@ class MinionOwnerChangeEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

@@ -11,6 +11,9 @@ import org.bukkit.event.HandlerList
  *
  * [player] is null when the API renames it. A listener may change [name]; null
  * goes back to the type's name.
+ *
+ * @property player The player renaming the minion, or null for the API.
+ * @property name The new name, or null to reset to the type name. Mutable.
  */
 class MinionRenameEvent(
     override val minion: Minion,
@@ -28,9 +31,17 @@ class MinionRenameEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

@@ -12,6 +12,9 @@ import org.bukkit.inventory.ItemStack
  *
  * [item] is what the player will be given; it carries the minion's level,
  * upgrades and storage. A listener may replace it.
+ *
+ * @param player The player picking the minion up.
+ * @property item The item the player will be given. Mutable.
  */
 class MinionPickupEvent(
     player: Player,
@@ -29,9 +32,17 @@ class MinionPickupEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

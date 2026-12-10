@@ -13,6 +13,10 @@ import org.bukkit.inventory.ItemStack
  * will pay, and a listener may change it to adjust the payout. [shopTotal] is
  * what EcoShop will pay for the items it prices, in each shop item's own
  * currency; EcoShop settles those itself, so it is read-only.
+ *
+ * @property total The amount the server economy will pay. Mutable.
+ * @property items The items about to be sold.
+ * @property shopTotal The amount EcoShop will pay for the items it prices.
  */
 class MinionSellEvent(
     override val minion: Minion,
@@ -31,9 +35,17 @@ class MinionSellEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

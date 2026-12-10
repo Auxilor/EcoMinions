@@ -10,6 +10,8 @@ import org.bukkit.event.HandlerList
  *
  * Only built when something listens. Not cancellable: the block has already
  * been restored.
+ *
+ * @property block The block that grew back.
  */
 class MinionRegenEvent(
     override val minion: Minion,
@@ -18,9 +20,17 @@ class MinionRegenEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

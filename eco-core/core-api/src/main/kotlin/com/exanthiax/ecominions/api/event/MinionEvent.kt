@@ -9,5 +9,8 @@ import com.exanthiax.ecominions.api.minion.Minion
  * does not exist yet.
  */
 interface MinionEvent {
+    /**
+     * The minion this event is about.
+     */
     val minion: Minion
 }

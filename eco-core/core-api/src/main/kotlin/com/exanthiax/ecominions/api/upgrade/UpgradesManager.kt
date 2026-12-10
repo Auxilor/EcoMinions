@@ -5,8 +5,19 @@ import org.bukkit.entity.Player
 
 /** Configured upgrades, and the tiers minions own. */
 interface UpgradesManager {
+    /**
+     * Gets every configured upgrade.
+     *
+     * @return The upgrades.
+     */
     fun all(): Collection<Upgrade>
 
+    /**
+     * Gets an upgrade by its id.
+     *
+     * @param id The upgrade id.
+     * @return The upgrade, or null if none has that id.
+     */
     fun getById(id: String): Upgrade?
 
     /** @return Upgrades [minion]'s type is allowed to buy. */

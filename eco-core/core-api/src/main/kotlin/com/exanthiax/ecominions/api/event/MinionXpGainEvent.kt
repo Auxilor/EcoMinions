@@ -9,6 +9,8 @@ import org.bukkit.event.HandlerList
  * Fired before a minion banks XP, from a gain method, an effect or the API.
  *
  * A listener may change [amount]; nothing is banked if it is not above 0.
+ *
+ * @property amount The XP to bank. Mutable.
  */
 class MinionXpGainEvent(
     override val minion: Minion,
@@ -25,9 +27,17 @@ class MinionXpGainEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

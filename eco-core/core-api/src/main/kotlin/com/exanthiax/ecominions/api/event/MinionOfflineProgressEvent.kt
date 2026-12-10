@@ -11,6 +11,9 @@ import org.bukkit.inventory.ItemStack
  *
  * [drops] is what it would have mined, before its drop effects run. A listener
  * may replace it. Cancelling credits nothing and burns no fuel.
+ *
+ * @property idleMillis How long the minion was idle, in milliseconds.
+ * @property drops The items it would have mined. Mutable.
  */
 class MinionOfflineProgressEvent(
     override val minion: Minion,
@@ -28,9 +31,17 @@ class MinionOfflineProgressEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

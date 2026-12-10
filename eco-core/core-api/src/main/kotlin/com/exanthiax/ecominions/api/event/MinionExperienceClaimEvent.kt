@@ -10,6 +10,9 @@ import org.bukkit.event.HandlerList
  * Fired before a player claims the XP a minion has stored.
  *
  * A listener may change [amount]; the whole store is emptied either way.
+ *
+ * @property player The player claiming the XP.
+ * @property amount The XP the player will receive. Mutable.
  */
 class MinionExperienceClaimEvent(
     override val minion: Minion,
@@ -27,9 +30,17 @@ class MinionExperienceClaimEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

@@ -8,6 +8,8 @@ import org.bukkit.event.HandlerList
 /**
  * Fired before a minion's compactor recipes run over its storage, only when at
  * least one has a full batch. [recipes] are the ids of the recipes ready to run.
+ *
+ * @property recipes Ids of the compactor recipes ready to run.
  */
 class MinionCompactEvent(
     override val minion: Minion,
@@ -24,9 +26,17 @@ class MinionCompactEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

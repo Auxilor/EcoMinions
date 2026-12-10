@@ -13,6 +13,10 @@ import org.bukkit.event.HandlerList
  * Fired once per deposit, so a whole stack of fuel is one event. [player] is
  * null when the API applies fuel. A listener may change [durationMillis] to
  * lengthen or shorten the burn; cancelling leaves the fuel items with the player.
+ *
+ * @property player The player adding the fuel, or null for the API.
+ * @property fuel The fuel being burnt.
+ * @property durationMillis The burn time in milliseconds. Mutable.
  */
 class MinionFuelEvent(
     override val minion: Minion,
@@ -31,9 +35,17 @@ class MinionFuelEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

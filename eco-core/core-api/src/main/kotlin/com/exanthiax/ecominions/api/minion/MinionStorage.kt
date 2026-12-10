@@ -17,6 +17,9 @@ interface MinionStorage {
     /** Slots currently holding an item. */
     val used: Int
 
+    /**
+     * Whether every slot holds an item.
+     */
     val isFull: Boolean
 
     /** @return A copy of every slot, empty slots included. */
@@ -38,6 +41,9 @@ interface MinionStorage {
      */
     fun remove(item: ItemStack): Int
 
+    /**
+     * Empties every slot.
+     */
     fun clear()
 
     /** @return How many items of [material] are stored, across every slot. */

@@ -10,6 +10,10 @@ import org.bukkit.inventory.ItemStack
 /**
  * Fired before a fishing minion stores a catch. Listeners may edit [drops] and
  * [experience], or cancel to store nothing.
+ *
+ * @property waterBlock The water block the minion fished from.
+ * @property drops The items that will be stored. Mutable.
+ * @property experience The XP that will be stored. Mutable.
  */
 class MinionCatchEvent(
     override val minion: Minion,
@@ -28,9 +32,17 @@ class MinionCatchEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

@@ -12,6 +12,10 @@ import org.bukkit.event.HandlerList
  * [minion] is the feeder. Cancelling leaves the fuel in storage and [target] unfed. A listener may
  * change [durationMillis], which is the burn time handed to the target. A [durationMillis] of zero or
  * less is treated as a cancel.
+ *
+ * @property target The minion being refuelled.
+ * @property fuel The fuel taken from the feeder.
+ * @property durationMillis The burn time in milliseconds given to the target. Mutable.
  */
 class MinionFeedEvent(
     override val minion: Minion,
@@ -30,9 +34,17 @@ class MinionFeedEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

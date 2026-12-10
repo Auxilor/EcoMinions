@@ -9,6 +9,9 @@ interface Minion {
     /** Stable id, preserved across pickup and re-placement. */
     val uuid: UUID
 
+    /**
+     * The configured type of this minion.
+     */
     val type: MinionDefinition
 
     /** The name a player gave the minion with a name tag, or null if it has never been renamed. */
@@ -28,6 +31,9 @@ interface Minion {
     /** Owning player, or null if the minion was placed unowned. */
     val owner: UUID?
 
+    /**
+     * Where the minion stands.
+     */
     val location: Location
 
     /** The stand that shows this minion in the world. */
@@ -45,6 +51,9 @@ interface Minion {
     /** Slots currently holding an item. */
     val usedStorage: Int
 
+    /**
+     * Whether every storage slot holds an item.
+     */
     val isStorageFull: Boolean
 
     /** Ticks between mining actions, with upgrades and effects applied but not fuel. */

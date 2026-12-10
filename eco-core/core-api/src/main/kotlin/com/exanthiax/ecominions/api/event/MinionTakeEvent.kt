@@ -9,7 +9,13 @@ import org.bukkit.event.player.PlayerEvent
 /** Fired before minion items are taken from a player's inventory. A listener may change [amount]. */
 class MinionTakeEvent(
     player: Player,
+    /**
+     * The minion type being taken.
+     */
     val type: MinionDefinition,
+    /**
+     * How many minion items to take. Mutable.
+     */
     var amount: Int
 ) : PlayerEvent(player), Cancellable {
 
@@ -23,9 +29,17 @@ class MinionTakeEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

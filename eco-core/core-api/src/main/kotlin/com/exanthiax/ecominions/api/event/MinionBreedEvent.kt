@@ -11,6 +11,10 @@ import org.bukkit.inventory.ItemStack
  * Fired before a breeder takes [food] from its storage to breed [first] and [second].
  *
  * Cancelling breeds nothing and consumes nothing.
+ *
+ * @property first The first animal to breed.
+ * @property second The second animal to breed.
+ * @property food The food item taken from storage.
  */
 class MinionBreedEvent(
     override val minion: Minion,
@@ -29,9 +33,17 @@ class MinionBreedEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

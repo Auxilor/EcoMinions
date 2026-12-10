@@ -11,6 +11,11 @@ import org.bukkit.event.player.PlayerEvent
  *
  * No minion exists yet, so this carries the type instead. A listener may change
  * [level] or [amount].
+ *
+ * @param player The player receiving the items.
+ * @property type The minion type being given.
+ * @property level The level of the given minions. Mutable.
+ * @property amount How many minion items to give. Mutable.
  */
 class MinionGiveEvent(
     player: Player,
@@ -29,9 +34,17 @@ class MinionGiveEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

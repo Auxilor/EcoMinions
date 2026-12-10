@@ -15,6 +15,12 @@ import org.bukkit.event.HandlerList
  * null when the API places a minion with no player involved. A listener may move
  * the minion by changing [location], or give it to someone else by changing
  * [owner].
+ *
+ * @property player The player placing the minion, or null for the API.
+ * @property type The minion type being placed.
+ * @property level The level of the minion.
+ * @property location Where the minion will be placed. Mutable.
+ * @property owner The owner of the new minion, or null for none. Mutable.
  */
 class MinionPlaceEvent(
     val player: Player?,
@@ -34,9 +40,17 @@ class MinionPlaceEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

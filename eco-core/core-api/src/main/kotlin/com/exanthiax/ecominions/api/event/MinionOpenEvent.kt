@@ -11,6 +11,9 @@ import org.bukkit.event.player.PlayerEvent
 class MinionOpenEvent(
     player: Player,
     override val minion: Minion,
+    /**
+     * The menu being opened.
+     */
     val menuType: MinionMenuType
 ) : PlayerEvent(player), Cancellable, MinionEvent {
 
@@ -24,9 +27,17 @@ class MinionOpenEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

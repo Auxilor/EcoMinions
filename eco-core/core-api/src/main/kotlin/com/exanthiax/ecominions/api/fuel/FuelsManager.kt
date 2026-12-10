@@ -6,8 +6,19 @@ import org.bukkit.inventory.ItemStack
 
 /** Configured fuels, and what minions are burning. */
 interface FuelsManager {
+    /**
+     * Gets every configured fuel.
+     *
+     * @return The fuels.
+     */
     fun all(): Collection<Fuel>
 
+    /**
+     * Gets a fuel by its id.
+     *
+     * @param id The fuel id.
+     * @return The fuel, or null if none has that id.
+     */
     fun getById(id: String): Fuel?
 
     /** @return The fuel [item] counts as, or null if it is not a fuel. */

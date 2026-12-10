@@ -13,6 +13,9 @@ import org.bukkit.inventory.ItemStack
  * Fires once per block per minion, so it is only built when something listens.
  * A listener may replace [drops], which then pass through the minion's effects
  * as normal, or cancel to leave the block standing.
+ *
+ * @property block The block being broken.
+ * @property drops The items the block will drop. Mutable.
  */
 class MinionMineEvent(
     override val minion: Minion,
@@ -30,9 +33,17 @@ class MinionMineEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }

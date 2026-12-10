@@ -13,6 +13,10 @@ import org.bukkit.event.HandlerList
  * [player] is null when the API sets the tier. A listener may change [tier];
  * it is clamped to the upgrade's configured range. Cancelling a purchase
  * charges nothing.
+ *
+ * @property player The player changing the tier, or null for the API.
+ * @property upgrade The upgrade being changed.
+ * @property tier The new tier. Mutable.
  */
 class MinionUpgradeEvent(
     override val minion: Minion,
@@ -31,9 +35,17 @@ class MinionUpgradeEvent(
 
     override fun getHandlers(): HandlerList = getHandlerList()
 
+    /**
+     * Holds the static handler list.
+     */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Gets the handler list for this event.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlers
     }
