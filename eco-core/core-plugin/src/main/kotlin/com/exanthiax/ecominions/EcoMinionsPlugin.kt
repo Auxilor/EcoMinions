@@ -36,12 +36,9 @@ import com.exanthiax.ecominions.islands.IslandMemberCache
 import com.exanthiax.ecominions.islands.IslandMemberListener
 import com.exanthiax.ecominions.islands.IslandMinionIndex
 import com.exanthiax.ecominions.islands.IslandMinionTracker
+import com.exanthiax.ecominions.islands.IslandIntegrations
 import com.exanthiax.ecominions.islands.IslandRegistry
 import com.exanthiax.ecominions.islands.MinionAccess
-import com.exanthiax.ecominions.islands.providers.BentoBoxIslandProvider
-import com.exanthiax.ecominions.islands.providers.IridiumSkyblockIslandProvider
-import com.exanthiax.ecominions.islands.providers.LandsIslandProvider
-import com.exanthiax.ecominions.islands.providers.SuperiorSkyblockIslandProvider
 import com.exanthiax.ecominions.levelling.integration.LevellingLoader
 import com.exanthiax.ecominions.levelling.integration.LevellingPlaceholders
 import com.exanthiax.ecominions.levelling.service.MinionXpService
@@ -272,6 +269,9 @@ class EcoMinionsPlugin : LibreforgePlugin() {
     )
     private val workAreaEntities = BukkitWorkAreaEntities()
     private val islandRegistry = IslandRegistry(logger::warning)
+    private val islandIntegrations = IslandIntegrations(this, islandRegistry, logger::warning) {
+        minionSettings.value.islandPrivileges
+    }
     private val collectionActivity = CollectionActivity(
         workAreaEntities, triggerDispatch, events, experienceSink,
         { item -> item.itemMeta?.persistentDataContainer?.let(repository::isMinion) == true },
@@ -446,48 +446,12 @@ class EcoMinionsPlugin : LibreforgePlugin() {
     override fun loadConfigCategories(): List<ConfigCategory> =
         LibreforgeRegistrations.configCategories(blockDefinitions, minionTypes, upgrades, fuels, compactorRecipes)
 
-    private var superiorSkyblockPrivilegesRegistered = false
-    private var landsProvider: LandsIslandProvider? = null
-
     override fun handleLoad() {
-        if (Bukkit.getPluginManager().getPlugin(SUPERIOR_SKYBLOCK) != null) {
-            runCatching { SuperiorSkyblockIslandProvider.registerPrivileges() }
-                .onSuccess { superiorSkyblockPrivilegesRegistered = true }
-                .onFailure { logger.warning("SuperiorSkyblock2 support disabled: ${it.message}") }
-        }
-        if (Bukkit.getPluginManager().getPlugin(LANDS) != null) {
-            runCatching { landsProvider = LandsIslandProvider.create(this, logger::warning) }
-                .onFailure { logger.warning("Lands support disabled: ${it.message}") }
-        }
+        islandIntegrations.load()
     }
 
     override fun handleEnable() {
-        if (superiorSkyblockPrivilegesRegistered && Bukkit.getPluginManager().isPluginEnabled(SUPERIOR_SKYBLOCK)) {
-            runCatching {
-                val privilegesEnabled = { minionSettings.value.islandPrivileges }
-                islandRegistry.register(SuperiorSkyblockIslandProvider(logger::warning, privilegesEnabled))
-                SuperiorSkyblockIslandProvider.listenForNewIslands(this, privilegesEnabled)
-            }.onFailure { logger.warning("SuperiorSkyblock2 support disabled: ${it.message}") }
-        }
-        if (Bukkit.getPluginManager().isPluginEnabled(BENTO_BOX)) {
-            runCatching {
-                islandRegistry.register(BentoBoxIslandProvider(logger::warning).also(BentoBoxIslandProvider::register))
-            }.onFailure { logger.warning("BentoBox support disabled: ${it.message}") }
-        }
-        if (Bukkit.getPluginManager().isPluginEnabled(IRIDIUM_SKYBLOCK)) {
-            runCatching {
-                islandRegistry.register(
-                    IridiumSkyblockIslandProvider(logger::warning).also(IridiumSkyblockIslandProvider::register)
-                )
-            }.onFailure { logger.warning("IridiumSkyblock support disabled: ${it.message}") }
-        }
-        landsProvider?.takeIf { Bukkit.getPluginManager().isPluginEnabled(LANDS) }?.let { provider ->
-            runCatching {
-                islandRegistry.register(provider)
-                provider.listenForNewLands(this)
-            }
-                .onFailure { logger.warning("Lands support disabled: ${it.message}") }
-        }
+        islandIntegrations.enable()
         MinionModel.Provider.entries
             .filter { ModelManager.getIntegration(it.configName) != null }
             .forEach { minionModels.register(EcoModelProvider(it)) }
@@ -591,12 +555,5 @@ class EcoMinionsPlugin : LibreforgePlugin() {
         sellPricingSettings.update(minionSettings.value.sellPricing)
         menuSettings.update(menuSettingsLoader.load())
         upgradeMenuSettings.update(upgradeMenuSettingsLoader.load())
-    }
-
-    private companion object {
-        const val SUPERIOR_SKYBLOCK = "SuperiorSkyblock2"
-        const val BENTO_BOX = "BentoBox"
-        const val IRIDIUM_SKYBLOCK = "IridiumSkyblock"
-        const val LANDS = "Lands"
     }
 }
