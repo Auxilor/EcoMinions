@@ -147,6 +147,7 @@ import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.game.item.Items
+import wiki.ecohub.math.toNumeral
 import wiki.ecohub.provider.content.ExternalModelService
 import wiki.ecohub.provider.protection.ExternalAntigriefService
 
@@ -238,15 +239,18 @@ class EcoMinionsPlugin : EcoPlugin() {
         onLevelChanged = { minion -> minionService.onLevelChanged(minion) },
         events = events,
         notifyLevelUp = { minion, level ->
-            minion.ownerPlayer()?.sendMessage(
-                messages.line(
-                    "messages.level-up",
-                    TemplateContext.of(
-                        "minion_name" to minion.state.name,
-                        "level" to level
-                    )
+            val message = messages.line(
+                "messages.level-up",
+                TemplateContext.of(
+                    "minion_name" to minion.state.name,
+                    "level" to level,
+                    "level_numeral" to level.toNumeral()
                 )
             )
+
+            if (message.isNotBlank()) {
+                minion.ownerPlayer()?.sendMessage(message)
+            }
         }
     )
     private val triggerDispatch = MinionTriggerDispatch(xpService)
