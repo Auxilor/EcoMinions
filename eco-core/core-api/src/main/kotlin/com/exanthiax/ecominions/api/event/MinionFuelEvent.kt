@@ -14,6 +14,7 @@ import org.bukkit.event.HandlerList
  * null when the API applies fuel. A listener may change [durationMillis] to
  * lengthen or shorten the burn; cancelling leaves the fuel items with the player.
  *
+ * @property minion The minion the event is about.
  * @property player The player adding the fuel, or null for the API.
  * @property fuel The fuel being burnt.
  * @property durationMillis The burn time in milliseconds. Mutable.

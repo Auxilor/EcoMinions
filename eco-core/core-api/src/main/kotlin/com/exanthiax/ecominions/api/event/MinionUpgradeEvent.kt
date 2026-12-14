@@ -14,6 +14,7 @@ import org.bukkit.event.HandlerList
  * it is clamped to the upgrade's configured range. Cancelling a purchase
  * charges nothing.
  *
+ * @property minion The minion the event is about.
  * @property player The player changing the tier, or null for the API.
  * @property upgrade The upgrade being changed.
  * @property tier The new tier. Mutable.

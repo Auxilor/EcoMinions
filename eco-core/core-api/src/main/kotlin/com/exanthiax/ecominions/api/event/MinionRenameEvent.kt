@@ -12,6 +12,7 @@ import org.bukkit.event.HandlerList
  * [player] is null when the API renames it. A listener may change [name]; null
  * goes back to the type's name.
  *
+ * @property minion The minion the event is about.
  * @property player The player renaming the minion, or null for the API.
  * @property name The new name, or null to reset to the type name. Mutable.
  */

@@ -14,6 +14,7 @@ import org.bukkit.inventory.ItemStack
  * upgrades and storage. A listener may replace it.
  *
  * @param player The player picking the minion up.
+ * @property minion The minion the event is about.
  * @property item The item the player will be given. Mutable.
  */
 class MinionPickupEvent(

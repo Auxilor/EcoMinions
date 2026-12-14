@@ -15,6 +15,7 @@ import org.bukkit.inventory.ItemStack
  * storage is ignored.
  *
  * @param player The player taking the items.
+ * @property minion The minion the event is about.
  * @property items The items that will be taken out of storage. Mutable.
  */
 class MinionExtractEvent(

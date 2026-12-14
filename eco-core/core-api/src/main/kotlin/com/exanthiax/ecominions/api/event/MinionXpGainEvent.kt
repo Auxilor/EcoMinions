@@ -10,6 +10,7 @@ import org.bukkit.event.HandlerList
  *
  * A listener may change [amount]; nothing is banked if it is not above 0.
  *
+ * @property minion The minion the event is about.
  * @property amount The XP to bank. Mutable.
  */
 class MinionXpGainEvent(

@@ -13,6 +13,7 @@ import org.bukkit.event.HandlerList
  * change [durationMillis], which is the burn time handed to the target. A [durationMillis] of zero or
  * less is treated as a cancel.
  *
+ * @property minion The minion the event is about.
  * @property target The minion being refuelled.
  * @property fuel The fuel taken from the feeder.
  * @property durationMillis The burn time in milliseconds given to the target. Mutable.

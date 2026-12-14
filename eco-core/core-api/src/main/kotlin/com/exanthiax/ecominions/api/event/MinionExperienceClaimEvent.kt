@@ -11,6 +11,7 @@ import org.bukkit.event.HandlerList
  *
  * A listener may change [amount]; the whole store is emptied either way.
  *
+ * @property minion The minion the event is about.
  * @property player The player claiming the XP.
  * @property amount The XP the player will receive. Mutable.
  */

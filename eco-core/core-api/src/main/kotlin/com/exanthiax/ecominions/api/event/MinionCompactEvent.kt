@@ -9,6 +9,7 @@ import org.bukkit.event.HandlerList
  * Fired before a minion's compactor recipes run over its storage, only when at
  * least one has a full batch. [recipes] are the ids of the recipes ready to run.
  *
+ * @property minion The minion the event is about.
  * @property recipes Ids of the compactor recipes ready to run.
  */
 class MinionCompactEvent(

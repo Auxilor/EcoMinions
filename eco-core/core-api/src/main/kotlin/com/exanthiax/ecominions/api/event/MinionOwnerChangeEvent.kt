@@ -12,6 +12,7 @@ import org.bukkit.event.HandlerList
  * Either owner may be null, for an unowned minion. A listener may redirect the
  * change by setting [newOwner].
  *
+ * @property minion The minion the event is about.
  * @property oldOwner The current owner, or null if unowned.
  * @property newOwner The owner after the change, or null for none. Mutable.
  */

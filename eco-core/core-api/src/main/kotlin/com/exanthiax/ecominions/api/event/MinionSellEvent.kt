@@ -14,6 +14,7 @@ import org.bukkit.inventory.ItemStack
  * what EcoShop will pay for the items it prices, in each shop item's own
  * currency; EcoShop settles those itself, so it is read-only.
  *
+ * @property minion The minion the event is about.
  * @property total The amount the server economy will pay. Mutable.
  * @property items The items about to be sold.
  * @property shopTotal The amount EcoShop will pay for the items it prices.

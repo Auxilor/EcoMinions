@@ -12,6 +12,7 @@ import org.bukkit.inventory.ItemStack
  *
  * Cancelling breeds nothing and consumes nothing.
  *
+ * @property minion The minion the event is about.
  * @property first The first animal to breed.
  * @property second The second animal to breed.
  * @property food The food item taken from storage.

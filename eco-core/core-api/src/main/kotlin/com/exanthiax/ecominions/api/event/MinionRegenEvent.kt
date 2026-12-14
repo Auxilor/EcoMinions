@@ -11,6 +11,7 @@ import org.bukkit.event.HandlerList
  * Only built when something listens. Not cancellable: the block has already
  * been restored.
  *
+ * @property minion The minion the event is about.
  * @property block The block that grew back.
  */
 class MinionRegenEvent(

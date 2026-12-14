@@ -14,6 +14,7 @@ import org.bukkit.inventory.ItemStack
  * A listener may replace [drops], which then pass through the minion's effects
  * as normal, or cancel to leave the block standing.
  *
+ * @property minion The minion the event is about.
  * @property block The block being broken.
  * @property drops The items the block will drop. Mutable.
  */

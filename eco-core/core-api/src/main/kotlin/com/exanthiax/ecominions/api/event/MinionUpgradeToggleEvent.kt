@@ -12,6 +12,7 @@ import org.bukkit.event.HandlerList
  *
  * [player] is null when the API switches it.
  *
+ * @property minion The minion the event is about.
  * @property player The player toggling the upgrade, or null for the API.
  * @property upgrade The upgrade being toggled.
  * @property enabled True if the upgrade is being switched on.
