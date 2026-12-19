@@ -1,0 +1,237 @@
+# Italian text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  # EcoMinions messages are written in full, so the prefix is only a colour reset.
+  # eco needs prefix, no-permission and not-player, and adds the prefix to the
+  # two messages below, which it sends itself.
+  prefix: "&r"
+  no-permission: "&cNon hai il permesso per farlo."
+  not-player: "&cQuesto comando può essere eseguito solo da un giocatore."
+  placed: "&aMinion piazzato!"
+  picked-up: "&7Minion raccolto."
+  limit-reached-player: "&cHai raggiunto il tuo limite di minion (&e%limit%&c)."
+  limit-reached-island: "&cQuesta isola ha raggiunto il suo limite di minion (&e%limit%&c)."
+  limit-reached-type: "&cHai raggiunto il tuo limite di minion %type% (&e%limit%&c)."
+  limit-reached-minion: "&cHai raggiunto il tuo limite di %minion_name% (&e%limit%&c)."
+  placed-inactive: "&eQuesto minion supera il tuo limite (%limit_name%), quindi resterà inattivo finché non avrai spazio."
+  world-disabled: "&cI minion sono disattivati in questo mondo."
+  cannot-place-here: "&cNon puoi piazzare un minion qui."
+  not-owner: "&cNon sei il proprietario di questo minion."
+  no-island-permission: "&cNon hai il permesso per farlo su quest'isola."
+  no-such-type: "&cNessun tipo di minion con ID &e%id%&c."
+  no-such-player: "&cNessun giocatore di nome &e%name%&c."
+  reloaded: "Ricaricato in %time%ms! %count% tipi di minion caricati."
+  give-success: "&aHai dato a &e%player% &a1x &e%type%&a."
+  remove-success: "&aRimossi &e%count% &aminion di &e%player%&a."
+  info-no-target: "&cNon stai guardando un minion."
+  info-header: "&e%minion_name% &7(Liv. %level%) &8| &7Proprietario: &f%owner%"
+  inventory-full: "&cIl tuo inventario è pieno!"
+  collected: "&aRaccolti &e%count% &aoggetti."
+  dropped: "&aLasciati cadere &e%count% &aoggetti."
+  claimed-xp: "&aRiscattati &e%amount% &aXP."
+  no-stored-xp: "&cQuesto minion non ha XP accumulati."
+  upgrade-purchased: "&aMigliorato &e%upgrade% &aal grado &e%tier%&a."
+  upgrade-cant-afford: "&cNon puoi permetterti quel potenziamento."
+  upgrade-conditions-not-met: "&cNon soddisfi i requisiti per acquistare quel potenziamento."
+  upgrade-already-max: "&cQuesto potenziamento è già al grado massimo."
+  no-payment-method: "&cNon ci sono opzioni di pagamento valide disponibili."
+  no-fuel: "&cNon hai carburante nell'inventario."
+  input-not-accepted: "&cQuesto minion non accetta quell'oggetto."
+  input-storage-full: "&cIl magazzino di questo minion è pieno."
+  fuel-applied: "&aRifornito con &e%count%x %fuel_name%&a."
+  level-up: "&aIl tuo &e%minion_name% &aha raggiunto il livello &e%level%&a!"
+  rename-success: "&aHai rinominato il tuo minion in &f%minion_name%&a."
+  rename-no-permission: "&cNon hai il permesso di rinominare i minion."
+  rename-too-long: "&cQuel nome è troppo lungo. Il massimo è &e%max% &ccaratteri."
+
+infinity: "&7∞"
+
+hologram:
+  line-1: "&f%minion_name%"
+  line-2: "&7Livello &e%level%"
+  # Uncomment for a progress line on levelling minions.
+  # line-3: "&7XP &e%xp%&7/&e%xp_required% &8(&7%progress%%&8)"
+  full: "&c&lINVENTARIO PIENO"
+  no-target: "&e&lNessun blocco da scavare nell'area %diameter%x%height%x%diameter%"
+  nothing-to-collect: "&e&lNiente da raccogliere nell'area %diameter%x%height%x%diameter%"
+  no-mobs: "&e&lNessun mob nell'area %diameter%x%height%x%diameter%"
+  no-water: "&e&lNiente acqua nell'area %diameter%x%height%x%diameter%"
+  nothing-to-feed: "&e&lNiente da nutrire nell'area %diameter%x%height%x%diameter%"
+  no-fuel-stored: "&e&lNessun carburante in magazzino"
+  nothing-to-breed: "&e&lNiente da allevare nell'area %diameter%x%height%x%diameter%"
+  no-food-stored: "&e&lNessun cibo in magazzino"
+  pen-full: "&e&lRecinto pieno"
+  idle: "&7&lIN PAUSA &8- &7Proprietario offline"
+  limited: "&c&lINATTIVO &8- &7Oltre il limite (%limit_name%)"
+
+limit-names:
+  player: "totale"
+  island: "dell'isola"
+
+gui:
+  main:
+    title-item:
+      name: "&f%minion_name% &7(Liv. %level%)"
+      lore:
+        - "&7Tipo: &f%kind%"
+        - "&7Proprietario: &f%owner%"
+    storage-item:
+      name: "&f%item_name% &7x %count%"
+      lore:
+        - "&7Quantità: &f%count%"
+      withdraw-lore:
+        - ""
+        - "&eClicca per prelevare uno stack"
+    collect-all:
+      name: "&aRaccogli tutto &8(%used%&8/&7%total% slot&8)"
+      lore:
+        - "&7Clicca per spostare tutti gli"
+        - "&7oggetti nel tuo inventario."
+    drop-all:
+      name: "&cLascia tutto &8(%used%&8/&7%total% slot&8)"
+      lore:
+        - "&7Clicca per far cadere tutti"
+        - "&7gli oggetti ai tuoi piedi."
+    pickup:
+      name: "&cRaccogli minion"
+      lore:
+        - "&7Rimuove questo minion e"
+        - "&7te lo restituisce come oggetto."
+    fuel:
+      name: "&6Carburante"
+      idle-lore:
+        - "&7Nessun carburante attivo."
+        - "&7Clicca per inserire un carburante"
+        - "&7dal tuo inventario."
+        - "&7Shift-clic per inserirlo tutto."
+        - "&7Oppure lascia qui uno stack."
+      active-lore:
+        - "&7Attivo: &f%fuel_name%"
+        - "&7Velocità: &f%multiplier%"
+        - "&7Rimanente: &f%seconds%s"
+        - ""
+        - "&7Clicca per inserirne un altro."
+        - "&7Shift-clic per inserirlo tutto."
+        - "&7Oppure lascia qui uno stack."
+    stored-xp:
+      name: "&aXP accumulati: &f%stored_experience%"
+      lore:
+        - "&7Clicca per riscattare."
+    info:
+      name: "&bInfo minion"
+      lore:
+        - "&7Velocità: &f%speed%"
+        - "&7Efficienza: &f%efficiency%"
+        - "&7Raggio: &f%radius%"
+        - "&7Altezza: &f%height%"
+        - "&7Capacità: &f%capacity%"
+    limit:
+      name: "&eLimiti"
+      status-active: "&a&lAl lavoro"
+      status-limited: "&c&lInattivo"
+      active-lore:
+        - "%limit_status%"
+        - ""
+        - "&7%minion_name%: &f%minion_count%&7/&f%minion_limit%"
+        - "&7%kind%: &f%type_count%&7/&f%type_limit%"
+        - "&7Totale: &f%player_count%&7/&f%player_limit%"
+      limited-lore:
+        - "%limit_status%"
+        - "&7Oltre il tuo limite (%limit_name%)"
+        - "&7(&f%limit_count%&7/&f%limit_max%&7)."
+        - ""
+        - "&7Raccogli un altro minion"
+        - "&7per fare spazio a questo."
+    upgrades-button:
+      name: "&ePotenziamenti"
+      lore:
+        - "&7Clicca per vedere tutti i potenziamenti."
+    upgrade-button:
+      name: "&e%upgrade_name% &7(Grado %tier%/%max_tier%)"
+      lore:
+        - "&7Prossimo: &f%next_cost%"
+        - "%multi_pay_indicator%"
+        - ""
+        - "&7Clicca per potenziare"
+      enabled-lore:
+        - "&7Clic destro per disattivare"
+      disabled-lore:
+        - "&cDisattivato"
+        - "&7Clic destro per attivare"
+      cost-separator: " &7o &f"
+      maxed: "&aAl massimo"
+    multi-pay-indicator: "&8(Più opzioni di pagamento)"
+
+  upgrade:
+    title-item:
+      name: "&e%upgrade_name%"
+      lore:
+        - "&7Grado attuale: &e%tier%/%max_tier%"
+    tier:
+      current-prefix: "&a&l✓ "
+      next-prefix: "&e&l▶ "
+      locked-prefix: "&7"
+      cost-line: "&8 - &7%cost%"
+      stat-delta-line: "&7Effetto: &f%delta%"
+    back:
+      name: "&fIndietro"
+
+  type-select:
+    title-item:
+      name: "&f%type_name%"
+      lore:
+        - "&7Bersaglio: &f%targets%"
+        - "&7Velocità: &f%speed%"
+        - "&7Capacità: &f%capacity%"
+    previous-page:
+      name: "&fPagina precedente"
+    next-page:
+      name: "&fPagina successiva"
+
+  cost-select:
+    option:
+      name: "&e%display%"
+      lore:
+        - "%status%"
+      affordable: "&a&lClicca per pagare"
+      not-affordable: "&c&lInsufficiente"
+
+  filler:
+    material: "black_stained_glass_pane"
+    name: " "
+
+  input-filler: # Empty storage slots on minions that players fill, such as breeders and feeders.
+    material: "lime_stained_glass_pane"
+    name: "&aMetti gli oggetti qui"
+    lore:
+      - "&7Clicca con un oggetto sul cursore per aggiungerlo."
+      - "&7Accetta: &f%accepted%"
+
+action-bar:
+  interact: "&f%minion_name% &7Liv. %level% &8| &7Inventario &f%used%&7/&f%total%"
+
+configs:
+  config:
+    gui:
+      main:
+        title: "&8%minion_name% &8(&7Liv. %level%&8)"
+      upgrade:
+        title: "&8Potenziamento: &f%upgrade_name%"
+      type-select:
+        title: "&8Scegli un minion"
+      upgrade-list:
+        title: "&8Potenziamenti: &f%minion_name%"
+      cost-select:
+        title: "&8Scegli il pagamento"

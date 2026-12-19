@@ -1,0 +1,23 @@
+package wiki.ecohub.ecominions.minions.service.activity
+
+import wiki.ecohub.ecominions.core.event.EventDispatcher
+import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
+import wiki.ecohub.ecominions.minions.service.Minion
+import org.bukkit.Location
+import org.bukkit.event.Event
+import org.bukkit.event.HandlerList
+import wiki.ecohub.rules.trigger.Trigger
+
+/** Fires the cancellable event and the libreforge trigger around a feeder or breeder's work. */
+class ActivitySignals(
+    private val events: EventDispatcher,
+    private val dispatch: MinionTriggerDispatch,
+    private val listening: (HandlerList) -> Boolean = { it.registeredListeners.isNotEmpty() }
+) {
+    /** @return False when a listener cancelled [event]. Not fired at all when nothing listens on [handlers]. */
+    fun allows(event: Event, handlers: HandlerList): Boolean = !listening(handlers) || events.dispatch(event)
+
+    fun trigger(minion: Minion, trigger: Trigger, location: Location, value: Double) {
+        dispatch.triggerAt(minion, trigger, location, value)
+    }
+}

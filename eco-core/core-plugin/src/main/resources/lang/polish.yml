@@ -1,0 +1,237 @@
+# Polish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  # EcoMinions messages are written in full, so the prefix is only a colour reset.
+  # eco needs prefix, no-permission and not-player, and adds the prefix to the
+  # two messages below, which it sends itself.
+  prefix: "&r"
+  no-permission: "&cNie masz uprawnień, aby to zrobić."
+  not-player: "&cTej komendy może użyć tylko gracz."
+  placed: "&aPostawiono miniona!"
+  picked-up: "&7Podniesiono miniona."
+  limit-reached-player: "&cOsiągnąłeś limit minionów (&e%limit%&c)."
+  limit-reached-island: "&cTa wyspa osiągnęła limit minionów (&e%limit%&c)."
+  limit-reached-type: "&cOsiągnąłeś limit minionów typu %type% (&e%limit%&c)."
+  limit-reached-minion: "&cOsiągnąłeś limit dla %minion_name% (&e%limit%&c)."
+  placed-inactive: "&eTen minion przekracza twój limit (%limit_name%), więc pozostanie nieaktywny, dopóki nie zrobisz miejsca."
+  world-disabled: "&cMiniony są wyłączone w tym świecie."
+  cannot-place-here: "&cNie możesz tu postawić miniona."
+  not-owner: "&cNie jesteś właścicielem tego miniona."
+  no-island-permission: "&cNie masz uprawnień, aby to zrobić na tej wyspie."
+  no-such-type: "&cNie ma typu miniona o ID &e%id%&c."
+  no-such-player: "&cNie ma gracza o nazwie &e%name%&c."
+  reloaded: "Przeładowano w %time%ms! Załadowano typy minionów: %count%."
+  give-success: "&aDano graczowi &e%player% &a1x &e%type%&a."
+  remove-success: "&aUsunięto &e%count% &aminionów gracza &e%player%&a."
+  info-no-target: "&cNie patrzysz na miniona."
+  info-header: "&e%minion_name% &7(Poz. %level%) &8| &7Właściciel: &f%owner%"
+  inventory-full: "&cTwój ekwipunek jest pełny!"
+  collected: "&aZebrano przedmioty: &e%count%&a."
+  dropped: "&aWyrzucono przedmioty: &e%count%&a."
+  claimed-xp: "&aOdebrano &e%amount% &aXP."
+  no-stored-xp: "&cTen minion nie ma zgromadzonego XP."
+  upgrade-purchased: "&aUlepszono &e%upgrade% &ado poziomu &e%tier%&a."
+  upgrade-cant-afford: "&cNie stać cię na to ulepszenie."
+  upgrade-conditions-not-met: "&cNie spełniasz wymagań, aby kupić to ulepszenie."
+  upgrade-already-max: "&cTo ulepszenie ma już maksymalny poziom."
+  no-payment-method: "&cBrak dostępnych prawidłowych metod płatności."
+  no-fuel: "&cNie masz paliwa w ekwipunku."
+  input-not-accepted: "&cTen minion nie przyjmuje tego przedmiotu."
+  input-storage-full: "&cMagazyn tego miniona jest pełny."
+  fuel-applied: "&aZatankowano: &e%count%x %fuel_name%&a."
+  level-up: "&aTwój &e%minion_name% &aosiągnął poziom &e%level%&a!"
+  rename-success: "&aZmieniono nazwę miniona na &f%minion_name%&a."
+  rename-no-permission: "&cNie masz uprawnień do zmiany nazw minionów."
+  rename-too-long: "&cTa nazwa jest za długa. Maksymalnie &e%max% &cznaków."
+
+infinity: "&7∞"
+
+hologram:
+  line-1: "&f%minion_name%"
+  line-2: "&7Poziom &e%level%"
+  # Uncomment for a progress line on levelling minions.
+  # line-3: "&7XP &e%xp%&7/&e%xp_required% &8(&7%progress%%&8)"
+  full: "&c&lPEŁNY EKWIPUNEK"
+  no-target: "&e&lBrak bloków do wydobycia w obszarze %diameter%x%height%x%diameter%"
+  nothing-to-collect: "&e&lNic do zebrania w obszarze %diameter%x%height%x%diameter%"
+  no-mobs: "&e&lBrak mobów w obszarze %diameter%x%height%x%diameter%"
+  no-water: "&e&lBrak wody w obszarze %diameter%x%height%x%diameter%"
+  nothing-to-feed: "&e&lNic do karmienia w obszarze %diameter%x%height%x%diameter%"
+  no-fuel-stored: "&e&lBrak paliwa w magazynie"
+  nothing-to-breed: "&e&lNic do rozmnażania w obszarze %diameter%x%height%x%diameter%"
+  no-food-stored: "&e&lBrak jedzenia w magazynie"
+  pen-full: "&e&lZagroda pełna"
+  idle: "&7&lBEZCZYNNY &8- &7Właściciel offline"
+  limited: "&c&lNIEAKTYWNY &8- &7Ponad limit (%limit_name%)"
+
+limit-names:
+  player: "łączny"
+  island: "wyspy"
+
+gui:
+  main:
+    title-item:
+      name: "&f%minion_name% &7(Poz. %level%)"
+      lore:
+        - "&7Typ: &f%kind%"
+        - "&7Właściciel: &f%owner%"
+    storage-item:
+      name: "&f%item_name% &7x %count%"
+      lore:
+        - "&7Ilość: &f%count%"
+      withdraw-lore:
+        - ""
+        - "&eKliknij, aby wyjąć stack"
+    collect-all:
+      name: "&aZbierz wszystko &8(%used%&8/&7%total% miejsc&8)"
+      lore:
+        - "&7Kliknij, aby przenieść wszystkie"
+        - "&7przedmioty do ekwipunku."
+    drop-all:
+      name: "&cWyrzuć wszystko &8(%used%&8/&7%total% miejsc&8)"
+      lore:
+        - "&7Kliknij, aby wyrzucić wszystkie"
+        - "&7przedmioty pod nogi."
+    pickup:
+      name: "&cPodnieś miniona"
+      lore:
+        - "&7Usuwa tego miniona i"
+        - "&7zwraca go jako przedmiot."
+    fuel:
+      name: "&6Paliwo"
+      idle-lore:
+        - "&7Brak aktywnego paliwa."
+        - "&7Kliknij, aby dodać paliwo"
+        - "&7ze swojego ekwipunku."
+        - "&7Shift+klik, aby dodać wszystko."
+        - "&7Albo upuść tu stack."
+      active-lore:
+        - "&7Aktywne: &f%fuel_name%"
+        - "&7Prędkość: &f%multiplier%"
+        - "&7Pozostało: &f%seconds%s"
+        - ""
+        - "&7Kliknij, aby dodać kolejne."
+        - "&7Shift+klik, aby dodać wszystko."
+        - "&7Albo upuść tu stack."
+    stored-xp:
+      name: "&aZgromadzone XP: &f%stored_experience%"
+      lore:
+        - "&7Kliknij, aby odebrać."
+    info:
+      name: "&bInformacje o minionie"
+      lore:
+        - "&7Prędkość: &f%speed%"
+        - "&7Wydajność: &f%efficiency%"
+        - "&7Promień: &f%radius%"
+        - "&7Wysokość: &f%height%"
+        - "&7Pojemność: &f%capacity%"
+    limit:
+      name: "&eLimity"
+      status-active: "&a&lPracuje"
+      status-limited: "&c&lNieaktywny"
+      active-lore:
+        - "%limit_status%"
+        - ""
+        - "&7%minion_name%: &f%minion_count%&7/&f%minion_limit%"
+        - "&7%kind%: &f%type_count%&7/&f%type_limit%"
+        - "&7Łącznie: &f%player_count%&7/&f%player_limit%"
+      limited-lore:
+        - "%limit_status%"
+        - "&7Ponad twój limit (%limit_name%)"
+        - "&7(&f%limit_count%&7/&f%limit_max%&7)."
+        - ""
+        - "&7Podnieś innego miniona,"
+        - "&7aby zrobić miejsce dla tego."
+    upgrades-button:
+      name: "&eUlepszenia"
+      lore:
+        - "&7Kliknij, aby zobaczyć wszystkie ulepszenia."
+    upgrade-button:
+      name: "&e%upgrade_name% &7(Poziom %tier%/%max_tier%)"
+      lore:
+        - "&7Następny: &f%next_cost%"
+        - "%multi_pay_indicator%"
+        - ""
+        - "&7Kliknij, aby ulepszyć"
+      enabled-lore:
+        - "&7PPM, aby wyłączyć"
+      disabled-lore:
+        - "&cWyłączone"
+        - "&7PPM, aby włączyć"
+      cost-separator: " &7lub &f"
+      maxed: "&aMaksymalny"
+    multi-pay-indicator: "&8(Kilka metod płatności)"
+
+  upgrade:
+    title-item:
+      name: "&e%upgrade_name%"
+      lore:
+        - "&7Obecny poziom: &e%tier%/%max_tier%"
+    tier:
+      current-prefix: "&a&l✓ "
+      next-prefix: "&e&l▶ "
+      locked-prefix: "&7"
+      cost-line: "&8 - &7%cost%"
+      stat-delta-line: "&7Efekt: &f%delta%"
+    back:
+      name: "&fWróć"
+
+  type-select:
+    title-item:
+      name: "&f%type_name%"
+      lore:
+        - "&7Cel: &f%targets%"
+        - "&7Prędkość: &f%speed%"
+        - "&7Pojemność: &f%capacity%"
+    previous-page:
+      name: "&fPoprzednia strona"
+    next-page:
+      name: "&fNastępna strona"
+
+  cost-select:
+    option:
+      name: "&e%display%"
+      lore:
+        - "%status%"
+      affordable: "&a&lKliknij, aby zapłacić"
+      not-affordable: "&c&lZa mało środków"
+
+  filler:
+    material: "black_stained_glass_pane"
+    name: " "
+
+  input-filler: # Empty storage slots on minions that players fill, such as breeders and feeders.
+    material: "lime_stained_glass_pane"
+    name: "&aUmieść tu przedmioty"
+    lore:
+      - "&7Kliknij z przedmiotem na kursorze, aby go dodać."
+      - "&7Przyjmuje: &f%accepted%"
+
+action-bar:
+  interact: "&f%minion_name% &7Poz. %level% &8| &7Ekwipunek &f%used%&7/&f%total%"
+
+configs:
+  config:
+    gui:
+      main:
+        title: "&8%minion_name% &8(&7Poz. %level%&8)"
+      upgrade:
+        title: "&8Ulepszenie: &f%upgrade_name%"
+      type-select:
+        title: "&8Wybierz miniona"
+      upgrade-list:
+        title: "&8Ulepszenia: &f%minion_name%"
+      cost-select:
+        title: "&8Wybierz płatność"

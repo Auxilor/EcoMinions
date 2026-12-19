@@ -1,0 +1,37 @@
+package wiki.ecohub.ecominions.libreforge.mutators
+
+import wiki.ecohub.ecominions.libreforge.ownerPlayer
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.config.Config
+import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.game.entity.toDispatcher
+import wiki.ecohub.rules.holder.get
+import wiki.ecohub.rules.mutator.Mutator
+import wiki.ecohub.rules.mutator.parameterTransformers
+import wiki.ecohub.rules.trigger.TriggerData
+import wiki.ecohub.rules.trigger.TriggerParameter
+
+/**
+ * Retargets the chain at the minion's owner.
+ *
+ * Exists so an admin can say "run the rest of this on the player" explicitly,
+ * rather than relying on the fact that player-targeting effects happen to find a
+ * player in the trigger data.
+ */
+object MutatorMinionOwnerAsDispatcher : Mutator<NoCompileData>("minion_owner_as_dispatcher") {
+    override val description = "Makes the minion's owner the dispatcher for the rest of the chain."
+    override val categories = setOf("minion")
+    override val additionalInfo = listOf(
+        "Only works in a chain run by a minion.",
+        "Does nothing while the owner is offline, so the rest of the chain still runs on the minion."
+    )
+
+    override val parameterTransformers = parameterTransformers {
+        adds(TriggerParameter.PLAYER)
+    }
+
+    override fun mutate(data: TriggerData, config: Config, compileData: NoCompileData): TriggerData {
+        val owner = data.dispatcher.get<Minion>()?.ownerPlayer()
+        return owner?.let { data.copy(dispatcher = it.toDispatcher(), player = it) } ?: data
+    }
+}
