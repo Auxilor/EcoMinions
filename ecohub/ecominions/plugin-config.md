@@ -8,9 +8,9 @@ This is the server-wide config for EcoMinions, `config.yml`, found at `/plugins/
 ## Default config.yml
 
 ```yaml
-# EcoMinions main config
+# EcoMinions main config.
 
-# Worlds that EcoMinions should be disabled in
+# Worlds that EcoMinions should be disabled in.
 disabled-in-worlds: []
 
 limits:
@@ -51,9 +51,9 @@ sell-pricing:
   sell-price-multiplier: 1.0
 
 minion:
-  # Hologram offset above the minion (Y axis blocks)
+  # Hologram offset above the minion (Y axis blocks).
   hologram-offset: 1.6
-  # How often (in ticks) to refresh the hologram contents
+  # How often (in ticks) to refresh the hologram contents.
   hologram-refresh-ticks: 20
   # The colour behind the hologram text: default, transparent or a quoted ARGB
   # hex such as "80FF0000", where the first two digits are the opacity.
@@ -122,7 +122,7 @@ gui:
       location:
         row: 1
         column: 5
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
     storage-area: # Where the stored items are shown. Empty slots show the filler item from lang.yml.
       top-left:
         row: 2
@@ -135,49 +135,49 @@ gui:
       location:
         row: 6
         column: 2
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
     drop-all: # Drops every stored item at the player's feet. Off by default. Collector minions never show it.
       enabled: false # If the button is shown.
       item: dropper
       location:
         row: 6
         column: 1
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
     limit: # Says which limit holds an idle minion back. Only shown when a limit is on. Its item is a barrier while idle and paper otherwise.
       location:
         row: 6
         column: 3
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
     fuel: # Adds fuel. While fuel burns, it shows that fuel's item instead.
       item: coal
       location:
         row: 6
         column: 4
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
     pickup: # Picks the minion up.
       item: barrier
       location:
         row: 6
         column: 5
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
     stored-xp: # Claims the stored XP.
       item: experience_bottle
       location:
         row: 6
         column: 6
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
     upgrades: # Opens the minion's upgrades.
       item: anvil
       location:
         row: 6
         column: 7
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
     info: # Shows the minion's stats.
       item: book
       location:
         row: 6
         column: 8
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
   upgrade: # One upgrade's tiers.
     title: "&8Upgrade: &f%upgrade_name%"
     rows: 6
@@ -197,7 +197,7 @@ gui:
       location:
         row: 1
         column: 5
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
     tier-area: # Where the tiers are shown, lowest first. Tiers that do not fit are not shown.
       top-left:
         row: 2
@@ -210,7 +210,7 @@ gui:
       location:
         row: 6
         column: 1
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
   type-select: # The minion browser opened by /minions.
     title: "&8Choose a Minion"
     rows: 6
@@ -238,13 +238,13 @@ gui:
       location:
         row: 6
         column: 1
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
     next-page: # Goes to the next page. Hidden on the last page.
       item: arrow
       location:
         row: 6
         column: 9
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
   upgrade-list: # A minion's upgrades.
     title: "&8Upgrades: &f%minion_name%"
     rows: 6
@@ -272,7 +272,7 @@ gui:
       location:
         row: 6
         column: 1
-      locations: [ ] # Optional list of rows and columns; if set, the button shows in each of them instead of location
+      locations: [ ] # Optional list of rows and columns. If set, the button shows in each of them instead of location.
   cost-select: # The payment chooser.
     title: "&8Choose Payment"
     rows: 3
@@ -371,6 +371,20 @@ A button has an `item` and a `location` with a `row` and a `column`, counted fro
 A button can also have `locations`, a list of `row` and `column` pairs. When it is not empty, the button is shown in each of them instead of `location`.
 
 An area is the rectangle from its `top-left` slot to its `bottom-right` slot.
+
+#### Menu placeholders
+
+These placeholders work in the menu text in `lang.yml`, besides the minion placeholders.
+
+| Placeholder | Where | Value |
+| --- | --- | --- |
+| `%item_name%`, `%count%` | `gui.main.storage-item` | A stored item's name and amount. |
+| `%fuel_name%`, `%multiplier%`, `%seconds%` | `gui.main.fuel` | The active fuel's name, its speed multiplier, and the seconds it has left. |
+| `%next_cost%` | `gui.main.upgrade-button` | The price of the next tier. Several cost options are joined with `cost-separator`. |
+| `%multi_pay_indicator%` | `gui.main.upgrade-button` | `multi-pay-indicator` when the next tier has more than one cost option, otherwise blank. |
+| `%cost%` | `gui.upgrade.tier.cost-line` | One cost option of a tier. |
+| `%type_name%`, `%targets%` | `gui.type-select` | A minion type's name and what it works on. |
+| `%display%`, `%status%` | `gui.cost-select.option` | A cost option's `display`, and `affordable` or `not-affordable`. |
 
 :::warning
 The shipped locations and areas fit the shipped `rows`. If you change `rows`, move them too, and give `mask.pattern` exactly one line for each row, or the menu will not open.

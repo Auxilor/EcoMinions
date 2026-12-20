@@ -3,7 +3,7 @@ title: "Configuring a Breeder"
 sidebar_position: 9
 ---
 
-A **breeder** breeds the animals around it with food that players put in its storage. Its area grows with the `radius` stat like every other type. This page builds one from scratch.
+A **breeder** breeds the animals around it with food that players put in its storage. Its area grows with the `radius` stat like every other type. This page covers making one from scratch.
 
 ## Quick start
 

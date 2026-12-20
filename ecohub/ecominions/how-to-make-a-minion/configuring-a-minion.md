@@ -3,7 +3,7 @@ title: "Configuring a Minion"
 sidebar_position: 1
 ---
 
-A **minion** works an area around itself and fills its own storage for its owner. Every minion is one config file with a **type**, its **stats**, its **item**, and the **upgrades**, **appearance** and **placement** shared by every type. Each type then reads a few keys of its own, covered on its own page. This page builds one from scratch.
+A **minion** works an area around itself and fills its own storage for its owner. Every minion is one config file with a **type**, its **stats**, its **item**, and the **upgrades**, **appearance** and **placement** shared by every type. Each type then reads a few keys of its own, covered on its own page. This page covers making one from scratch.
 
 ## Quick start
 
@@ -43,7 +43,7 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 # === Type: what the minion does ===
 name: "&8Coal Minion" # The name shown on its hologram and item.
 type: miner # One of miner, farmer, woodcutter, slayer, fishing, collector, feeder or breeder.
-target-blocks: # Type keys go here; see the type's page.
+target-blocks: # Type keys go here. See the type's page.
   - COAL_ORE
 bypass-antigrief: false # If true, it is placed and works where its owner cannot build.
 limit: 2 # Optional. The most of this minion each player can place.
@@ -121,7 +121,7 @@ placement:
 
 Level-one values before any upgrade. `storage-slots` and `max-storage-slots` are both capped by `minion.hard-slot-cap` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config). `regen-delay-ticks` only matters to types that break blocks.
 
-Every value may be a plain number or an expression in `%level%`: `"60 - %level%"` makes `speed-ticks` fall by one per level. A non-levelling minion is always evaluated at level 1.
+Every stat except `height` is required: a missing one is reported in the console. An expression that does not evaluate stops the minion loading. Every value may be a plain number or an expression in `%level%`: `"60 - %level%"` makes `speed-ticks` fall by one per level. A non-levelling minion is always evaluated at level 1.
 
 `height` is counted upward from `placement.floor-offset`. Left out, both default by type:
 
@@ -198,6 +198,7 @@ allowed-upgrades: # Upgrade IDs this minion can buy, from upgrades/.
   - auto_smelt
   - auto_sell
   - experience
+  - height
 compactor-recipes: # Optional. Compactor recipe IDs this minion can buy, in menu order.
   - coal_block
   - iron_block
@@ -322,10 +323,6 @@ A `model` hides the armour stand and its equipment, and the model is shown in it
 
 The `blocked` box is sized from `radius` and `height`, and only the owner sees it. Keep its `offset` at `0.0` so the outline is drawn exactly on the box.
 
-:::warning
-`equipment` replaced the old `armor` section. A config that still uses `armor` is ignored, and the minion wears no armour: only the spawn item on its head and an iron pickaxe in its hand.
-:::
-
 ### Levelling
 
 Optional XP-based levels, instead of a level made from the upgrade tiers it owns.
@@ -387,7 +384,7 @@ Leave `limit` out for no cap. A player with `ecominions.minion-limit.<minion>.<n
 
 ### Stored XP
 
-Every minion keeps the XP it earns until its owner claims it from the stored XP button in its menu. The button is set under `gui.main.stored-xp` in `lang.yml`. Set `gui.main.show-stored-xp: false` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to hide it. Set `minion.xp.mode: orb` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to drop XP as orbs instead.
+Every minion keeps the XP it earns until its owner claims it from the stored XP button in its menu. The button's name and lore are under `gui.main.stored-xp` in `lang.yml`, and its item and location under `gui.main.stored-xp` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config). Set `gui.main.show-stored-xp: false` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to hide it. Set `minion.xp.mode: orb` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to drop XP as orbs instead.
 
 ## Internal placeholders
 

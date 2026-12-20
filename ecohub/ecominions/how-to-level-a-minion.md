@@ -91,6 +91,8 @@ xp-gain-methods:
       - id: minion_level_above
         args:
           level: 5
+    args: # Optional. Effect arguments such as chance or every, see Configuring an Effect.
+      chance: 50
 conditions: [] # Optional. Conditions that must pass for the minion to gain any XP.
 ```
 
