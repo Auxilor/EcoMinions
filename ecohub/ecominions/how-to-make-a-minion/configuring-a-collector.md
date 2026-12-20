@@ -3,7 +3,7 @@ title: "Configuring a Collector"
 sidebar_position: 7
 ---
 
-A **collector** picks up dropped items and XP orbs in its work area and stores them. Its area grows with the `radius` stat like every other type. This page builds one from scratch.
+A **collector** picks up dropped items and XP orbs in its work area and stores them. Its area grows with the `radius` stat like every other type. This page covers making one from scratch.
 
 ## Quick start
 

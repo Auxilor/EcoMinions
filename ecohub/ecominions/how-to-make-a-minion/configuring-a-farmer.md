@@ -3,7 +3,7 @@ title: "Configuring a Farmer"
 sidebar_position: 3
 ---
 
-A **farmer** harvests its target crops when they are ripe and replants them at age zero, then lets the world grow them. This page builds one from scratch.
+A **farmer** harvests its target crops when they are ripe and replants them at age zero, then lets the world grow them. This page covers making one from scratch.
 
 ## Quick start
 

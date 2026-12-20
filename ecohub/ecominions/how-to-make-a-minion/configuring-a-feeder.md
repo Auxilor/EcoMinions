@@ -3,7 +3,7 @@ title: "Configuring a Feeder"
 sidebar_position: 8
 ---
 
-A **feeder** refuels the minions around it from fuel that players put in its storage. Its area grows with the `radius` stat like every other type. This page builds one from scratch.
+A **feeder** refuels the minions around it from fuel that players put in its storage. Its area grows with the `radius` stat like every other type. This page covers making one from scratch.
 
 ## Quick start
 
