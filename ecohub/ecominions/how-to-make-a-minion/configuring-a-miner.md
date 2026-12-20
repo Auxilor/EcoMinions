@@ -3,7 +3,7 @@ title: "Configuring a Miner"
 sidebar_position: 2
 ---
 
-A **miner** breaks its target blocks and puts each one back exactly as it was after `regen-delay-ticks`. This page builds one from scratch.
+A **miner** breaks its target blocks and puts each one back exactly as it was after `regen-delay-ticks`. This page covers making one from scratch.
 
 ## Quick start
 

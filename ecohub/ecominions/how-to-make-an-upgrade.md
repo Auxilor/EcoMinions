@@ -131,7 +131,7 @@ EcoMinions adds its own triggers, effects, conditions and mutators, such as `min
 
 ### Tiers
 
-The ladder players buy up, in order. Tier keys must be whole numbers.
+The ladder players buy up, in order. Tier keys must be whole numbers, starting at 1 with no gaps: the next tier is always the current tier plus one, so a tier after a gap can never be bought.
 
 ```yaml
 tiers:
@@ -150,12 +150,12 @@ tiers:
 
 `value` has no meaning of its own. It is what `%tier_value%` resolves to, so it is a tick count, a multiplier or a flag depending on how the effects use it.
 
-Each entry in `cost-options` is a price, so `type` can be `coins`, an item, or any other price type. When there is more than one, the player picks which to pay with. `display` is **required** on every entry, and `%value%` and `%value_commas%` work inside it.
+Each entry in `cost-options` is a price, so `type` can be `coins`, an item, or any other price type. When there is more than one, the player picks which to pay with. The payment chooser shows at most seven options; any more are not shown. `display` is **required** on every entry, and `%value%` and `%value_commas%` work inside it.
 
 `buy-conditions` are checked before the price. Use them to lock a tier behind a minion level, another upgrade, or anything else a condition can check.
 
 :::warning
-A cost option with no `display` breaks the upgrade menu when it tries to show that price.
+A cost option with no `display` is reported in the console on load and ignored. If a tier is left with no options, buying it sends `messages.no-payment-method`.
 :::
 
 ## Internal placeholders
@@ -174,7 +174,7 @@ These work in the upgrade menus in `lang.yml`.
 :::tip Troubleshooting
 - **Upgrade not in the menu?** Add its ID to the minion's `allowed-upgrades`.
 - **Upgrade bought but doing nothing?** A triggered effect needs a `triggers` list, and a minion-only effect needs a minion trigger.
-- **Upgrade menu not opening?** Check every cost option has a `display`.
+- **Payment option missing?** Check every cost option has a `display`, and that the tier has no more than seven options.
 :::
 
 <hr/>

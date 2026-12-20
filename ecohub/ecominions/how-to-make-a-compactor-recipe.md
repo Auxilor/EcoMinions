@@ -84,7 +84,7 @@ output-amount: 1 # How many are made each time.
 ```
 
 :::warning
-`output` must be a different item to `input`, and `input-amount` must be more than `output-amount`. A recipe that feeds itself, or does not shrink the stack, will loop and can destroy a player's items.
+`output` must be a different item to `input`, and `input-amount` must be more than `output-amount`. A recipe that feeds itself, or does not shrink the stack, is reported in the console and does not load.
 :::
 
 ### Price
@@ -136,7 +136,7 @@ Listing a recipe also allows its upgrade, so it does not need to be in `allowed-
 :::tip Troubleshooting
 - **Recipe not in the menu?** Add its ID to the minion's `compactor-recipes`.
 - **Recipe bought but nothing compacts?** The minion needs a `minion_compact` effect with a trigger, and the recipe's `conditions` must pass.
-- **Upgrade menu not opening?** Check every cost option has a `display`.
+- **Recipe not loading?** It needs at least one cost option with a `display`. Options without one are reported and skipped.
 :::
 
 <hr/>

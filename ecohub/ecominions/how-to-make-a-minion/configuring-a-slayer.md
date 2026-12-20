@@ -3,7 +3,7 @@ title: "Configuring a Slayer"
 sidebar_position: 5
 ---
 
-A **slayer** kills mobs in its work area and stores what they drop. It can spawn its own frozen mobs to kill, or wait for mobs to wander in. This page builds one from scratch.
+A **slayer** kills mobs in its work area and stores what they drop. It can spawn its own frozen mobs to kill, or wait for mobs to wander in. This page covers making one from scratch.
 
 ## Quick start
 

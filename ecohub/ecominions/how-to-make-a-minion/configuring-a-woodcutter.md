@@ -3,7 +3,7 @@ title: "Configuring a Woodcutter"
 sidebar_position: 4
 ---
 
-A **woodcutter** fells its target trees by mining their logs, plants a sapling, and waits for it to grow. This page builds one from scratch.
+A **woodcutter** fells its target trees by mining their logs, plants a sapling, and waits for it to grow. This page covers making one from scratch.
 
 ## Quick start
 

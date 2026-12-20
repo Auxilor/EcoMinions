@@ -3,7 +3,7 @@ title: "Configuring a Fishing Minion"
 sidebar_position: 6
 ---
 
-A **fishing minion** catches fish from water source blocks in its work area and stores the catch. This page builds one from scratch.
+A **fishing minion** catches fish from water source blocks in its work area and stores the catch. This page covers making one from scratch.
 
 ## Quick start
 

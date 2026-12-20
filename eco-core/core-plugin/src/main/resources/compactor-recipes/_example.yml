@@ -14,7 +14,7 @@ display:
 # toggleable: true
 
 # The output must be a different item to the input, and input-amount must be
-# more than output-amount, or the recipe loops and can destroy items.
+# more than output-amount, or the recipe is reported and does not load.
 input: COBBLESTONE # The item used up.
 input-amount: 9 # How many are used up each time.
 output: STONE # The item made.
