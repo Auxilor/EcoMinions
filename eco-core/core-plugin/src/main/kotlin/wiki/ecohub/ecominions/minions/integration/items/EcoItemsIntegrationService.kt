@@ -1,7 +1,7 @@
 package wiki.ecohub.ecominions.minions.integration.items
 
 import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
-import wiki.ecohub.ecoitems.api.EcoItemsLoot
+import wiki.ecohub.ecoitems.api.EcoItemsApi
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.Player
@@ -23,6 +23,7 @@ class EcoItemsIntegrationService {
         if (!pluginAvailable) {
             return null
         }
-        return EcoItemsLoot.rollFishing(location, player)?.let { OfflineYield(listOf(it.item), it.experience) }
+        return EcoItemsApi.get().loot.rollFishing(location, player)
+            ?.let { OfflineYield(listOf(it.item), it.experience) }
     }
 }

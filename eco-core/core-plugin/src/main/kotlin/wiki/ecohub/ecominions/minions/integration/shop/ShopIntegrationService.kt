@@ -2,8 +2,10 @@ package wiki.ecohub.ecominions.minions.integration.shop
 
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.minions.model.MinionSettings
-import wiki.ecohub.ecoshop.shop.SellStatus
-import wiki.ecohub.ecoshop.shop.shopItem
+import wiki.ecohub.ecoshop.api.EcoShopApi
+import wiki.ecohub.ecoshop.api.sell.SaleRequest
+import wiki.ecohub.ecoshop.api.sell.SaleStacks
+import wiki.ecohub.ecoshop.api.sell.SellSource
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -36,40 +38,47 @@ class ShopIntegrationService(
      * Sell prices are per item, so one unit is one item; the count only matters
      * at payment time.
      */
-    fun unitsFor(item: ItemStack): Int? = if (isEnabled() && item.shopItem?.sellPrice != null) 1 else null
+    fun unitsFor(item: ItemStack): Int? =
+        if (isEnabled() && EcoShopApi.get().items.getItem(item.asOne())?.isSellable == true) 1 else null
 
     /**
      * What [units] of [item] would pay [player] at EcoShop's price, in the shop
      * item's own currency, or null if EcoShop would not buy it.
+     *
+     * A price read only: permissions, conditions and sell limits are not checked.
      */
-    fun valueOf(player: Player, item: ItemStack, units: Int, multiplier: Double): Double? {
-        val shopItem = if (isEnabled() && units > 0) item.shopItem else null
-        val price = shopItem?.sellPrice
-        return if (shopItem != null && price != null) {
-            price.getValue(player, units.toDouble() * shopItem.getEffectiveSellMultiplier(player) * multiplier)
+    fun valueOf(player: Player, item: ItemStack, units: Int, multiplier: Double): Double? =
+        if (isEnabled() && units > 0) {
+            quote(player, item, units, multiplier, priceOnly = true).lines.singleOrNull()?.value
         } else {
             null
         }
-    }
 
     /**
      * Pays [player] for [units] of [item] at EcoShop's price.
      *
-     * Uses getSellStatus rather than getCurrentSellStatus: the latter checks the
-     * player's own inventory, which is irrelevant to a minion's storage.
+     * Sells a copy of the stack rather than the player's inventory, which is
+     * irrelevant to a minion's storage. Permissions, conditions, limits, events
+     * and effects apply as they do in the shop.
      *
      * @return What was paid, in the shop item's own currency, or null if the sale did not go through.
      */
     fun sell(player: Player, item: ItemStack, units: Int, multiplier: Double): Double? {
-        val shopItem = if (isEnabled() && units > 0) item.shopItem else null
-        val price = shopItem?.sellPrice
-        if (shopItem == null || price == null || shopItem.getSellStatus(player, units) != SellStatus.ALLOW) {
-            return null
-        }
+        val quote = if (isEnabled() && units > 0) quote(player, item, units, multiplier, priceOnly = false) else null
+        val line = quote?.lines?.singleOrNull()?.takeIf { it.units == units && !quote.hasUnsold }
+            ?: return null
 
-        val paidMultiplier = units.toDouble() * shopItem.getEffectiveSellMultiplier(player) * multiplier
-        price.giveTo(player, paidMultiplier)
-        shopItem.recordSell(player, units)
-        return price.getValue(player, paidMultiplier)
+        return line.value.takeIf { EcoShopApi.get().selling.sell(quote).soldUnits == units }
     }
+
+    private fun quote(player: Player, item: ItemStack, units: Int, multiplier: Double, priceOnly: Boolean) =
+        EcoShopApi.get().selling.quote(
+            SaleRequest(
+                player = player,
+                source = SellSource.ADAPTER,
+                stacks = SaleStacks.Loose(listOf(item.asQuantity(units))),
+                multiplier = multiplier,
+                priceOnly = priceOnly
+            )
+        )
 }
