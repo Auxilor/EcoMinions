@@ -142,7 +142,7 @@ A minion can level up while its owner is offline. Effects that act on the player
 :::
 
 :::info
-EcoMinions also sends the owner the `messages.level-up` message from `lang.yml` on every level up, if they are online. It can use `%minion_name%`, `%level%` and `%level_numeral%`. Edit it there, or set it to `""` to turn it off.
+EcoMinions also sends the owner the `messages.level-up` message from your language file on every level up, if they are online. It can use `%minion_name%`, `%level%` and `%level_numeral%`. Edit it there, or set it to `""` to turn it off.
 :::
 
 ## Internal placeholders
@@ -152,7 +152,7 @@ These work anywhere minion placeholders work, such as holograms, menus and the s
 | Placeholder | Value |
 | --- | --- |
 | `%xp%` | The minion's current XP, as a whole number. |
-| `%xp_required%` | The XP needed for the next level, or `infinity` from `lang.yml` at the max level or without levelling. |
+| `%xp_required%` | The XP needed for the next level, or `infinity` from your language file at the max level or without levelling. |
 | `%progress%` | Progress to the next level, from 0 to 100. `100` at the max level. |
 | `%max_level%` | The highest level. |
 | `%level_numeral%` | The minion's level, in Roman numerals. |
