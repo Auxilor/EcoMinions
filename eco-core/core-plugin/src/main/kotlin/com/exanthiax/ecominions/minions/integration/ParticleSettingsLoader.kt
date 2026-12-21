@@ -15,25 +15,30 @@ class ParticleSettingsLoader {
         }
 
         return ParticleSettings(
-            full = layer(section, "full", context) ?: ParticleSettings.DEFAULT.full,
+            full = layer(section, "full", ParticleSettings.DEFAULT.full, context),
             fullPlayerRadius = section.getIntOrNull("full.nearby-player-radius") ?: DEFAULT_RADIUS,
-            idle = layer(section, "idle", context),
+            idle = layer(section, "idle", ParticleSettings.DEFAULT.idle, context),
             idlePlayerRadius = section.getIntOrNull("idle.nearby-player-radius") ?: DEFAULT_RADIUS,
-            blocked = layer(section, "blocked", context) ?: ParticleSettings.DEFAULT.blocked,
+            blocked = layer(section, "blocked", ParticleSettings.DEFAULT.blocked, context),
             blockedPlayerRadius = section.getIntOrNull("blocked.nearby-player-radius") ?: DEFAULT_RADIUS
         )
     }
 
     /**
-     * @return The configured layer, or null when the type does not describe one -
-     * either because the section is absent, or because it is explicitly disabled.
+     * @return The configured layer, null when it is explicitly disabled, or [default]
+     * when the section is absent or its particle is invalid.
      */
-    private fun layer(section: Config, name: String, context: LoadContext): ParticleSettings.Layer? {
-        val layer = section.getSubsection(name)?.takeIf { it.has("enabled") } ?: return null
+    private fun layer(
+        section: Config,
+        name: String,
+        default: ParticleSettings.Layer?,
+        context: LoadContext
+    ): ParticleSettings.Layer? {
+        val layer = section.getSubsection(name)?.takeIf { it.has("enabled") } ?: return default
         if (!layer.getBool("enabled")) {
             return null
         }
-        return readLayer(layer, context.with("particles.$name"))
+        return readLayer(layer, context.with("particles.$name")) ?: default
     }
 
     /**
