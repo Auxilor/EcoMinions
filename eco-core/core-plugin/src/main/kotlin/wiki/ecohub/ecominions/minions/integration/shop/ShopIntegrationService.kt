@@ -39,7 +39,7 @@ class ShopIntegrationService(
      * at payment time.
      */
     fun unitsFor(item: ItemStack): Int? =
-        if (isEnabled() && EcoShopApi.get().items.getItem(item.asOne())?.isSellable == true) 1 else null
+        if (isEnabled() && EcoShopApi.get().items.getItem(item.withAmount(1))?.isSellable == true) 1 else null
 
     /**
      * What [units] of [item] would pay [player] at EcoShop's price, in the shop
@@ -76,9 +76,11 @@ class ShopIntegrationService(
             SaleRequest(
                 player = player,
                 source = SellSource.ADAPTER,
-                stacks = SaleStacks.Loose(listOf(item.asQuantity(units))),
+                stacks = SaleStacks.Loose(listOf(item.withAmount(units))),
                 multiplier = multiplier,
                 priceOnly = priceOnly
             )
         )
 }
+
+private fun ItemStack.withAmount(amount: Int): ItemStack = clone().also { it.amount = amount }
