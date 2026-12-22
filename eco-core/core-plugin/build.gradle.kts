@@ -28,8 +28,8 @@ dependencies {
     implementation(project(":eco-core:core-api"))
 
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
-    compileOnly("wiki.ecohub:EcoShop:2026.46")
-    compileOnly("wiki.ecohub:EcoItems:2026.46")
+    compileOnly("wiki.ecohub:EcoShop:2027.01")
+    compileOnly("wiki.ecohub:EcoItems:2027.01")
     compileOnly("com.bgsoftware:SuperiorSkyblockAPI:2026.3")
     compileOnly("world.bentobox:bentobox:2.7.0")
     compileOnly("com.iridium:IridiumSkyblock:4.1.5")
