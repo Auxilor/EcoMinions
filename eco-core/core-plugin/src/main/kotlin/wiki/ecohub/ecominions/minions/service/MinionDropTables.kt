@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.model.MinionBlock
-import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.minions.model.MinionBlock
+import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import java.util.concurrent.ConcurrentHashMap
 
 /**

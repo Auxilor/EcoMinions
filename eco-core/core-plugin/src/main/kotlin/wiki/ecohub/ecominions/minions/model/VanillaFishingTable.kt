@@ -9,6 +9,9 @@ import kotlin.random.Random
  * without a hook. Enchanted treasure is left out: it needs the enchanting roll.
  */
 object VanillaFishingTable {
+    private const val FISH_PERCENT = 85
+    private const val JUNK_PERCENT = 10
+
     private class Entry(val material: Material, val weight: Int)
 
     private val FISH = listOf(
@@ -58,7 +61,4 @@ object VanillaFishingTable {
         }
         return ItemStack(pool.last().material)
     }
-
-    private const val FISH_PERCENT = 85
-    private const val JUNK_PERCENT = 10
 }

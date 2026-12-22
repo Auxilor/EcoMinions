@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.libreforge.conditions
 
-import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.rules.condition.Condition
 import wiki.ecohub.rules.holder.Dispatcher
 import wiki.ecohub.rules.holder.ProvidedHolder

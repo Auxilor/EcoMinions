@@ -1,7 +1,7 @@
 package wiki.ecohub.ecominions.minions.model
 
-import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
 import kotlin.random.Random
 
 /**

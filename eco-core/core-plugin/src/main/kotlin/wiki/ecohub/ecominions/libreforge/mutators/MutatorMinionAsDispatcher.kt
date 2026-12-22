@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.libreforge.mutators
 
-import wiki.ecohub.ecominions.libreforge.toDispatcher
-import wiki.ecohub.ecominions.minions.service.Minion
 import org.bukkit.entity.Entity
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecominions.libreforge.toDispatcher
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.rules.mutator.Mutator
 import wiki.ecohub.rules.trigger.TriggerData
 

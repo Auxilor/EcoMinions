@@ -1,6 +1,5 @@
 package wiki.ecohub.ecominions.testsupport
 
-import wiki.ecohub.ecominions.core.world.isSolidBlock
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -11,6 +10,8 @@ import org.bukkit.block.Block
 import org.bukkit.block.BlockState
 import org.bukkit.block.data.BlockData
 import org.bukkit.entity.ArmorStand
+import wiki.ecohub.ecominions.core.world.isSolidBlock
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * A block grid backed by a map, so block scans can be tested without a server.
@@ -18,7 +19,7 @@ import org.bukkit.entity.ArmorStand
  * Coordinates are relative to the minion, which stands at the origin.
  */
 class FakeWorld {
-    private val blocks = HashMap<Triple<Int, Int, Int>, Material>()
+    private val blocks = ConcurrentHashMap<Triple<Int, Int, Int>, Material>()
 
     init {
         mockkStatic("wiki.ecohub.ecominions.core.world.BlockSolidityKt")

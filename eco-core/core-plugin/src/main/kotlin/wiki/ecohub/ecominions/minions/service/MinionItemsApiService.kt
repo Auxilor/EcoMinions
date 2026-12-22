@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.minion.MinionItemsManager
-import wiki.ecohub.ecominions.minions.model.MinionState
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
+import wiki.ecohub.ecominions.api.minion.MinionItemsManager
+import wiki.ecohub.ecominions.minions.model.MinionState
 
 /** The public minion items, over the item factory and the give and take flow. */
 class MinionItemsApiService(

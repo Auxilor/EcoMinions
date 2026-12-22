@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
 import org.bukkit.Material
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
 
 class VanillaBlockDefaultsTest {
     private val defaults = VanillaBlockDefaults(

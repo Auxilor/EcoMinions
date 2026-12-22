@@ -1,5 +1,16 @@
 package wiki.ecohub.ecominions.minions.service
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.spyk
+import io.mockk.verify
+import org.bukkit.Location
+import org.bukkit.Material
+import org.bukkit.World
+import org.bukkit.entity.Player
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.island.IslandPrivilege
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.config.SettingsHolder
@@ -15,18 +26,8 @@ import wiki.ecohub.ecominions.minions.model.OverLimitMode
 import wiki.ecohub.ecominions.minions.model.SellPricingSettings
 import wiki.ecohub.ecominions.testsupport.FakeIsland
 import wiki.ecohub.ecominions.testsupport.FakeIslandProvider
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.spyk
-import io.mockk.verify
 import java.util.UUID
-import org.bukkit.Location
-import org.bukkit.Material
-import org.bukkit.World
-import org.bukkit.entity.Player
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
+import java.util.concurrent.ConcurrentHashMap
 
 class PlacementServiceTest {
     private val world = mockk<World>(relaxed = true) { every { name } returns "world" }
@@ -63,20 +64,27 @@ class PlacementServiceTest {
     )
     private val minionService = mockk<MinionService>()
     private val events = mockk<EventDispatcher> { every { dispatch(any()) } returns false }
-    private val placedData = mutableMapOf<UUID, List<String>>()
+    private val placedData = ConcurrentHashMap<UUID, List<String>>()
     private val placed = PlacedMinionRegistry({ placedData[it].orEmpty() }, { id, entries -> placedData[id] = entries })
-    private val coal = MinionDefinitionFixture.build(id = "coal", limit = 2)
-    private val definitions = listOf(MinionDefinitionFixture.build(), coal).associateBy { it.id }
+    private val coal = MinionDefinitionFixture(id = "coal", limit = 2).build()
+    private val definitions = listOf(MinionDefinitionFixture().build(), coal).associateBy { it.id }
     private val limits = MinionLimits(
-        settings, placed, { definitions[it] }, { definitions.values }, index, IslandLimits(settings, index) { null },
-        { null }, { null }, { emptyList() }, { _, _ -> }
+        settings, placed, { definitions[it] },
+        OwnerCapsService(settings, { definitions.values }, { null }, { emptyList() }, { _, _ -> }),
+        PlacementLimits(settings),
+        IslandMinionLimits(settings, index, IslandLimits(settings, index) { null }) { null }
     )
     private val placement = PlacementService(
-        minionService, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
-        limits, mockk(relaxed = true), settings, mockk(relaxed = true), events,
-        MinionAccess(registry, settings), registry
-    ) { _, _ -> true }
-    private val state = MinionState(definition = MinionDefinitionFixture.build())
+        minionService,
+        mockk(relaxed = true),
+        PlacementRules(
+            mockk(relaxed = true), limits, MinionAccess(registry, settings), registry, settings
+        ) { _, _ -> true },
+        mockk(relaxed = true),
+        mockk(relaxed = true),
+        events
+    )
+    private val state = MinionState(definition = MinionDefinitionFixture().build())
 
     private fun owns(owner: UUID, count: Int, typeId: String = "stone") =
         repeat(count) { placed.add(owner, UUID.randomUUID(), typeId) }
@@ -162,7 +170,7 @@ class PlacementServiceTest {
     @DisplayName("picking up without the pickup privilege reports no island permission")
     fun pickingUpWithoutPickup() {
         island.allowed[memberId] = mutableSetOf(IslandPrivilege.PLACE, IslandPrivilege.USE)
-        val minionState = MinionState(definition = MinionDefinitionFixture.build(), owner = ownerId)
+        val minionState = MinionState(definition = MinionDefinitionFixture().build(), owner = ownerId)
         val minionLocation = location
         val minion = mockk<Minion> {
             every { state } returns minionState

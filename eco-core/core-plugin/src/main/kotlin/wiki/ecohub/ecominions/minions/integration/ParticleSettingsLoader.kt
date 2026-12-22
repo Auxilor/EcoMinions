@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.minions.model.ParticleSettings
-import wiki.ecohub.config.Config
 import wiki.ecohub.game.particle.EmptyParticle
 import wiki.ecohub.game.particle.Particles
 

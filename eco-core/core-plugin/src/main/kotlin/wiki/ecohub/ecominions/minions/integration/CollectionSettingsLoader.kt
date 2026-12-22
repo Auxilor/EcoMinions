@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.core.world.ItemLookup
 import wiki.ecohub.ecominions.minions.model.CollectionSettings
-import wiki.ecohub.config.Config
 
 /** Reads a collector's `target-items` and `collect-xp`. */
 class CollectionSettingsLoader(

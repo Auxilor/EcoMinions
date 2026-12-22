@@ -12,6 +12,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.ItemType
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.Proxy
+import java.util.concurrent.ConcurrentHashMap
 import java.util.stream.Stream
 
 /**
@@ -64,7 +65,7 @@ private object EmptyRegistry : Registry<Keyed> {
 
 /** Resolves any item key to an [ItemType] proxy backed by the matching [Material]. */
 private object ItemTypeRegistry : Registry<ItemType> {
-    private val cache = HashMap<NamespacedKey, ItemType>()
+    private val cache = ConcurrentHashMap<NamespacedKey, ItemType>()
 
     override fun get(key: NamespacedKey): ItemType = cache.getOrPut(key) { proxyFor(key) }
     override fun getKey(value: ItemType): NamespacedKey? = null

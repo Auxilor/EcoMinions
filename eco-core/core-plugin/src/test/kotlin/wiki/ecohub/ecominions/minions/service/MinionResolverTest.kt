@@ -1,24 +1,24 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import java.util.UUID
 import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
 import wiki.ecohub.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import java.util.UUID
 
 class MinionResolverTest {
 
-    private val type = MinionDefinitionFixture.build()
+    private val type = MinionDefinitionFixture().build()
     private val minion = mockk<Minion>(relaxed = true) { every { uuid } returns UUID.randomUUID() }
     private val minions = mockk<MinionService> {
-        every { getByUuid(minion.uuid) } returns minion
-        every { getByUuid(neq(minion.uuid)) } returns null
-        every { getType(type.id) } returns type
-        every { getType(neq(type.id)) } returns null
+        every { live.getByUuid(minion.uuid) } returns minion
+        every { live.getByUuid(neq(minion.uuid)) } returns null
+        every { types.find(type.id) } returns type
+        every { types.find(neq(type.id)) } returns null
     }
     private val resolver = MinionResolver(minions)
 

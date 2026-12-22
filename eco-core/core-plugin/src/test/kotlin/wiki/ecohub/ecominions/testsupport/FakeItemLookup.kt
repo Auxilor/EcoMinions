@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.testsupport
 
-import wiki.ecohub.ecominions.core.world.ItemLookup
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.core.world.ItemLookup
 import wiki.ecohub.game.item.lookup.TestableItem
 
 /**

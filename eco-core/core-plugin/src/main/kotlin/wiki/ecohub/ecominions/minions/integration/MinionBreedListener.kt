@@ -1,14 +1,14 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.api.event.MinionBreedEvent
-import wiki.ecohub.ecominions.minions.service.ExperienceSink
-import wiki.ecohub.ecominions.minions.service.MinionService
 import org.bukkit.NamespacedKey
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityBreedEvent
 import org.bukkit.persistence.PersistentDataType
+import wiki.ecohub.ecominions.api.event.MinionBreedEvent
+import wiki.ecohub.ecominions.minions.service.ExperienceSink
+import wiki.ecohub.ecominions.minions.service.MinionService
 import java.util.UUID
 
 /** Sends the XP from a breeder minion's breeding through `minion.xp.mode`, where vanilla would drop it as orbs. */
@@ -35,7 +35,7 @@ class MinionBreedListener(
 
         val minion = bredBy
             ?.takeIf { event.breeder == null }
-            ?.let { minions.getByUuid(UUID.fromString(it)) }
+            ?.let { minions.live.getByUuid(UUID.fromString(it)) }
             ?: return
         experience.add(minion, event.experience)
         event.experience = 0

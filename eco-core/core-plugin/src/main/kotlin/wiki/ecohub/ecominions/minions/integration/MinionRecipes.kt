@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.service.MinionItemFactory
 import wiki.ecohub.ecominions.minions.service.MinionService
-import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.modules.recipe.crafting.Recipes
 import wiki.ecohub.modules.recipe.crafting.CraftingRecipe
+import wiki.ecohub.modules.recipe.crafting.Recipes
 
 /**
  * Registers the recipes that produce minion items.
@@ -25,7 +25,7 @@ class MinionRecipes(
         registered.forEach { Recipes.unregister(it) }
 
         registered = buildList {
-            for (type in minions.types()) {
+            for (type in minions.types.all()) {
                 val crafting = type.crafting ?: continue
                 val output = itemFactory.build(MinionState(definition = type))
                     .apply { amount = crafting.giveAmount }

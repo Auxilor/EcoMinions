@@ -1,12 +1,12 @@
 package wiki.ecohub.ecominions.minions.ui
 
-import wiki.ecohub.ecominions.api.menu.MenusManager
-import wiki.ecohub.ecominions.minions.service.MinionResolver
-import wiki.ecohub.ecominions.upgrades.ui.UpgradeListMenu
 import org.bukkit.entity.Player
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.game.entity.runOwned
+import wiki.ecohub.ecominions.api.menu.MenusManager
 import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
+import wiki.ecohub.ecominions.minions.service.MinionResolver
+import wiki.ecohub.ecominions.upgrades.ui.UpgradeListMenu
+import wiki.ecohub.game.entity.runOwned
 
 /**
  * The public menus API. The menus fire their own open and close events.

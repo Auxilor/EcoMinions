@@ -1,11 +1,12 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
+import org.bukkit.Material
+import org.bukkit.block.Block
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionMineEvent
-import wiki.ecohub.ecominions.core.event.EventDispatcher
+import wiki.ecohub.ecominions.libreforge.DropSource
 import wiki.ecohub.ecominions.libreforge.MinionDrops
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
 import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionMineBlock
-import wiki.ecohub.ecominions.minions.service.ExperienceSink
 import wiki.ecohub.ecominions.minions.service.MiningTargetFinder
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionBlockIndex
@@ -13,9 +14,6 @@ import wiki.ecohub.ecominions.minions.service.MinionDropTables
 import wiki.ecohub.ecominions.minions.service.RegenService
 import wiki.ecohub.ecominions.minions.service.behaviour.MinionBehaviour
 import wiki.ecohub.ecominions.minions.service.behaviour.MinionBehaviours
-import org.bukkit.Material
-import org.bukkit.block.Block
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.rules.trigger.DropCause
 
 /** Mines, regenerates, replants and fells: the three block types. */
@@ -24,10 +22,8 @@ class BlockActivity(
     private val blocks: MinionBlockIndex,
     private val regen: RegenService,
     private val behaviours: MinionBehaviours,
-    private val dispatch: MinionTriggerDispatch,
-    private val events: EventDispatcher,
-    private val dropTables: MinionDropTables,
-    private val experience: ExperienceSink
+    private val services: ActivityServices,
+    private val dropTables: MinionDropTables
 ) : MinionActivity {
 
     override fun onTick(minion: Minion, now: Long) {
@@ -93,13 +89,11 @@ class BlockActivity(
             ?: column.flatMap { segment -> lookup?.getDrops(segment, null) ?: segment.getDrops() }
         val drops = mineEvent(minion, block, rolled) ?: return
 
-        val results = dispatch.drops(
+        val results = services.dispatch.drops(
             minion = minion,
             trigger = TriggerMinionMineBlock,
             drops = drops,
-            block = block,
-            location = block.location,
-            cause = DropCause.BLOCK,
+            source = DropSource(cause = DropCause.BLOCK, location = block.location, block = block),
             value = column.size.toDouble()
         )
 
@@ -121,12 +115,12 @@ class BlockActivity(
             return drops
         }
         val event = MinionMineEvent(minion, block, drops.toMutableList())
-        return if (events.dispatch(event)) event.drops else null
+        return if (services.events.dispatch(event)) event.drops else null
     }
 
     private fun storeDrops(minion: Minion, drops: MinionDrops, blockExperience: Int) {
-        experience.add(minion, drops.results.sumOf { it.xp } + drops.contributedExperience + blockExperience)
-        dispatch.storeAndDispatchCollect(minion, drops.results.map { (item, _) -> item })
+        services.experience.add(minion, drops.results.sumOf { it.xp } + drops.contributedExperience + blockExperience)
+        services.dispatch.storeAndDispatchCollect(minion, drops.results.map { (item, _) -> item })
     }
 
     private fun collectColumn(bottom: Block): List<Block> {

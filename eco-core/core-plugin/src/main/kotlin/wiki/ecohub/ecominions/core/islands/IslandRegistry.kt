@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.core.islands
 
+import org.bukkit.Location
+import org.bukkit.entity.Player
 import wiki.ecohub.ecominions.api.island.IslandPrivilege
 import wiki.ecohub.ecominions.api.island.IslandProvider
 import wiki.ecohub.ecominions.api.island.IslandsManager
 import wiki.ecohub.ecominions.api.island.MinionIsland
-import org.bukkit.Location
-import org.bukkit.entity.Player
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -67,14 +67,11 @@ class IslandRegistry(private val warn: (String) -> Unit) : IslandsManager {
     private fun <T> guarded(providerId: String, query: () -> T): T? = attempt(providerId, query).getOrNull()
 
     private fun <T> attempt(providerId: String, query: () -> T): Result<T> =
-        try {
-            Result.success(query())
-        } catch (exception: Exception) {
-            reportFailure(providerId, exception)
-            Result.failure(exception)
-        } catch (error: LinkageError) {
-            reportFailure(providerId, error)
-            Result.failure(error)
+        runCatching(query).onFailure { failure ->
+            if (failure !is Exception && failure !is LinkageError) {
+                throw failure
+            }
+            reportFailure(providerId, failure)
         }
 
     private fun reportFailure(providerId: String, failure: Throwable) {

@@ -3,10 +3,8 @@ package wiki.ecohub.ecominions.core.islands.providers
 import com.bgsoftware.superiorskyblock.api.SuperiorSkyblockAPI
 import com.bgsoftware.superiorskyblock.api.events.IslandCreateEvent
 import com.bgsoftware.superiorskyblock.api.island.Island
+import com.bgsoftware.superiorskyblock.api.island.IslandPrivilege as SuperiorPrivilege
 import com.bgsoftware.superiorskyblock.api.wrappers.SuperiorPlayer
-import wiki.ecohub.ecominions.api.island.IslandPrivilege
-import wiki.ecohub.ecominions.api.island.IslandProvider
-import wiki.ecohub.ecominions.api.island.MinionIsland
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.Player
@@ -14,9 +12,11 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.plugin.Plugin
+import wiki.ecohub.ecominions.api.island.IslandPrivilege
+import wiki.ecohub.ecominions.api.island.IslandProvider
+import wiki.ecohub.ecominions.api.island.MinionIsland
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
-import com.bgsoftware.superiorskyblock.api.island.IslandPrivilege as SuperiorPrivilege
 
 /**
  * Island provider backed by SuperiorSkyblock2.
@@ -37,9 +37,7 @@ class SuperiorSkyblockIslandProvider(
 
     private fun wrap(island: Island): MinionIsland {
         if (privilegesEnabled()) {
-            try {
-                applyDefaultsOnce(island)
-            } catch (exception: Exception) {
+            runCatching { applyDefaultsOnce(island) }.onFailure { exception ->
                 if (reportedDefaultFailures.add(island.uniqueId)) {
                     warn(
                         "SuperiorSkyblock2 default privileges could not be set on island ${island.uniqueId}: " +
@@ -118,12 +116,9 @@ class SuperiorSkyblockIslandProvider(
 
         private fun applyDefaultsOnce(island: Island) {
             if (defaultsApplied.add(island.uniqueId)) {
-                try {
-                    applyDefaults(island)
-                } catch (exception: Exception) {
-                    defaultsApplied.remove(island.uniqueId)
-                    throw exception
-                }
+                runCatching { applyDefaults(island) }
+                    .onFailure { defaultsApplied.remove(island.uniqueId) }
+                    .getOrThrow()
             }
         }
 

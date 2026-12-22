@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.testsupport
 
-import wiki.ecohub.ecominions.core.world.EntityLookup
 import org.bukkit.Location
 import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
+import wiki.ecohub.ecominions.core.world.EntityLookup
 import wiki.ecohub.game.entity.lookup.TestableEntity
 
 /** An in-memory [EntityLookup]. Matching is by [Entity.getType] only. */

@@ -1,21 +1,21 @@
 package wiki.ecohub.ecominions.minions.model
 
-import wiki.ecohub.ecominions.levelling.model.LevellingSpec
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.levelling.model.LevellingSpec
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.modules.progression.curve.LevelCurve
 import wiki.ecohub.rules.condition.ConditionList
+import java.util.UUID
 
 class MinionStateTest {
 
-    private val type = MinionDefinitionFixture.build()
+    private val type = MinionDefinitionFixture().build()
 
-    private val levellingType = MinionDefinitionFixture.build(
+    private val levellingType = MinionDefinitionFixture(
         levelling = LevellingSpec(
             enabled = true,
             curve = LevelCurve.Requirements(listOf(50.0, 125.0), startLevel = 1, configuredMaxLevel = null),
@@ -23,7 +23,7 @@ class MinionStateTest {
             conditions = ConditionList(emptyList()),
             levelUpEffects = null
         )
-    )
+    ).build()
 
     @Test
     fun `a fresh minion is level one`() {
@@ -102,7 +102,7 @@ class MinionStateTest {
     @Test
     @DisplayName("stored experience is part of equality")
     fun storedExperiencePartEquality() {
-        val definition = MinionDefinitionFixture.build()
+        val definition = MinionDefinitionFixture().build()
 
         assertNotEquals(MinionState(definition), MinionState(definition).withStoredExperience(3))
     }
@@ -111,7 +111,7 @@ class MinionStateTest {
     @DisplayName("withStoredExperience keeps everything else")
     fun withStoredExperienceKeeps() {
         val owner = UUID.randomUUID()
-        val state = MinionState(MinionDefinitionFixture.build(), owner = owner, xp = 4.0)
+        val state = MinionState(MinionDefinitionFixture().build(), owner = owner, xp = 4.0)
 
         val updated = state.withStoredExperience(9)
 

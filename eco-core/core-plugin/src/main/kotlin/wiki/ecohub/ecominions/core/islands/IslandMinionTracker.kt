@@ -28,7 +28,9 @@ class IslandMinionTracker(
                 members.remember(minion.uuid, null)
             }
 
-            IslandLookup.Failed -> members.remember(minion.uuid, null)
+            IslandLookup.Failed -> {
+                members.remember(minion.uuid, null)
+            }
         }
     }
 

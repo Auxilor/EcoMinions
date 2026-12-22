@@ -1,9 +1,11 @@
 package wiki.ecohub.ecominions.minions.service.behaviour
 
-import wiki.ecohub.ecominions.minions.model.MinionBlock
-import wiki.ecohub.ecominions.minions.service.Minion
 import org.bukkit.Material
 import org.bukkit.block.Block
+import wiki.ecohub.ecominions.api.minion.MinionType
+import wiki.ecohub.ecominions.minions.model.MinionBlock
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.activity.BlockActivity
 
 /**
  * What one [wiki.ecohub.ecominions.minions.model.MinionType] actually does.

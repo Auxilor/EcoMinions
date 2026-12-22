@@ -1,6 +1,5 @@
 package wiki.ecohub.ecominions.minions.model
 
-import wiki.ecohub.ecominions.testsupport.FakeItemLookup
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -9,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.testsupport.FakeItemLookup
 
 class PriceListTest {
 

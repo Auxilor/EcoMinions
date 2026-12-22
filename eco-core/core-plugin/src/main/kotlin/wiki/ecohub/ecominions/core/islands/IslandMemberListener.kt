@@ -1,15 +1,15 @@
 package wiki.ecohub.ecominions.core.islands
 
-import wiki.ecohub.ecominions.core.config.SettingsHolder
-import wiki.ecohub.ecominions.minions.model.MinionSettings
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.MinionActivityService
-import wiki.ecohub.ecominions.minions.service.MinionService
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.ecominions.core.config.SettingsHolder
+import wiki.ecohub.ecominions.minions.model.MinionSettings
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.MinionActivityService
+import wiki.ecohub.ecominions.minions.service.MinionService
 import wiki.ecohub.game.entity.runOwned
 import java.util.UUID
 
@@ -62,9 +62,10 @@ class IslandMemberListener(
     }
 
     private fun sharedMinions(player: UUID): List<Minion> =
-        islands.islandsOf(player)
+        islands.islandsOf(player).asSequence()
             .flatMap { index.minionsOn(it) }
             .distinct()
-            .mapNotNull { minions.getByUuid(it) }
+            .mapNotNull { minions.live.getByUuid(it) }
             .filter { it.state.owner != player }
+            .toList()
 }

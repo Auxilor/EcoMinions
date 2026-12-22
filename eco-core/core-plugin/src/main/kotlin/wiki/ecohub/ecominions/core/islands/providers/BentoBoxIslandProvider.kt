@@ -1,19 +1,19 @@
 package wiki.ecohub.ecominions.core.islands.providers
 
-import wiki.ecohub.ecominions.api.island.IslandPrivilege
-import wiki.ecohub.ecominions.api.island.IslandProvider
-import wiki.ecohub.ecominions.api.island.MinionIsland
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.entity.Player
+import wiki.ecohub.ecominions.api.island.IslandPrivilege
+import wiki.ecohub.ecominions.api.island.IslandProvider
+import wiki.ecohub.ecominions.api.island.MinionIsland
 import world.bentobox.bentobox.BentoBox
 import world.bentobox.bentobox.api.flags.Flag
 import world.bentobox.bentobox.api.user.User
+import world.bentobox.bentobox.database.objects.Island as BentoBoxIsland
 import world.bentobox.bentobox.managers.RanksManager
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
-import world.bentobox.bentobox.database.objects.Island as BentoBoxIsland
 
 /** Island provider backed by BentoBox. */
 class BentoBoxIslandProvider(private val warn: (String) -> Unit) : IslandProvider {

@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
-import wiki.ecohub.config.Config
 import wiki.ecohub.math.evaluateExpression
 import wiki.ecohub.math.evaluateExpressionOrNull
 import wiki.ecohub.modules.progression.level.LevelInjectable

@@ -1,12 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.minion.DestroyCause
-import wiki.ecohub.ecominions.api.minion.MinionType
-import wiki.ecohub.ecominions.api.minion.PickUpResult
-import wiki.ecohub.ecominions.api.minion.PlaceResult
-import wiki.ecohub.ecominions.core.islands.MinionAccess
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -19,19 +12,26 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.minion.DestroyCause
+import wiki.ecohub.ecominions.api.minion.MinionType
+import wiki.ecohub.ecominions.api.minion.PickUpResult
+import wiki.ecohub.ecominions.api.minion.PlaceResult
+import wiki.ecohub.ecominions.core.islands.MinionAccess
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
 import java.util.UUID
 
 class MinionPlacementApiServiceTest {
 
-    private val type = MinionDefinitionFixture.build()
+    private val type = MinionDefinitionFixture().build()
     private val uuid = UUID.randomUUID()
     private val minion = mockk<Minion>(relaxed = true) {
         every { uuid } returns this@MinionPlacementApiServiceTest.uuid
         every { state } returns MinionState(definition = this@MinionPlacementApiServiceTest.type)
     }
     private val minions = mockk<MinionService>(relaxed = true) {
-        every { getByUuid(uuid) } returns minion
-        every { getType(type.id) } returns type
+        every { live.getByUuid(uuid) } returns minion
+        every { types.find(type.id) } returns type
     }
     private val placement = mockk<PlacementService>(relaxed = true)
     private val itemFactory = mockk<MinionItemFactory>(relaxed = true)
@@ -122,7 +122,7 @@ class MinionPlacementApiServiceTest {
 
     @Test
     fun `an unloaded minion stays`() {
-        every { minions.getByUuid(uuid) } returns null
+        every { minions.live.getByUuid(uuid) } returns null
 
         assertFalse(manager.destroy(minion, DestroyCause.API, false))
     }
@@ -130,7 +130,7 @@ class MinionPlacementApiServiceTest {
     @Test
     fun `destroying all counts removed`() {
         val owner = mockk<OfflinePlayer> { every { uniqueId } returns UUID.randomUUID() }
-        every { minions.ownedMinions(owner.uniqueId) } returns listOf(minion, minion)
+        every { minions.live.ownedBy(owner.uniqueId) } returns listOf(minion, minion)
         every { placement.destroy(minion, DestroyCause.COMMAND, false) } returnsMany listOf(true, false)
 
         assertEquals(1, manager.destroyAllOwnedBy(owner, DestroyCause.COMMAND))

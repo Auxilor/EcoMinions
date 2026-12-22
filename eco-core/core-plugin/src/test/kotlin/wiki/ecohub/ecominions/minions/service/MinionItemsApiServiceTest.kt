@@ -1,7 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.entity.Player
@@ -11,14 +9,16 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
 
 class MinionItemsApiServiceTest {
 
-    private val type = MinionDefinitionFixture.build()
+    private val type = MinionDefinitionFixture().build()
     private val item = mockk<ItemStack>()
     private val built = mockk<ItemStack>()
     private val player = mockk<Player>()
-    private val minions = mockk<MinionService> { every { getType(type.id) } returns type }
+    private val minions = mockk<MinionService> { every { types.find(type.id) } returns type }
     private val itemFactory = mockk<MinionItemFactory> {
         every { isMinionItem(item) } returns true
         every { read(item) } returns MinionState(definition = type)

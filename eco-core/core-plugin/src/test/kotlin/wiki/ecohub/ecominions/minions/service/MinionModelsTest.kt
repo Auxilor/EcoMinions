@@ -1,11 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.integration.model.MinionModelProvider
-import wiki.ecohub.ecominions.minions.model.MinionModel
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.minions.model.MinionStats
-import wiki.ecohub.ecominions.minions.model.MinionStorage
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -15,6 +9,12 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.integration.model.MinionModelProvider
+import wiki.ecohub.ecominions.minions.model.MinionModel
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.minions.model.MinionStats
+import wiki.ecohub.ecominions.minions.model.MinionStorage
 
 class MinionModelsTest {
     private val model = MinionModel(
@@ -35,7 +35,7 @@ class MinionModelsTest {
     private val models = MinionModels().apply { register(provider) }
 
     private fun minion(model: MinionModel? = this.model): Minion {
-        val definition = MinionDefinitionFixture.build(model = model)
+        val definition = MinionDefinitionFixture(model = model).build()
         val stats = MinionStats(definition.baseStats, 1)
         return Minion(
             state = MinionState(definition = definition),

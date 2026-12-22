@@ -1,5 +1,16 @@
 package wiki.ecohub.ecominions.core.islands
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import org.bukkit.Material
+import org.bukkit.entity.ArmorStand
+import org.bukkit.entity.Player
+import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.MinionSettings
@@ -12,18 +23,8 @@ import wiki.ecohub.ecominions.minions.service.MinionActivityService
 import wiki.ecohub.ecominions.minions.service.MinionService
 import wiki.ecohub.ecominions.testsupport.FakeIsland
 import wiki.ecohub.ecominions.testsupport.FakeIslandProvider
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
 import java.util.UUID
-import org.bukkit.Material
-import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.Player
-import org.bukkit.event.player.PlayerJoinEvent
-import org.bukkit.event.player.PlayerQuitEvent
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
-import wiki.ecohub.core.plugin.EcoPlugin
+import java.util.concurrent.CopyOnWriteArrayList
 
 class IslandMemberListenerTest {
     private val owner = UUID.randomUUID()
@@ -34,7 +35,6 @@ class IslandMemberListenerTest {
         owner = owner,
         members = mutableSetOf(member)
     )
-    private val online = mutableSetOf(owner, member)
     private val settings = SettingsHolder(
         MinionSettings(
             hologramOffset = 1.6,
@@ -53,21 +53,21 @@ class IslandMemberListenerTest {
             activeWhileMemberOnline = true
         )
     )
-    private val stats = MinionStats(MinionDefinitionFixture.build().baseStats, level = 1)
+    private val stats = MinionStats(MinionDefinitionFixture().build().baseStats, level = 1)
     private val minion = Minion(
-        state = MinionState(definition = MinionDefinitionFixture.build(), owner = owner),
+        state = MinionState(definition = MinionDefinitionFixture().build(), owner = owner),
         entity = mockk<ArmorStand>(relaxed = true).also { every { it.uniqueId } returns UUID.randomUUID() },
         storage = MinionStorage(stats.storageSize),
         stats = stats
     )
     private val minionService = mockk<MinionService>().also {
-        every { it.getByUuid(minion.uuid) } returns minion
+        every { it.live.getByUuid(minion.uuid) } returns minion
     }
     private val activity = mockk<MinionActivityService>(relaxed = true)
     private val registry = IslandRegistry { }.apply {
         register(FakeIslandProvider("BentoBox").apply { claim(island) })
     }
-    private val minionEntries = mutableListOf<String>()
+    private val minionEntries = CopyOnWriteArrayList<String>()
     private val index = IslandMinionIndex(
         { minionEntries.toList() },
         { entries ->

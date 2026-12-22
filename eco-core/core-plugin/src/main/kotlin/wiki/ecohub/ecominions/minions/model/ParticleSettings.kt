@@ -1,5 +1,6 @@
 package wiki.ecohub.ecominions.minions.model
 
+import wiki.ecohub.ecominions.minions.ui.ParticleEmitter
 import wiki.ecohub.game.particle.Particles
 import wiki.ecohub.game.particle.SpawnableParticle
 

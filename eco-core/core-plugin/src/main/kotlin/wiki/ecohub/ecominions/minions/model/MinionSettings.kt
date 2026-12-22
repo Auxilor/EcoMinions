@@ -1,7 +1,7 @@
 package wiki.ecohub.ecominions.minions.model
 
-import wiki.ecohub.ecominions.api.minion.MinionType
 import org.bukkit.Material
+import wiki.ecohub.ecominions.api.minion.MinionType
 
 /** Runtime settings for placed minions, refreshed on reload. */
 data class MinionSettings(

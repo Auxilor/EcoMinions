@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.core.config.SettingsHolder
-import wiki.ecohub.ecominions.minions.model.MinionSettings
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import wiki.ecohub.core.platform.highestNumericalPermission
+import wiki.ecohub.ecominions.core.config.SettingsHolder
+import wiki.ecohub.ecominions.minions.model.MinionSettings
 
 /** How many minions a player may place. Admins bypass the limit. */
 class PlacementLimits(

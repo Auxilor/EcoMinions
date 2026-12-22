@@ -1,11 +1,5 @@
 package wiki.ecohub.ecominions.minions.service.behaviour
 
-import wiki.ecohub.ecominions.minions.model.MinionBlock
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.RegenService
-import wiki.ecohub.ecominions.minions.service.SeedingService
-import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
-import wiki.ecohub.ecominions.testsupport.FakeWorld
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -15,6 +9,12 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.model.MinionBlock
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.RegenService
+import wiki.ecohub.ecominions.minions.service.SeedingService
+import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
+import wiki.ecohub.ecominions.testsupport.FakeWorld
 
 class FarmerBehaviourTest {
 

@@ -1,8 +1,5 @@
 package wiki.ecohub.ecominions.core.islands.providers
 
-import wiki.ecohub.ecominions.api.island.IslandPrivilege
-import wiki.ecohub.ecominions.api.island.IslandProvider
-import wiki.ecohub.ecominions.api.island.MinionIsland
 import me.angeschossen.lands.api.LandsIntegration
 import me.angeschossen.lands.api.events.land.create.LandPostCreateEvent
 import me.angeschossen.lands.api.flags.enums.FlagTarget
@@ -20,6 +17,9 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.inventory.ItemStack
 import org.bukkit.plugin.Plugin
+import wiki.ecohub.ecominions.api.island.IslandPrivilege
+import wiki.ecohub.ecominions.api.island.IslandProvider
+import wiki.ecohub.ecominions.api.island.MinionIsland
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -61,7 +61,7 @@ class LandsIslandProvider private constructor(
     ) : MinionIsland {
         override val provider = PLUGIN_NAME
         override val id: String = land.ulid.toString()
-        override val owner: UUID? = land.ownerUID
+        override val owner: UUID = land.ownerUID
 
         override fun isAllowed(player: Player, privilege: IslandPrivilege): Boolean {
             val flag = flags[privilege]
@@ -76,7 +76,7 @@ class LandsIslandProvider private constructor(
 
         override fun isMember(uuid: UUID): Boolean = owner == uuid || land.isTrusted(uuid)
 
-        override fun members(): Collection<UUID> = (land.trustedPlayers + listOfNotNull(owner)).distinct()
+        override fun members(): Collection<UUID> = (land.trustedPlayers + owner).distinct()
     }
 
     private class NewLandListener(

@@ -1,10 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.event.MinionOwnerChangeEvent
-import wiki.ecohub.ecominions.api.event.MinionRenameEvent
-import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -12,11 +7,16 @@ import org.bukkit.OfflinePlayer
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.event.MinionOwnerChangeEvent
+import wiki.ecohub.ecominions.api.event.MinionRenameEvent
+import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
 import java.util.UUID
 
 class MinionIdentityServiceTest {
 
-    private val state = MinionState(definition = MinionDefinitionFixture.build())
+    private val state = MinionState(definition = MinionDefinitionFixture().build())
     private val minion = mockk<Minion>(relaxed = true) { every { state } returns this@MinionIdentityServiceTest.state }
     private val minions = mockk<MinionService>(relaxed = true)
 

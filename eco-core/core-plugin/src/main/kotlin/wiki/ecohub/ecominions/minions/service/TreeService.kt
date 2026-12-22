@@ -1,13 +1,13 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.model.MinionBlock
-import wiki.ecohub.ecominions.minions.model.TreeBlock
-import wiki.ecohub.ecominions.minions.model.TreeShape
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.block.Block
 import org.bukkit.block.data.type.Leaves
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.minions.model.MinionBlock
+import wiki.ecohub.ecominions.minions.model.TreeBlock
+import wiki.ecohub.ecominions.minions.model.TreeShape
 
 /** Grows and harvests the trees that woodcutter minions farm. */
 class TreeService {

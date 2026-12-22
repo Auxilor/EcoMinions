@@ -1,5 +1,14 @@
 package wiki.ecohub.ecominions.minions.service.behaviour
 
+import io.mockk.every
+import io.mockk.mockk
+import org.bukkit.Material
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.MinionBlock
@@ -10,16 +19,7 @@ import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.TreeService
 import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
 import wiki.ecohub.ecominions.testsupport.FakeWorld
-import io.mockk.every
-import io.mockk.mockk
 import kotlin.math.abs
-import org.bukkit.Material
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotEquals
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
 
 class WoodcutterBehaviourTest {
 
@@ -193,7 +193,7 @@ class WoodcutterBehaviourTest {
                 leaves = FakeBlockLookup.testable(Material.OAK_LEAVES),
                 vanillaMaterial = Material.OAK_LOG
             )
-        val definition = MinionDefinitionFixture.build(
+        val definition = MinionDefinitionFixture(
             type = MinionType.WOODCUTTER,
             targetBlocks = TargetSet(listOf(oak)),
             placement = PlacementSettings(
@@ -203,7 +203,7 @@ class WoodcutterBehaviourTest {
                 seedBlocks = listOf(FakeBlockLookup.testable(Material.OAK_SAPLING)),
                 spacing = spacing
             )
-        )
+        ).build()
         return mockk<Minion>().also { minion ->
             every { minion.state.definition } returns definition
             every { minion.stats } returns mockk {

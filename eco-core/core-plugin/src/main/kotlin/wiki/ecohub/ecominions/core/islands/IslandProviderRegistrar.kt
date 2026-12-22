@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.core.islands
 
+import org.bukkit.Bukkit
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecominions.core.islands.providers.BentoBoxIslandProvider
 import wiki.ecohub.ecominions.core.islands.providers.IridiumSkyblockIslandProvider
 import wiki.ecohub.ecominions.core.islands.providers.LandsIslandProvider
 import wiki.ecohub.ecominions.core.islands.providers.SuperiorSkyblockIslandProvider
-import org.bukkit.Bukkit
-import wiki.ecohub.core.plugin.EcoPlugin
 
 /**
  * Hooks the built-in island providers into [IslandRegistry].

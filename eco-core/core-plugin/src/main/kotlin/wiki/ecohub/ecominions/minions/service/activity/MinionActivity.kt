@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionTicker
-import org.bukkit.inventory.ItemStack
 
 /**
  * What one [MinionType] does with its turn.
@@ -13,7 +13,8 @@ import org.bukkit.inventory.ItemStack
  */
 interface MinionActivity {
     /** Runs every tick, before the cadence check, for work that lands between actions. */
-    fun onTick(minion: Minion, now: Long) = Unit
+    fun onTick(minion: Minion, now: Long) {
+    }
 
     fun act(minion: Minion, now: Long): ActivityResult
 

@@ -1,13 +1,13 @@
 package wiki.ecohub.ecominions.libreforge.filters
 
-import wiki.ecohub.ecominions.api.minion.MinionType
-import wiki.ecohub.ecominions.minions.model.parseMinionType
-import wiki.ecohub.ecominions.minions.service.Minion
 import org.bukkit.entity.Entity
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ConfigViolation
 import wiki.ecohub.config.ViolationContext
+import wiki.ecohub.ecominions.api.minion.MinionType
+import wiki.ecohub.ecominions.minions.model.parseMinionType
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.rules.filter.Filter
 import wiki.ecohub.rules.holder.get
 import wiki.ecohub.rules.trigger.TriggerData

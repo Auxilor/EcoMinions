@@ -1,7 +1,7 @@
 package wiki.ecohub.ecominions.upgrades.integration
 
-import wiki.ecohub.ecominions.upgrades.model.UpgradeMenuSettings
 import wiki.ecohub.config.Config
+import wiki.ecohub.ecominions.upgrades.model.UpgradeMenuSettings
 import wiki.ecohub.modules.menus.helper.getGUIRows
 
 /** Reads the upgrade menu layout out of `config.yml`. */

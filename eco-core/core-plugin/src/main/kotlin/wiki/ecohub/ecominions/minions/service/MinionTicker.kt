@@ -29,13 +29,23 @@ class MinionTicker(
     private val fuels: FuelService,
     private val dispatch: MinionTriggerDispatch,
     private val events: EventDispatcher,
-    private val activityOf: (MinionType) -> MinionActivity,
-    /** A lambda, not a reference: libreforge is not on the classpath yet when the plugin is constructed. */
-    private val dueTriggers: (Long) -> List<Trigger> = { TriggerGroupMinionStatic.dueOn(it) },
-    private val updateConditions: (Minion) -> Unit = { it.toDispatcher().updateEffects() },
-    /** Feeders and breeders keep working with full storage: it holds their input, not their output. */
-    private val takesInput: (MinionDefinition) -> Boolean = { false }
+    private val work: TypeWork,
+    private val polling: Polling = Polling()
 ) {
+    /** What each minion type does with its turn. */
+    data class TypeWork(
+        val activityOf: (MinionType) -> MinionActivity,
+        /** Feeders and breeders keep working with full storage: it holds their input, not their output. */
+        val takesInput: (MinionDefinition) -> Boolean = { false }
+    )
+
+    /** What libreforge needs run for a minion, as it never polls one itself. */
+    data class Polling(
+        /** A lambda, not a reference: libreforge is not on the classpath yet when the plugin is constructed. */
+        val dueTriggers: (Long) -> List<Trigger> = { TriggerGroupMinionStatic.dueOn(it) },
+        val updateConditions: (Minion) -> Unit = { it.toDispatcher().updateEffects() }
+    )
+
     fun tick(minion: Minion, now: Long) {
         if (minion.entity.isDead || worlds.isDisabled(minion.entity.world)) {
             return
@@ -44,10 +54,10 @@ class MinionTicker(
         checkFuelExpiry(minion)
         pollConditions(minion, now)
 
-        val activity = activityOf(minion.state.definition.type)
+        val activity = work.activityOf(minion.state.definition.type)
         activity.onTick(minion, now)
         dispatch.trigger(minion, TriggerMinionTick)
-        for (trigger in dueTriggers(now)) {
+        for (trigger in polling.dueTriggers(now)) {
             dispatch.trigger(minion, trigger)
         }
 
@@ -57,7 +67,7 @@ class MinionTicker(
     }
 
     private fun act(minion: Minion, activity: MinionActivity, now: Long) {
-        if (minion.isStorageFull && !takesInput(minion.state.definition)) {
+        if (minion.isStorageFull && !work.takesInput(minion.state.definition)) {
             minion.animation = Minion.AnimationState.FULL
             if (!minion.mining.wasFull) {
                 minion.mining.wasFull = true
@@ -112,7 +122,7 @@ class MinionTicker(
             return
         }
         minion.mining.conditionsPolledAt = now
-        updateConditions(minion)
+        polling.updateConditions(minion)
     }
 
     private companion object {

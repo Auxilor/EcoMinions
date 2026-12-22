@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.minions.service
 
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecominions.core.lifecycle.MinionClock
 import wiki.ecohub.ecominions.core.lifecycle.Tickable
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.runOwned
 
 /**
@@ -28,10 +28,8 @@ class MinionMiningLoop(
 
     override fun tick() {
         val now = MinionClock.advance()
-        for (minion in minions.all()) {
-            if (minion.state.owner == null ||
-                minion.state.shutdownTimestamp != null && !activity.isActive(minion) && !activity.needsReconcile(minion)
-            ) {
+        for (minion in minions.live.all()) {
+            if (minion.state.owner == null || isResting(minion)) {
                 continue
             }
             minion.entity.runOwned(plugin) {
@@ -41,4 +39,7 @@ class MinionMiningLoop(
             }
         }
     }
+
+    private fun isResting(minion: Minion): Boolean =
+        minion.state.shutdownTimestamp != null && !activity.isActive(minion) && !activity.needsReconcile(minion)
 }

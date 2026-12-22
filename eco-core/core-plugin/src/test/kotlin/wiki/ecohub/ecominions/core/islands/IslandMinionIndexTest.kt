@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.core.islands
 
-import wiki.ecohub.ecominions.testsupport.FakeIsland
-import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.testsupport.FakeIsland
+import java.util.UUID
 
 class IslandMinionIndexTest {
     private var minionEntries = emptyList<String>()

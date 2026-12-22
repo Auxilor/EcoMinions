@@ -1,13 +1,13 @@
 package wiki.ecohub.ecominions.fuel.service
 
-import wiki.ecohub.ecominions.api.fuel.FuelsManager
-import wiki.ecohub.ecominions.fuel.model.Fuel
-import wiki.ecohub.ecominions.minions.service.MinionFuelService
-import wiki.ecohub.ecominions.minions.service.MinionResolver
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.fuel.Fuel as ApiFuel
+import wiki.ecohub.ecominions.api.fuel.FuelsManager
 import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
+import wiki.ecohub.ecominions.fuel.model.Fuel
+import wiki.ecohub.ecominions.minions.service.MinionFuelService
+import wiki.ecohub.ecominions.minions.service.MinionResolver
 
 /** The public fuels API, over the fuel registry and the fuelling flow. */
 class FuelsApiService(

@@ -1,18 +1,9 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.event.MinionExperienceClaimEvent
-import wiki.ecohub.ecominions.api.event.MinionExtractEvent
-import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionDefinition
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.minions.model.MinionStats
-import wiki.ecohub.ecominions.minions.model.MinionStorage
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
 import io.mockk.verify
-import java.util.concurrent.CopyOnWriteArrayList
 import org.bukkit.Material
 import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Item
@@ -24,6 +15,15 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.event.MinionExperienceClaimEvent
+import wiki.ecohub.ecominions.api.event.MinionExtractEvent
+import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionDefinition
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.minions.model.MinionStats
+import wiki.ecohub.ecominions.minions.model.MinionStorage
+import java.util.concurrent.CopyOnWriteArrayList
 
 class MinionCollectServiceTest {
 
@@ -43,7 +43,7 @@ class MinionCollectServiceTest {
     private val repository = mockk<MinionStateRepository>(relaxed = true)
 
     private fun minion() = Minion(
-        state = MinionState(definition = MinionDefinitionFixture.build()),
+        state = MinionState(definition = MinionDefinitionFixture().build()),
         entity = mockk<ArmorStand>(relaxed = true),
         storage = MinionStorage(3) { a, b -> a.type == b.type },
         stats = stats

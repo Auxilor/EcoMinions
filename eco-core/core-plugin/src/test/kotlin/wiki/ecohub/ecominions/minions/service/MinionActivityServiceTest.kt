@@ -1,5 +1,15 @@
 package wiki.ecohub.ecominions.minions.service
 
+import io.mockk.mockk
+import io.mockk.verify
+import org.bukkit.Material
+import org.bukkit.entity.ArmorStand
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.minion.LimitBreach
 import wiki.ecohub.ecominions.api.minion.LimitScope
 import wiki.ecohub.ecominions.core.config.SettingsHolder
@@ -10,17 +20,7 @@ import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.model.MinionStats
 import wiki.ecohub.ecominions.minions.model.MinionStorage
 import wiki.ecohub.ecominions.minions.model.SellPricingSettings
-import io.mockk.mockk
-import io.mockk.verify
 import java.util.UUID
-import org.bukkit.Material
-import org.bukkit.entity.ArmorStand
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
 
 class MinionActivityServiceTest {
 
@@ -83,7 +83,7 @@ class MinionActivityServiceTest {
 
     private val member = UUID.randomUUID()
 
-    private fun ownedMinion() = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
+    private fun ownedMinion() = minion(MinionState(definition = MinionDefinitionFixture().build(), owner = owner))
 
     private fun withToggle(enabled: Boolean, block: () -> Unit) {
         settings.update(settings.value.copy(activeWhileMemberOnline = enabled))
@@ -97,7 +97,7 @@ class MinionActivityServiceTest {
     @Test
     @DisplayName("a minion with an online owner is active")
     fun minionOnlineOwnerActive() {
-        val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
+        val subject = minion(MinionState(definition = MinionDefinitionFixture().build(), owner = owner))
 
         assertTrue(service().isActive(subject))
     }
@@ -105,7 +105,7 @@ class MinionActivityServiceTest {
     @Test
     @DisplayName("a minion with an offline owner is inactive")
     fun minionOfflineOwnerInactive() {
-        val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
+        val subject = minion(MinionState(definition = MinionDefinitionFixture().build(), owner = owner))
 
         assertFalse(service(online = emptySet()).isActive(subject))
     }
@@ -113,7 +113,7 @@ class MinionActivityServiceTest {
     @Test
     @DisplayName("a minion with no owner is inactive")
     fun minionNoOwnerInactive() {
-        val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = null))
+        val subject = minion(MinionState(definition = MinionDefinitionFixture().build(), owner = null))
 
         assertFalse(service().isActive(subject))
     }
@@ -122,7 +122,7 @@ class MinionActivityServiceTest {
     @DisplayName("marking idle stamps the shutdown timestamp and freezes fuel")
     fun markingIdleStampsShutdown() {
         val repository = mockk<MinionStateRepository>(relaxed = true)
-        val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
+        val subject = minion(MinionState(definition = MinionDefinitionFixture().build(), owner = owner))
         subject.burningFuelId = "coal"
         subject.burningFuelEndsAt = 5_000L
 
@@ -138,7 +138,7 @@ class MinionActivityServiceTest {
     @DisplayName("marking idle twice does not restamp")
     fun markingIdleTwiceNotRestamp() {
         val repository = mockk<MinionStateRepository>(relaxed = true)
-        val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
+        val subject = minion(MinionState(definition = MinionDefinitionFixture().build(), owner = owner))
         val service = service(repository = repository)
 
         service.markIdle(subject, now = 1_000L)
@@ -154,7 +154,7 @@ class MinionActivityServiceTest {
         val repository = mockk<MinionStateRepository>(relaxed = true)
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val subject = minion(
-            MinionState(definition = MinionDefinitionFixture.build(), owner = owner, shutdownTimestamp = 1_000L)
+            MinionState(definition = MinionDefinitionFixture().build(), owner = owner, shutdownTimestamp = 1_000L)
         )
         subject.burningFuelId = "coal"
         subject.burningFuelRemainingMillis = 4_000L
@@ -172,7 +172,7 @@ class MinionActivityServiceTest {
     @DisplayName("resuming a minion that was never idle does nothing")
     fun resumingMinionNeverIdleNothing() {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
-        val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = owner))
+        val subject = minion(MinionState(definition = MinionDefinitionFixture().build(), owner = owner))
 
         service(offlineProgress = offlineProgress).resume(subject, now = 3_000L)
 
@@ -185,7 +185,7 @@ class MinionActivityServiceTest {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         settings.update(settings.value.copy(offlineEnabled = false))
         val subject = minion(
-            MinionState(definition = MinionDefinitionFixture.build(), owner = owner, shutdownTimestamp = 1_000L)
+            MinionState(definition = MinionDefinitionFixture().build(), owner = owner, shutdownTimestamp = 1_000L)
         )
 
         service(offlineProgress = offlineProgress).resume(subject, now = 3_000L)
@@ -215,7 +215,7 @@ class MinionActivityServiceTest {
     @Test
     @DisplayName("toggle on never activates an unowned minion")
     fun toggleNeverActivatesUnowned() = withToggle(true) {
-        val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = null))
+        val subject = minion(MinionState(definition = MinionDefinitionFixture().build(), owner = null))
 
         assertFalse(service(online = setOf(member), members = listOf(member)).isActive(subject))
     }
@@ -262,7 +262,7 @@ class MinionActivityServiceTest {
     fun reconcilingResumesStamped() = withToggle(true) {
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val subject = minion(
-            MinionState(definition = MinionDefinitionFixture.build(), owner = owner, shutdownTimestamp = 1_000L)
+            MinionState(definition = MinionDefinitionFixture().build(), owner = owner, shutdownTimestamp = 1_000L)
         )
         val subjectService = service(
             online = setOf(member), offlineProgress = offlineProgress, members = listOf(owner, member)
@@ -293,7 +293,7 @@ class MinionActivityServiceTest {
         val repository = mockk<MinionStateRepository>(relaxed = true)
         val offlineProgress = mockk<OfflineProgressService>(relaxed = true)
         val idle = minion(
-            MinionState(definition = MinionDefinitionFixture.build(), owner = owner, shutdownTimestamp = 1_000L)
+            MinionState(definition = MinionDefinitionFixture().build(), owner = owner, shutdownTimestamp = 1_000L)
         )
         val running = ownedMinion()
 
@@ -311,7 +311,7 @@ class MinionActivityServiceTest {
     @DisplayName("an unowned minion is not stamped by the reconcile")
     fun unownedMinionNotStamped() {
         val repository = mockk<MinionStateRepository>(relaxed = true)
-        val subject = minion(MinionState(definition = MinionDefinitionFixture.build(), owner = null))
+        val subject = minion(MinionState(definition = MinionDefinitionFixture().build(), owner = null))
 
         assertFalse(service(repository = repository).reconcile(subject, now = 2_000L))
 

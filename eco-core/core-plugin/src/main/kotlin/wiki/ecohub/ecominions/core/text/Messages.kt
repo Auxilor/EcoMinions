@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.core.text
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.core.placeholders.TemplateContext
 import wiki.ecohub.ecominions.core.placeholders.TemplateRenderer
-import wiki.ecohub.config.Config
 
 /**
  * Reads admin-authored text out of the language file and renders it.

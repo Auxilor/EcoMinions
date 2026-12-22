@@ -1,12 +1,13 @@
 package wiki.ecohub.ecominions.minions.ui
 
+import org.bukkit.Material
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.core.placeholders.TemplateContext
 import wiki.ecohub.ecominions.core.text.Messages
 import wiki.ecohub.ecominions.minions.model.MenuSettings
 import wiki.ecohub.ecominions.minions.model.MinionStorage
+import wiki.ecohub.ecominions.minions.model.occupiedSlots
 import wiki.ecohub.ecominions.minions.service.Minion
-import org.bukkit.Material
-import org.bukkit.inventory.ItemStack
 
 /**
  * Aggregates a minion's storage for display: one entry per distinct item,
@@ -38,12 +39,8 @@ object StorageContents {
         val samples = mutableListOf<ItemStack>()
         val counts = mutableListOf<Int>()
 
-        for (index in 0 until storage.size) {
-            val item = storage.getItem(index) ?: continue
-            if (item.type == Material.AIR || item.amount <= 0) {
-                continue
-            }
-
+        val stored = storage.occupiedSlots().map { it.value }.filter { it.type != Material.AIR && it.amount > 0 }
+        for (item in stored) {
             val existing = samples.indexOfFirst { similar(it, item) }
             if (existing >= 0) {
                 counts[existing] += item.amount
@@ -53,10 +50,11 @@ object StorageContents {
             }
         }
 
-        return samples.indices
+        return samples.indices.asSequence()
             .sortedByDescending { counts[it] }
             .take(limit.coerceAtLeast(0))
             .map { samples[it] to counts[it] }
+            .toList()
     }
 }
 
@@ -89,7 +87,7 @@ class MinionStorageView(
     private fun buildItem(sample: ItemStack, count: Int, display: MenuSettings.StorageDisplay): ItemStack {
         val item = sample.clone()
         val meta = item.itemMeta ?: return item
-        val context = TemplateContext.of(
+        val context = TemplateContext.from(
             "item_name" to nameOf(item),
             "count" to count
         )

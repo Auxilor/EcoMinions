@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.service.behaviour
 
+import org.bukkit.Material
+import org.bukkit.block.Block
 import wiki.ecohub.ecominions.minions.model.MinionBlock
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.RegenService
 import wiki.ecohub.ecominions.minions.service.SeedingService
-import org.bukkit.Material
-import org.bukkit.block.Block
 
 /**
  * Breaks a block and puts it back where it was.

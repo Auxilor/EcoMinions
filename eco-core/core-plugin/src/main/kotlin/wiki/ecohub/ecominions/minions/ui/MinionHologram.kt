@@ -19,6 +19,10 @@ class MinionHologram(
     private val settings: SettingsHolder<MinionSettings>,
     private val activity: MinionActivityService
 ) {
+    /** How often the label is redrawn. */
+    val refreshTicks: Int
+        get() = settings.value.hologramRefreshTicks
+
     fun refresh(minion: Minion) {
         val background = settings.value.hologramBackground
         val existing = minion.hologram
@@ -55,7 +59,7 @@ class MinionHologram(
         minion.entity.location.clone().add(0.0, settings.value.hologramOffset, 0.0)
 
     private fun linesFor(minion: Minion): List<String> {
-        val context = TemplateContext.of(MinionPlaceholders.MINION to minion)
+        val context = TemplateContext.from(MinionPlaceholders.MINION to minion)
         val lines = mutableListOf(
             messages.line("hologram.line-1", context),
             messages.line("hologram.line-2", context)

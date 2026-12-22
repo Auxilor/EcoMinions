@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.SellPricingSettings
-import org.bukkit.inventory.ItemStack
 
 /**
  * Decides what a minion's drop is worth, and which economy pays for it.

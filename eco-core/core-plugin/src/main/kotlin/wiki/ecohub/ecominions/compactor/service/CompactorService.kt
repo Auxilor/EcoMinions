@@ -1,8 +1,10 @@
 package wiki.ecohub.ecominions.compactor.service
 
-import wiki.ecohub.ecominions.compactor.model.CompactorRecipe
-import wiki.ecohub.ecominions.minions.model.MinionStorage
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.compactor.model.CompactorRecipe
+import wiki.ecohub.ecominions.core.items.takeFromSlots
+import wiki.ecohub.ecominions.minions.model.MinionStorage
+import wiki.ecohub.ecominions.minions.model.occupiedSlots
 import wiki.ecohub.game.item.Items
 
 /** Compresses bulk drops in a minion's storage into their block form. */
@@ -64,35 +66,19 @@ class CompactorService {
 
     private fun countMatching(storage: MinionStorage, recipe: CompactorRecipe): Int {
         val input = Items.lookup(recipe.inputLookup)
-        var total = 0
-        for (slot in 0 until storage.size) {
-            val item = storage.getItem(slot) ?: continue
-            if (input.matches(item)) {
-                total += item.amount
-            }
-        }
-        return total
+        return storage.count { input.matches(it) }
     }
 
     private fun consume(storage: MinionStorage, recipe: CompactorRecipe): Boolean {
         val input = Items.lookup(recipe.inputLookup)
-        var remaining = recipe.inputAmount
-
-        for (slot in 0 until storage.size) {
-            val item = storage.getItem(slot) ?: continue
-            if (!input.matches(item)) {
-                continue
-            }
-            val taken = minOf(a = item.amount, b = remaining)
-            item.amount -= taken
-            if (item.amount <= 0) {
+        val matching = storage.occupiedSlots().filter { (_, item) -> input.matches(item) }
+        val taken = takeFromSlots(matching, recipe.inputAmount) { slot, item, left ->
+            if (left > 0) {
+                item.amount = left
+            } else {
                 storage.setItem(slot, null)
             }
-            remaining -= taken
-            if (remaining <= 0) {
-                return true
-            }
         }
-        return false
+        return taken >= recipe.inputAmount
     }
 }

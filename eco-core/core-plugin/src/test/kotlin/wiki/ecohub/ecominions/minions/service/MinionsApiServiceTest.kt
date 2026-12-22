@@ -1,8 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.minions.model.MinionStorage
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.Location
@@ -14,11 +11,14 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.minions.model.MinionStorage
 import java.util.UUID
 
 class MinionsApiServiceTest {
 
-    private val type = MinionDefinitionFixture.build()
+    private val type = MinionDefinitionFixture().build()
     private val uuid = UUID.randomUUID()
     private val world = mockk<World>()
     private val stand = mockk<ArmorStand>(relaxed = true) {
@@ -31,12 +31,12 @@ class MinionsApiServiceTest {
     }
     private val owner = mockk<OfflinePlayer>()
     private val minions = mockk<MinionService>(relaxed = true) {
-        every { all() } returns listOf(minion)
-        every { getByUuid(uuid) } returns minion
-        every { getByEntity(stand) } returns minion
-        every { ownedBy(owner) } returns listOf(minion)
-        every { types() } returns listOf(type)
-        every { getType(type.id) } returns type
+        every { live.all() } returns listOf(minion)
+        every { live.getByUuid(uuid) } returns minion
+        every { live.getByEntity(stand) } returns minion
+        every { live.ownedBy(owner.uniqueId) } returns listOf(minion)
+        every { types.all() } returns listOf(type)
+        every { types.find(type.id) } returns type
     }
     private val activity = mockk<MinionActivityService> { every { isActive(minion) } returns true }
     private val manager = MinionsApiService(minions, activity, mockk(relaxed = true), MinionResolver(minions))

@@ -1,8 +1,5 @@
 package wiki.ecohub.ecominions.minions.model
 
-import wiki.ecohub.ecominions.core.world.BlockLookup
-import wiki.ecohub.ecominions.minions.integration.VanillaBlockDefaults
-import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
 import org.bukkit.Material
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -10,6 +7,9 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.core.world.BlockLookup
+import wiki.ecohub.ecominions.minions.integration.VanillaBlockDefaults
+import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
 
 /**
  * Guards the species table itself.

@@ -1,5 +1,15 @@
 package wiki.ecohub.ecominions.minions.service
 
+import io.mockk.every
+import io.mockk.mockk
+import org.bukkit.Material
+import org.bukkit.entity.ArmorStand
+import org.bukkit.inventory.ItemStack
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.event.MinionStorageFullEvent
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
@@ -13,16 +23,6 @@ import wiki.ecohub.ecominions.minions.model.MinionStorage
 import wiki.ecohub.ecominions.minions.service.activity.ActivityResult
 import wiki.ecohub.ecominions.minions.service.activity.MinionActivity
 import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
-import io.mockk.every
-import io.mockk.mockk
-import org.bukkit.Material
-import org.bukkit.entity.ArmorStand
-import org.bukkit.inventory.ItemStack
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
 
 class MinionTickerTest {
 
@@ -66,7 +66,7 @@ class MinionTickerTest {
     }
 
     private fun minion(): Minion = Minion(
-        state = MinionState(definition = MinionDefinitionFixture.build()),
+        state = MinionState(definition = MinionDefinitionFixture().build()),
         entity = mockk<ArmorStand>(relaxed = true),
         storage = MinionStorage(1) { a, b -> a.type == b.type },
         stats = stats
@@ -82,10 +82,8 @@ class MinionTickerTest {
         fuels = fuels,
         dispatch = mockk(relaxed = true),
         events = events,
-        activityOf = { activity },
-        dueTriggers = { emptyList() },
-        updateConditions = updateConditions,
-        takesInput = takesInput
+        work = MinionTicker.TypeWork(activityOf = { activity }, takesInput = takesInput),
+        polling = MinionTicker.Polling(dueTriggers = { emptyList() }, updateConditions = updateConditions)
     )
 
     @Test
@@ -219,7 +217,8 @@ class MinionTickerTest {
     @Test
     fun `a dead stand does nothing`() {
         val stand = mockk<ArmorStand>(relaxed = true) { every { isDead } returns true }
-        val subject = Minion(MinionState(definition = MinionDefinitionFixture.build()), stand, MinionStorage(1), stats)
+        val state = MinionState(definition = MinionDefinitionFixture().build())
+        val subject = Minion(state, stand, MinionStorage(1), stats)
         val activity = ScriptedActivity(ActivityResult.WORKED)
 
         ticker(activity).tick(subject, 100L)

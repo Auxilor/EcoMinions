@@ -1,10 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.core.config.SettingsHolder
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.PriceList
-import wiki.ecohub.ecominions.minions.model.SellPricingSettings
-import wiki.ecohub.ecominions.testsupport.FakeItemLookup
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -13,6 +8,11 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.core.config.SettingsHolder
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.PriceList
+import wiki.ecohub.ecominions.minions.model.SellPricingSettings
+import wiki.ecohub.ecominions.testsupport.FakeItemLookup
 
 class SellPricingServiceTest {
 
@@ -25,7 +25,7 @@ class SellPricingServiceTest {
         return SellPricingService(settings, shopUnitsFor)
     }
 
-    private val type = MinionDefinitionFixture.build(
+    private val type = MinionDefinitionFixture(
         prices = PriceList(
             listOf(
                 PriceList.Entry(
@@ -35,7 +35,7 @@ class SellPricingServiceTest {
                 )
             )
         )
-    )
+    ).build()
 
     @Test
     @DisplayName("a configured price wins and ignores the multiplier")

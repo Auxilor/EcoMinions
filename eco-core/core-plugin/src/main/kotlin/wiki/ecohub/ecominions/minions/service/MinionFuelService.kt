@@ -1,12 +1,13 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionFuelEvent
 import wiki.ecohub.ecominions.core.event.EventDispatcher
+import wiki.ecohub.ecominions.core.items.takeFromSlots
 import wiki.ecohub.ecominions.fuel.model.Fuel
 import wiki.ecohub.ecominions.fuel.service.FuelService
 import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
 
 /** Fuelling a minion from a player's inventory. */
 class MinionFuelService(
@@ -81,22 +82,14 @@ class MinionFuelService(
     internal fun take(contents: Array<ItemStack?>, minion: Minion, limit: Int): Application? {
         val fuel = chooseFuel(contents, minion) ?: return null
 
-        var taken = 0
-        for (slot in contents.indices) {
-            if (taken >= limit) {
-                break
-            }
-            val stack = contents[slot] ?: continue
-            if (fuels.matching(stack)?.id != fuel.id) {
-                continue
-            }
-
-            val moved = minOf(a = stack.amount, b = limit - taken)
-            stack.amount -= moved
-            if (stack.amount <= 0) {
+        val matching = contents.withIndex().asSequence()
+            .mapNotNull { (slot, stack) -> stack?.let { IndexedValue(slot, it) } }
+            .filter { (_, stack) -> fuels.matching(stack)?.id == fuel.id }
+        val taken = takeFromSlots(matching, limit) { slot, stack, left ->
+            stack.amount = left
+            if (left <= 0) {
                 contents[slot] = null
             }
-            taken += moved
         }
 
         return if (taken > 0) Application(fuel, taken) else null
@@ -215,12 +208,12 @@ class MinionFuelService(
         }
         repository.save(minion)
     }
-
-    // Returns What is left of the current burn, live or frozen.
-    private fun remainingOf(minion: Minion, now: Long): Long =
-        if (minion.burningFuelEndsAt > 0L) {
-            (minion.burningFuelEndsAt - now).coerceAtLeast(0L)
-        } else {
-            minion.burningFuelRemainingMillis.coerceAtLeast(0L)
-        }
 }
+
+// Returns What is left of the current burn, live or frozen.
+private fun remainingOf(minion: Minion, now: Long): Long =
+    if (minion.burningFuelEndsAt > 0L) {
+        (minion.burningFuelEndsAt - now).coerceAtLeast(0L)
+    } else {
+        minion.burningFuelRemainingMillis.coerceAtLeast(0L)
+    }

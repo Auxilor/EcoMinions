@@ -1,5 +1,9 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.Material
+import org.bukkit.block.Block
+import org.bukkit.block.data.Ageable
+import org.bukkit.block.data.BlockData
 import wiki.ecohub.ecominions.api.event.MinionRegenEvent
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.core.event.BukkitEventDispatcher
@@ -9,10 +13,6 @@ import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionRegenBlock
 import wiki.ecohub.ecominions.minions.model.MinionBlock
 import wiki.ecohub.ecominions.minions.model.MinionSettings
 import wiki.ecohub.ecominions.minions.service.activity.BlockActivity
-import org.bukkit.Material
-import org.bukkit.block.Block
-import org.bukkit.block.data.Ageable
-import org.bukkit.block.data.BlockData
 
 /**
  * The break-then-put-it-back half of mining, owned by the types that regenerate.
@@ -45,12 +45,7 @@ class RegenService(
     }
 
     fun process(minion: Minion, now: Long) {
-        val entries = minion.mining.regenQueue.iterator()
-        while (entries.hasNext()) {
-            val entry = entries.next()
-            if (now < entry.regenAt) {
-                continue
-            }
+        for (entry in minion.mining.regenQueue.filter { now >= it.regenAt }) {
             entry.surfaceBlock?.let { surface ->
                 val below = entry.location.clone().subtract(0.0, 1.0, 0.0).block
                 if (!surface.matches(below)) {
@@ -63,7 +58,7 @@ class RegenService(
                 events.dispatch(MinionRegenEvent(minion, entry.location.block))
             }
             minion.mining.pendingRegen.remove(entry.location)
-            entries.remove()
+            minion.mining.regenQueue.remove(entry)
         }
     }
 

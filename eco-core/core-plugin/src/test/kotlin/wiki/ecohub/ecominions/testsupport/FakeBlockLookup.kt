@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.testsupport
 
-import wiki.ecohub.ecominions.core.world.BlockLookup
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.block.Block
+import wiki.ecohub.ecominions.core.world.BlockLookup
 import wiki.ecohub.game.block.lookup.TestableBlock
 
 /**

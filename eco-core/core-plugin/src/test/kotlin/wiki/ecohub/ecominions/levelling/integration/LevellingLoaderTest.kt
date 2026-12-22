@@ -1,7 +1,5 @@
 package wiki.ecohub.ecominions.levelling.integration
 
-import wiki.ecohub.ecominions.core.error.LoadContext
-import wiki.ecohub.ecominions.core.error.LoadReport
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -11,6 +9,8 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ViolationContext
+import wiki.ecohub.ecominions.core.error.LoadContext
+import wiki.ecohub.ecominions.core.error.LoadReport
 import wiki.ecohub.modules.progression.curve.LevelCurve
 
 /**

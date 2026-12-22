@@ -1,12 +1,13 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionGiveEvent
 import wiki.ecohub.ecominions.api.event.MinionTakeEvent
 import wiki.ecohub.ecominions.core.event.EventDispatcher
+import wiki.ecohub.ecominions.core.items.takeFromSlots
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.MinionState
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.entity.player.giveOrDrop
 
 /** Moves minion items in and out of players' inventories. */
@@ -40,25 +41,17 @@ class MinionItemService(
         }
 
         val inventory = player.inventory
-        var remaining = event.amount
-        for (slot in 0 until inventory.size) {
-            if (remaining <= 0) {
-                break
-            }
-            val stack = inventory.getItem(slot) ?: continue
-            if (!isOfType(stack, type)) {
-                continue
-            }
-            val taken = minOf(a = stack.amount, b = remaining)
-            remaining -= taken
-            if (taken >= stack.amount) {
-                inventory.setItem(slot, null)
-            } else {
-                stack.amount -= taken
+        val matching = (0 until inventory.size).asSequence()
+            .mapNotNull { slot -> inventory.getItem(slot)?.let { IndexedValue(slot, it) } }
+            .filter { (_, stack) -> isOfType(stack, type) }
+        return takeFromSlots(matching, event.amount) { slot, stack, left ->
+            if (left > 0) {
+                stack.amount = left
                 inventory.setItem(slot, stack)
+            } else {
+                inventory.setItem(slot, null)
             }
         }
-        return event.amount - remaining
     }
 
     /** @return How many items of [type] [player] is carrying. */

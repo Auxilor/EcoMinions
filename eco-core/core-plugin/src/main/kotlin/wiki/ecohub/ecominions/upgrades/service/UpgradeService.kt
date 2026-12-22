@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.upgrades.service
 
+import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
+import wiki.ecohub.ecominions.api.upgrade.Upgrade as ApiUpgrade
 import wiki.ecohub.ecominions.core.registry.ConfigDrivenRegistry
 import wiki.ecohub.ecominions.upgrades.model.Upgrade
 import wiki.ecohub.ecominions.upgrades.model.UpgradeTier
-import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
-import wiki.ecohub.ecominions.api.upgrade.Upgrade as ApiUpgrade
 
 /**
  * Queries over configured upgrades.

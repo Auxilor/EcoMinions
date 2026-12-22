@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import org.bukkit.NamespacedKey
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.service.MinionItemFactory
 import wiki.ecohub.ecominions.minions.service.MinionService
-import org.bukkit.NamespacedKey
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.Items
 
@@ -22,7 +22,7 @@ class MinionCustomItems(
     private val itemFactory: MinionItemFactory
 ) {
     fun registerAll() {
-        for (type in minions.types()) {
+        for (type in minions.types.all()) {
             val key = NamespacedKey(plugin, type.id)
             Items.registerCustom(
                 key,

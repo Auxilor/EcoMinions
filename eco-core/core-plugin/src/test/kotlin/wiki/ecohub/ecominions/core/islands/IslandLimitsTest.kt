@@ -1,12 +1,7 @@
 package wiki.ecohub.ecominions.core.islands
 
-import wiki.ecohub.ecominions.core.config.SettingsHolder
-import wiki.ecohub.ecominions.minions.model.MinionSettings
-import wiki.ecohub.ecominions.minions.model.SellPricingSettings
-import wiki.ecohub.ecominions.testsupport.FakeIsland
 import io.mockk.every
 import io.mockk.mockk
-import java.util.UUID
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.permissions.PermissionAttachmentInfo
@@ -15,6 +10,11 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.core.config.SettingsHolder
+import wiki.ecohub.ecominions.minions.model.MinionSettings
+import wiki.ecohub.ecominions.minions.model.SellPricingSettings
+import wiki.ecohub.ecominions.testsupport.FakeIsland
+import java.util.UUID
 
 class IslandLimitsTest {
     private val ownerId = UUID.randomUUID()

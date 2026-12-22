@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.libreforge.effects
 
-import wiki.ecohub.ecominions.minions.model.MinionStat
-import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.section.getIntFromExpression
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecominions.minions.model.MinionStat
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.rules.effect.Effect
 import wiki.ecohub.rules.effect.Identifiers
 import wiki.ecohub.rules.effect.RunOrder
@@ -21,7 +21,7 @@ import wiki.ecohub.rules.trigger.TriggerData
  * is deliberately *not* done here - it belongs to the stat and happens on read,
  * or the result would depend on which holder libreforge walked first.
  */
-abstract class MinionStatEffect(
+open class MinionStatEffect(
     id: String,
     private val stat: MinionStat,
     private val argument: String,

@@ -40,13 +40,12 @@ class MinionCounterTest {
         conditions: ConditionList = ConditionList(emptyList())
     ) = MinionCounter(
         trigger = trigger,
-        conditions = conditions,
-        filters = filters,
         config = config,
-        arguments = EffectArgumentList(emptyList()),
-        multiplierExpression = multiplier,
-        valueExpression = value
-    ) { expression, _ -> expression.toDouble() }
+        requirements = MinionCounter.Requirements(conditions, filters, EffectArgumentList(emptyList())),
+        amount = MinionCounter.Amount(multiplierExpression = multiplier, valueExpression = value) { expression, _ ->
+            expression.toDouble()
+        }
+    )
 
     @Test
     @DisplayName("a bare counter grants the trigger value")

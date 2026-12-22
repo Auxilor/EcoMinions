@@ -1,56 +1,91 @@
 package wiki.ecohub.ecominions.minions.model
 
+import wiki.ecohub.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.compactor.model.CompactorRecipeDefinition
 import wiki.ecohub.ecominions.levelling.model.LevellingSpec
 import wiki.ecohub.rules.holder.Holder
 import kotlin.math.roundToInt
-import wiki.ecohub.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
 
 /**
  * A configured minion. Immutable, fully validated by the time it exists:
  * everything questionable was rejected by the loader.
  */
 class MinionDefinition(
-    override val id: String,
-    override val name: String,
-    val targetBlocks: TargetSet,
-    override val allowedUpgradeIds: List<String>,
-    override val type: MinionType,
-    val baseStats: BaseStats,
-    val spawnItem: SpawnItemSpec,
-    val crafting: CraftingSpec?,
-    val equipment: MinionEquipment,
-    val particles: ParticleSettings,
-    val placement: PlacementSettings,
-    val prices: PriceList,
-    /** Parsed from the type's `levelling:` block. Disabled unless configured. */
-    val levelling: LevellingSpec = LevellingSpec.DISABLED,
-    /** Compiled from the type's `effects:` block. Always active, no purchase needed. */
-    val holder: Holder? = null,
-    /**
-     * Resolved from this type's `compactor-recipes:` list of catalog ids. Authored
-     * order is the order the compactor menu upgrades through - each recipe is
-     * still bought and gated independently, so this only controls display order.
-     */
-    val compactorRecipes: List<CompactorRecipeDefinition> = emptyList(),
-    /** A collector's filter. Null for every other type. */
-    val collection: CollectionSettings? = null,
-    /** What a slayer kills. Null for every other type. */
-    val slayer: SlayerSettings? = null,
-    /** A feeder's fuel filter. Null for every other type. */
-    val feeder: FeederSettings? = null,
-    /** What a breeder breeds and feeds on. Null for every other type. */
-    val breeder: BreederSettings? = null,
-    /** A fishing minion's water and catch table. Null for every other type. */
-    val fishing: FishingSettings? = null,
-    /** Whether this type is placed and works where its owner cannot build. */
-    val bypassAntigrief: Boolean = false,
-    /** The most of this minion each player can place, or null for no cap. */
-    val limit: Int? = null,
-    /** A ModelEngine or BetterModel model shown instead of the armour stand. Null keeps the stand. */
-    val model: MinionModel? = null
+    private val identity: MinionIdentity,
+    private val work: MinionWork,
+    private val appearance: MinionAppearance,
+    private val progression: MinionProgression,
+    private val activities: ActivitySettings = ActivitySettings()
 ) : ApiMinionDefinition {
+    override val id: String
+        get() = identity.id
+
+    override val name: String
+        get() = identity.name
+
+    override val type: MinionType
+        get() = identity.type
+
+    val targetBlocks: TargetSet
+        get() = work.targetBlocks
+
+    val baseStats: BaseStats
+        get() = work.baseStats
+
+    val placement: PlacementSettings
+        get() = work.placement
+
+    val bypassAntigrief: Boolean
+        get() = work.bypassAntigrief
+
+    val limit: Int?
+        get() = work.limit
+
+    val spawnItem: SpawnItemSpec
+        get() = appearance.spawnItem
+
+    val crafting: CraftingSpec?
+        get() = appearance.crafting
+
+    val equipment: MinionEquipment
+        get() = appearance.equipment
+
+    val particles: ParticleSettings
+        get() = appearance.particles
+
+    val model: MinionModel?
+        get() = appearance.model
+
+    override val allowedUpgradeIds: List<String>
+        get() = progression.allowedUpgradeIds
+
+    val prices: PriceList
+        get() = progression.prices
+
+    val levelling: LevellingSpec
+        get() = progression.levelling
+
+    val holder: Holder?
+        get() = progression.holder
+
+    val compactorRecipes: List<CompactorRecipeDefinition>
+        get() = progression.compactorRecipes
+
+    val collection: CollectionSettings?
+        get() = activities.collection
+
+    val slayer: SlayerSettings?
+        get() = activities.slayer
+
+    val feeder: FeederSettings?
+        get() = activities.feeder
+
+    val breeder: BreederSettings?
+        get() = activities.breeder
+
+    val fishing: FishingSettings?
+        get() = activities.fishing
 
     /** Preview value shown before a minion's actual level is known, e.g. in the type-select menu. */
     override val baseSpeedTicks: Int

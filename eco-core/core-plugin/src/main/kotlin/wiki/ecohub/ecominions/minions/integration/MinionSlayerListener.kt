@@ -1,14 +1,14 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.api.event.MinionLoadEvent
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.MinionService
-import wiki.ecohub.ecominions.minions.service.activity.SlayerActivity
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityCombustEvent
 import org.bukkit.event.entity.EntityDeathEvent
+import wiki.ecohub.ecominions.api.event.MinionLoadEvent
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.MinionService
+import wiki.ecohub.ecominions.minions.service.activity.SlayerActivity
 
 /** Wires slayer kills and spawned-mob bookkeeping to Bukkit events. */
 class MinionSlayerListener(
@@ -19,20 +19,20 @@ class MinionSlayerListener(
     @EventHandler(priority = EventPriority.HIGHEST)
     fun onDeath(event: EntityDeathEvent) {
         if (!slayer.onDeath(event)) {
-            slayer.forget(event.entity, minions::getByUuid)
+            slayer.forget(event.entity, minions.live::getByUuid)
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     fun onCombust(event: EntityCombustEvent) {
-        if (slayer.isSpawned(event.entity)) {
+        if (slayer.mobs.isSpawned(event.entity)) {
             event.isCancelled = true
         }
     }
 
     @EventHandler
     fun onLoad(event: MinionLoadEvent) {
-        (event.minion as? Minion)?.let(slayer::recount)
+        (event.minion as? Minion)?.let(slayer.mobs::recount)
     }
 
     companion object {

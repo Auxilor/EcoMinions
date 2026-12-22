@@ -1,22 +1,5 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
-import wiki.ecohub.ecominions.api.event.MinionBreedEvent
-import wiki.ecohub.ecominions.api.minion.MinionType
-import wiki.ecohub.ecominions.core.event.EventDispatcher
-import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionBreed
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.BreederSettings
-import wiki.ecohub.ecominions.minions.model.MinionDefinition
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.minions.model.MinionStats
-import wiki.ecohub.ecominions.minions.model.MinionStorage
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.WorkAreaEntities
-import wiki.ecohub.ecominions.testsupport.FakeEntityLookup
-import wiki.ecohub.ecominions.testsupport.FakeItemLookup
-import wiki.ecohub.ecominions.testsupport.FakePersistentDataContainer
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -35,6 +18,23 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.event.MinionBreedEvent
+import wiki.ecohub.ecominions.api.minion.MinionType
+import wiki.ecohub.ecominions.core.event.EventDispatcher
+import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
+import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
+import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionBreed
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.BreederSettings
+import wiki.ecohub.ecominions.minions.model.MinionDefinition
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.minions.model.MinionStats
+import wiki.ecohub.ecominions.minions.model.MinionStorage
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.WorkAreaEntities
+import wiki.ecohub.ecominions.testsupport.FakeEntityLookup
+import wiki.ecohub.ecominions.testsupport.FakeItemLookup
+import wiki.ecohub.ecominions.testsupport.FakePersistentDataContainer
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.random.Random
@@ -75,11 +75,11 @@ class BreederActivityTest {
     private fun breeder(vararg stored: ItemStack, maxMobs: String = "8") = Minion(
         state = MinionState(
             uuid = UUID.randomUUID(),
-            definition = MinionDefinitionFixture.build(
+            definition = MinionDefinitionFixture(
                 type = MinionType.BREEDER,
                 baseStats = baseStats,
                 breeder = settings(maxMobs)
-            )
+            ).build()
         ),
         entity = mockk(relaxed = true) { every { location } returns mockk<Location>(relaxed = true) },
         storage = MinionStorage(3) { a, b -> a.type == b.type },

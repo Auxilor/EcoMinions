@@ -1,13 +1,13 @@
 package wiki.ecohub.ecominions.minions.model
 
-import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
-import kotlin.random.Random
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
+import kotlin.random.Random
 
 class MinionDropListTest {
     private fun entry(chance: Double, amount: IntRange = 1..1, experience: IntRange? = null) =

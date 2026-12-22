@@ -7,6 +7,7 @@ import org.bukkit.entity.LivingEntity
 import wiki.ecohub.game.block.lookup.TestableBlock
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** Where a single minion is up to in its mine/regen cycle. Never persisted. */
 class MiningState {
@@ -45,7 +46,7 @@ class MiningState {
     var nextSeedIndex: Int = 0
 
     /** A tree minion's saplings, each with the tick it was planted on. */
-    val saplings: MutableMap<Location, Long> = mutableMapOf()
+    val saplings: MutableMap<Location, Long> = ConcurrentHashMap()
 
     /**
      * The trees a woodcutter has grown and not yet cut down.
@@ -53,24 +54,24 @@ class MiningState {
      * Each tree's leaves stay standing until its last log is felled, so the
      * tracking has to outlive the tick that grew it.
      */
-    val standingTrees: MutableList<TreeService.GrownTree> = mutableListOf()
+    val standingTrees: MutableList<TreeService.GrownTree> = CopyOnWriteArrayList()
 
-    val regenQueue: MutableList<RegenEntry> = mutableListOf()
+    val regenQueue: MutableList<RegenEntry> = CopyOnWriteArrayList()
 
     /**
      * Every block position this minion has placed something at: seeds, saplings,
      * grown trees and the water it laid. Persisted on the stand, so a minion picked
      * up after a restart can still clear what it placed.
      */
-    val seeded: MutableSet<Location> = mutableSetOf()
+    val seeded: MutableSet<Location> = ConcurrentHashMap.newKeySet()
 
     /** Whether [protectionBuilder] can build at each block position asked about, and when the answers were reset. */
-    val protectedBlocks: MutableMap<Long, Boolean> = mutableMapOf()
+    val protectedBlocks: MutableMap<Long, Boolean> = ConcurrentHashMap()
     var protectionCheckedAt: Long = 0L
     var protectionBuilder: UUID? = null
 
     /** Blocks currently showing the regen marker, cleared if the minion is picked up. */
-    val pendingRegen: MutableList<Location> = mutableListOf()
+    val pendingRegen: MutableList<Location> = CopyOnWriteArrayList()
 
     /**
      * Whether [block] has already been broken and is waiting on its regen timer.

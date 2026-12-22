@@ -1,19 +1,5 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
-import wiki.ecohub.ecominions.api.minion.MinionType
-import wiki.ecohub.ecominions.core.event.EventDispatcher
-import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.CollectionSettings
-import wiki.ecohub.ecominions.minions.model.MinionDefinition
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.minions.model.MinionStats
-import wiki.ecohub.ecominions.minions.model.MinionStorage
-import wiki.ecohub.ecominions.minions.service.ExperienceSink
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.WorkAreaEntities
-import wiki.ecohub.ecominions.testsupport.FakeItemLookup
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -28,6 +14,21 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.minion.MinionType
+import wiki.ecohub.ecominions.core.event.EventDispatcher
+import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
+import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.CollectionSettings
+import wiki.ecohub.ecominions.minions.model.MinionDefinition
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.minions.model.MinionStats
+import wiki.ecohub.ecominions.minions.model.MinionStorage
+import wiki.ecohub.ecominions.minions.service.ExperienceSink
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.WorkAreaEntities
+import wiki.ecohub.ecominions.testsupport.FakeItemLookup
+import java.util.concurrent.CopyOnWriteArrayList
 
 class CollectionActivityTest {
 
@@ -44,8 +45,8 @@ class CollectionActivityTest {
         level = 1
     )
 
-    private val items = mutableListOf<Item>()
-    private val orbs = mutableListOf<ExperienceOrb>()
+    private val items = CopyOnWriteArrayList<Item>()
+    private val orbs = CopyOnWriteArrayList<ExperienceOrb>()
     private val entities = object : WorkAreaEntities {
         @Suppress("UNCHECKED_CAST")
         override fun <T : Entity> find(minion: Minion, type: Class<T>): List<T> = when (type) {
@@ -57,10 +58,10 @@ class CollectionActivityTest {
     private val sink = mockk<ExperienceSink>(relaxed = true)
 
     private fun minion(settings: CollectionSettings = CollectionSettings(emptyList(), true), slots: Int = 1) = Minion(
-        state = MinionState(definition = MinionDefinitionFixture.build(
+        state = MinionState(definition = MinionDefinitionFixture(
             type = MinionType.COLLECTOR,
             collection = settings
-        )),
+        ).build()),
         entity = mockk<ArmorStand>(relaxed = true),
         storage = MinionStorage(slots) { a, b -> a.type == b.type },
         stats = stats
@@ -77,11 +78,8 @@ class CollectionActivityTest {
         canWork: (Minion, Block) -> Boolean = { _, _ -> true }
     ) = CollectionActivity(
         entities,
-        dispatch(minion),
-        events,
-        sink,
+        ActivityServices(dispatch(minion), events, sink) { true },
         isMinionItem,
-        listening = { true },
         canWork = canWork
     )
 

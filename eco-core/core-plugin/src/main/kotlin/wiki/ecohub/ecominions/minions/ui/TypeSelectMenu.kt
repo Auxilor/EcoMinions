@@ -1,5 +1,6 @@
 package wiki.ecohub.ecominions.minions.ui
 
+import org.bukkit.entity.Player
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.core.placeholders.TemplateContext
 import wiki.ecohub.ecominions.core.text.Messages
@@ -9,15 +10,14 @@ import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.service.MinionItemFactory
 import wiki.ecohub.ecominions.minions.service.MinionItemService
 import wiki.ecohub.ecominions.minions.service.MinionService
-import org.bukkit.entity.Player
 import wiki.ecohub.modules.menus.helper.SlotLocation
 import wiki.ecohub.modules.menus.helper.addCustomSlots
 import wiki.ecohub.modules.menus.helper.addPage
 import wiki.ecohub.modules.menus.helper.addPageChanger
 import wiki.ecohub.modules.menus.helper.menu
-import wiki.ecohub.modules.menus.page.PageChanger
 import wiki.ecohub.modules.menus.helper.setMask
 import wiki.ecohub.modules.menus.helper.slot
+import wiki.ecohub.modules.menus.page.PageChanger
 import wiki.ecohub.modules.menus.slot.Slot
 
 /** Browse and take one of every configured minion. */
@@ -34,7 +34,7 @@ class TypeSelectMenu(
         val rows = current.typeSelectRows
         val typeArea = chrome.area(current.typeSelectSection, "type-area", rows)
         val columns = typeArea.columns.coerceAtLeast(1)
-        val pages = minions.types()
+        val pages = minions.types.all()
             .chunked(typeArea.size.coerceAtLeast(columns))
             .ifEmpty { listOf(emptyList()) }
 
@@ -85,7 +85,7 @@ class TypeSelectMenu(
     private fun typeSlot(player: Player, type: MinionDefinition): Slot {
         val state = MinionState(definition = type)
         val item = itemFactory.build(state)
-        val context = TemplateContext.of(
+        val context = TemplateContext.from(
             "type_name" to type.name,
             "targets" to type.targetBlockIds.joinToString(),
             "speed" to type.baseSpeedTicks,

@@ -1,12 +1,12 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionDepositEvent
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.fuel.service.FuelService
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.accepts
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
 
 /**
  * Moves items a player hands to a feeder or breeder into its storage.

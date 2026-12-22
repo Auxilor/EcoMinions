@@ -1,17 +1,5 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.core.islands.MinionAccess
-import wiki.ecohub.ecominions.core.placeholders.TemplateContext
-import wiki.ecohub.ecominions.core.text.Messages
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerClickMinion
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.MinionItemFactory
-import wiki.ecohub.ecominions.minions.service.MinionService
-import wiki.ecohub.ecominions.minions.service.PlacementService
-import wiki.ecohub.ecominions.minions.ui.MainMenu
-import wiki.ecohub.ecominions.minions.ui.displayName
-import wiki.ecohub.ecominions.minions.ui.limitName
 import org.bukkit.FluidCollisionMode
 import org.bukkit.Location
 import org.bukkit.Particle
@@ -28,6 +16,18 @@ import org.bukkit.event.player.PlayerInteractAtEntityEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.core.islands.MinionAccess
+import wiki.ecohub.ecominions.core.placeholders.TemplateContext
+import wiki.ecohub.ecominions.core.text.Messages
+import wiki.ecohub.ecominions.libreforge.triggers.TriggerClickMinion
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.MinionItemFactory
+import wiki.ecohub.ecominions.minions.service.MinionService
+import wiki.ecohub.ecominions.minions.service.PlacementService
+import wiki.ecohub.ecominions.minions.ui.MainMenu
+import wiki.ecohub.ecominions.minions.ui.displayName
+import wiki.ecohub.ecominions.minions.ui.limitName
 import wiki.ecohub.game.entity.player.asAudience
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.TriggerData
@@ -60,65 +60,48 @@ class MinionPlacementListener(
     }
 
     private fun place(player: Player, item: ItemStack, state: MinionState, location: Location) {
-        when (val result = placement.place(player, state, location)) {
-            is PlacementService.PlaceResult.WorldDisabled ->
-                player.sendMessage(messages.line("messages.world-disabled"))
-
-            is PlacementService.PlaceResult.Protected ->
-                player.sendMessage(messages.line("messages.cannot-place-here"))
-
-            is PlacementService.PlaceResult.NoIslandPermission ->
-                player.sendMessage(messages.line("messages.no-island-permission"))
-
-            is PlacementService.PlaceResult.LimitReached ->
-                player.sendMessage(
-                    messages.line("messages.limit-reached-player", TemplateContext.of("limit" to result.limit))
-                )
-
-            is PlacementService.PlaceResult.IslandLimitReached ->
-                player.sendMessage(
-                    messages.line("messages.limit-reached-island", TemplateContext.of("limit" to result.limit))
-                )
-
-            is PlacementService.PlaceResult.TypeLimitReached ->
+        val result = placement.place(player, state, location)
+        if (result is PlacementService.PlaceResult.Placed) {
+            item.amount -= 1
+            celebrate(result.minion)
+            player.sendMessage(messages.line("messages.placed"))
+            result.limited?.let { breach ->
                 player.sendMessage(
                     messages.line(
-                        "messages.limit-reached-type",
-                        TemplateContext.of("type" to result.type.displayName(), "limit" to result.limit)
+                        "messages.placed-inactive",
+                        TemplateContext.from("limit_name" to messages.limitName(breach.scope, state.definition))
                     )
                 )
-
-            is PlacementService.PlaceResult.MinionLimitReached ->
-                player.sendMessage(
-                    messages.line(
-                        "messages.limit-reached-minion",
-                        TemplateContext.of("minion_name" to result.definition.name, "limit" to result.limit)
-                    )
-                )
-
-            is PlacementService.PlaceResult.Placed -> {
-                item.amount -= 1
-                celebrate(result.minion)
-                player.sendMessage(messages.line("messages.placed"))
-                result.limited?.let { breach ->
-                    player.sendMessage(
-                        messages.line(
-                            "messages.placed-inactive",
-                            TemplateContext.of("limit_name" to messages.limitName(breach.scope, state.definition))
-                        )
-                    )
-                }
             }
-
-            is PlacementService.PlaceResult.Cancelled -> Unit
+        } else {
+            refusalFor(result)?.let { player.sendMessage(it) }
         }
+    }
+
+    private fun refusalFor(result: PlacementService.PlaceResult): String? = when (result) {
+        is PlacementService.PlaceResult.WorldDisabled -> messages.line("messages.world-disabled")
+        is PlacementService.PlaceResult.Protected -> messages.line("messages.cannot-place-here")
+        is PlacementService.PlaceResult.NoIslandPermission -> messages.line("messages.no-island-permission")
+        is PlacementService.PlaceResult.LimitReached ->
+            messages.line("messages.limit-reached-player", TemplateContext.from("limit" to result.limit))
+        is PlacementService.PlaceResult.IslandLimitReached ->
+            messages.line("messages.limit-reached-island", TemplateContext.from("limit" to result.limit))
+        is PlacementService.PlaceResult.TypeLimitReached -> messages.line(
+            "messages.limit-reached-type",
+            TemplateContext.from("type" to result.type.displayName(), "limit" to result.limit)
+        )
+        is PlacementService.PlaceResult.MinionLimitReached -> messages.line(
+            "messages.limit-reached-minion",
+            TemplateContext.from("minion_name" to result.definition.name, "limit" to result.limit)
+        )
+        is PlacementService.PlaceResult.Placed, is PlacementService.PlaceResult.Cancelled -> null
     }
 
     @EventHandler
     fun onInteract(event: PlayerInteractAtEntityEvent) {
         val stand = (event.rightClicked as? ArmorStand)
             ?.takeIf { event.hand == EquipmentSlot.HAND && !event.player.inventory.itemInMainHand.isNamedNameTag() }
-        val minion = stand?.let { minions.getByEntity(it) }
+        val minion = stand?.let { minions.live.getByEntity(it) }
         if (stand == null || minion == null) {
             return
         }
@@ -175,14 +158,14 @@ class MinionPlacementListener(
             it is ArmorStand
         }
         val stand = hit?.hitEntity as? ArmorStand ?: return false
-        return minions.getByEntity(stand) != null
+        return minions.live.getByEntity(stand) != null
     }
 
     /** Minions are indestructible; hitting one opens it instead. */
     @EventHandler
     fun onDamage(event: EntityDamageByEntityEvent) {
         val stand = event.entity as? ArmorStand ?: return
-        val minion = minions.getByEntity(stand) ?: return
+        val minion = minions.live.getByEntity(stand) ?: return
 
         event.isCancelled = true
         (event.damager as? Player)?.let { openIfAllowed(it, minion) }
@@ -196,27 +179,12 @@ class MinionPlacementListener(
         mainMenu.open(player, minion)
     }
 
-    private fun celebrate(minion: Minion) {
-        val location = minion.entity.location
-        val world = location.world ?: return
-        world.spawnParticle(
-            Particle.HAPPY_VILLAGER,
-            location,
-            PARTICLE_COUNT,
-            PARTICLE_SPREAD_XZ,
-            PARTICLE_SPREAD_Y,
-            PARTICLE_SPREAD_XZ,
-            0.0
-        )
-        world.playSound(location, Sound.ENTITY_ARMOR_STAND_PLACE, 1.0f, 1.0f)
-    }
-
     private fun sendSummary(player: Player, minion: Minion) {
         player.asAudience().sendActionBar(
             StringUtils.toComponent(
                 messages.line(
                     "action-bar.interact",
-                    TemplateContext.of(MinionPlaceholders.MINION to minion)
+                    TemplateContext.from(MinionPlaceholders.MINION to minion)
                 )
             )
         )
@@ -224,9 +192,25 @@ class MinionPlacementListener(
 
     private companion object {
         const val CENTRE = 0.5
-        const val PARTICLE_COUNT = 12
-        const val PARTICLE_SPREAD_XZ = 0.4
-        const val PARTICLE_SPREAD_Y = 0.6
         const val BUCKET_REACH = 5.0
     }
+}
+
+private const val PARTICLE_COUNT = 12
+private const val PARTICLE_SPREAD_XZ = 0.4
+private const val PARTICLE_SPREAD_Y = 0.6
+
+private fun celebrate(minion: Minion) {
+    val location = minion.entity.location
+    val world = location.world ?: return
+    world.spawnParticle(
+        Particle.HAPPY_VILLAGER,
+        location,
+        PARTICLE_COUNT,
+        PARTICLE_SPREAD_XZ,
+        PARTICLE_SPREAD_Y,
+        PARTICLE_SPREAD_XZ,
+        0.0
+    )
+    world.playSound(location, Sound.ENTITY_ARMOR_STAND_PLACE, 1.0f, 1.0f)
 }

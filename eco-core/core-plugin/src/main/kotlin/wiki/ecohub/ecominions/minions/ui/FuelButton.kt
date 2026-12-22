@@ -1,21 +1,21 @@
 package wiki.ecohub.ecominions.minions.ui
 
-import wiki.ecohub.ecominions.core.placeholders.TemplateContext
-import wiki.ecohub.ecominions.core.text.Messages
-import wiki.ecohub.ecominions.fuel.service.FuelService
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.MinionFuelService
-import java.util.Locale
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
+import wiki.ecohub.ecominions.core.placeholders.TemplateContext
+import wiki.ecohub.ecominions.core.text.Messages
+import wiki.ecohub.ecominions.fuel.service.FuelService
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.MinionFuelService
 import wiki.ecohub.game.entity.isReachableOrWarn
 import wiki.ecohub.game.item.Items
-import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.helper.slot
+import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.slot.Slot
+import java.util.Locale
 
 /**
  * The main menu's fuel button.
@@ -81,23 +81,18 @@ class FuelButton(
     }
 
     private fun announce(player: Player, outcome: MinionFuelService.Outcome) {
-        val applied = when (outcome) {
-            is MinionFuelService.Outcome.Applied -> outcome.application
-            MinionFuelService.Outcome.NoFuel -> {
-                player.sendMessage(messages.line("messages.no-fuel"))
-                return
-            }
-            MinionFuelService.Outcome.Cancelled -> return
-        }
-        player.sendMessage(
-            messages.line(
+        val message = when (outcome) {
+            is MinionFuelService.Outcome.Applied -> messages.line(
                 "messages.fuel-applied",
-                TemplateContext.of(
-                    "fuel_name" to applied.fuel.displayName,
-                    "count" to applied.count
+                TemplateContext.from(
+                    "fuel_name" to outcome.application.fuel.displayName,
+                    "count" to outcome.application.count
                 )
             )
-        )
+            MinionFuelService.Outcome.NoFuel -> messages.line("messages.no-fuel")
+            MinionFuelService.Outcome.Cancelled -> null
+        }
+        message?.let { player.sendMessage(it) }
     }
 
     private fun fuelItem(minion: Minion, section: Config): ItemStack {
@@ -107,7 +102,7 @@ class FuelButton(
         } else {
             messages.lines(
                 "gui.main.fuel.active-lore",
-                TemplateContext.of(
+                TemplateContext.from(
                     "fuel_name" to active.displayName,
                     "seconds" to fuels.remainingMillis(minion) / MILLIS_PER_SECOND,
                     "multiplier" to MULTIPLIER_FORMAT.format(Locale.getDefault(), active.speedMultiplier)

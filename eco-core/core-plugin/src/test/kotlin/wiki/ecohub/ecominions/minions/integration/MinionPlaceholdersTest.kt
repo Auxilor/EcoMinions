@@ -1,5 +1,11 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import io.mockk.every
+import io.mockk.mockk
+import org.bukkit.entity.ArmorStand
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.minion.LimitBreach
 import wiki.ecohub.ecominions.api.minion.LimitScope
 import wiki.ecohub.ecominions.api.minion.MinionType
@@ -14,17 +20,11 @@ import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionLimits
 import wiki.ecohub.ecominions.minions.service.OwnerCaps
 import wiki.ecohub.ecominions.minions.service.PlacementLimits
-import io.mockk.every
-import io.mockk.mockk
 import java.util.UUID
-import org.bukkit.entity.ArmorStand
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
 
 class MinionPlaceholdersTest {
     private val owner = UUID.randomUUID()
-    private val coal = MinionDefinitionFixture.build(id = "coal", limit = 2, name = "Coal Minion")
+    private val coal = MinionDefinitionFixture(id = "coal", limit = 2, name = "Coal Minion").build()
     private val messages = mockk<Messages> {
         every { line("infinity") } returns "∞"
         every { line("limit-names.player") } returns "total"
@@ -32,7 +32,7 @@ class MinionPlaceholdersTest {
         every { line("gui.main.limit.status-limited") } returns "Inactive"
     }
     private val limits = mockk<MinionLimits> {
-        every { capsFor(owner) } returns OwnerCaps(PlacementLimits.UNLIMITED, emptyMap(), mapOf("coal" to 2))
+        every { owners.capsFor(owner) } returns OwnerCaps(PlacementLimits.UNLIMITED, emptyMap(), mapOf("coal" to 2))
         every { countOf(owner, LimitScope.MINION, coal) } returns 3
         every { countOf(owner, LimitScope.PLAYER, coal) } returns 3
         every { countOfType(owner, MinionType.MINER) } returns 3
@@ -62,7 +62,7 @@ class MinionPlaceholdersTest {
     }
 
     private fun resolve(key: String, minion: Minion): String? =
-        placeholders.getValue(key).resolve(TemplateContext.of(MinionPlaceholders.MINION to minion))
+        placeholders.getValue(key).resolve(TemplateContext.from(MinionPlaceholders.MINION to minion))
 
     @Test
     @DisplayName("limit placeholders show the breach of a limited minion")

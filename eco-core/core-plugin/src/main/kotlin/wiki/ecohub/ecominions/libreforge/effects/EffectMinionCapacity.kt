@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.libreforge.effects
 
-import wiki.ecohub.ecominions.minions.model.MinionStat
-import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.arguments
+import wiki.ecohub.ecominions.minions.model.MinionStat
+import wiki.ecohub.ecominions.minions.service.Minion
 
 /**
  * Capacity is structural: changing it resizes a live inventory rather than only

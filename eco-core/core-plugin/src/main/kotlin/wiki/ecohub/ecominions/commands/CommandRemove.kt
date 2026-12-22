@@ -1,14 +1,14 @@
 package wiki.ecohub.ecominions.commands
 
+import org.bukkit.command.CommandSender
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecominions.api.minion.DestroyCause
 import wiki.ecohub.ecominions.core.placeholders.TemplateContext
 import wiki.ecohub.ecominions.core.text.Messages
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionService
 import wiki.ecohub.ecominions.minions.service.PlacementService
-import org.bukkit.command.CommandSender
-import wiki.ecohub.core.command.CommandBuilder
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.player.findKnownPlayer
 import wiki.ecohub.game.entity.runOwned
 import java.util.concurrent.atomic.AtomicInteger
@@ -29,7 +29,7 @@ internal fun CommandBuilder<CommandSender>.removeCommand(
     executes {
         val targetName = args.firstOrNull() ?: reject(USAGE)
         val target = findKnownPlayer(targetName) ?: reject {
-            it.sendMessage(messages.line("messages.no-such-player", TemplateContext.of("name" to targetName)))
+            it.sendMessage(messages.line("messages.no-such-player", TemplateContext.from("name" to targetName)))
         }
 
         val name = target.name ?: targetName
@@ -37,7 +37,7 @@ internal fun CommandBuilder<CommandSender>.removeCommand(
             sender.sendMessage(
                 messages.line(
                     "messages.remove-success",
-                    TemplateContext.of(
+                    TemplateContext.from(
                         "player" to name,
                         "count" to count
                     )
@@ -45,7 +45,7 @@ internal fun CommandBuilder<CommandSender>.removeCommand(
             )
         }
 
-        val owned = minions.ownedMinions(target.uniqueId)
+        val owned = minions.live.ownedBy(target.uniqueId)
         minions.forgetPlaced(target.uniqueId, owned.map { it.uuid }.toSet())
         plugin.removeAll(owned, placement, report)
     }

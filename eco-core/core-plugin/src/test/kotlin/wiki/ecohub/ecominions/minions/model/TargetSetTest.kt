@@ -1,6 +1,5 @@
 package wiki.ecohub.ecominions.minions.model
 
-import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.Material
@@ -12,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
 
 class TargetSetTest {
 

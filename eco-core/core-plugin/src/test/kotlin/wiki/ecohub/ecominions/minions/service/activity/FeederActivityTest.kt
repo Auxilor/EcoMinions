@@ -1,5 +1,18 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import org.bukkit.Location
+import org.bukkit.Material
+import org.bukkit.block.Block
+import org.bukkit.entity.ArmorStand
+import org.bukkit.entity.Entity
+import org.bukkit.inventory.ItemStack
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.event.MinionFeedEvent
 import wiki.ecohub.ecominions.api.island.MinionIsland
 import wiki.ecohub.ecominions.api.minion.MinionType
@@ -18,19 +31,6 @@ import wiki.ecohub.ecominions.minions.model.MinionStorage
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionFuelService
 import wiki.ecohub.ecominions.minions.service.WorkAreaEntities
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
-import org.bukkit.Location
-import org.bukkit.Material
-import org.bukkit.block.Block
-import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.Entity
-import org.bukkit.inventory.ItemStack
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertSame
-import org.junit.jupiter.api.Test
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -95,10 +95,10 @@ class FeederActivityTest {
         settings: FeederSettings = FeederSettings(emptyList())
     ) = Minion(
         state = MinionState(
-            definition = MinionDefinitionFixture.build(
+            definition = MinionDefinitionFixture(
                 type = type,
                 feeder = settings.takeIf { type == MinionType.FEEDER }
-            ),
+            ).build(),
             owner = minionOwner
         ),
         entity = mockk<ArmorStand>(relaxed = true) {

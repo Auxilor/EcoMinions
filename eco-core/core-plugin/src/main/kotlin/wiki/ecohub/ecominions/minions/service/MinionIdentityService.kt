@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.OfflinePlayer
+import org.bukkit.entity.Player
 import wiki.ecohub.ecominions.api.event.MinionOwnerChangeEvent
 import wiki.ecohub.ecominions.api.event.MinionRenameEvent
 import wiki.ecohub.ecominions.core.event.EventDispatcher
-import org.bukkit.OfflinePlayer
-import org.bukkit.entity.Player
 import java.util.UUID
 
 /** Changes who owns a minion and what it is called. */

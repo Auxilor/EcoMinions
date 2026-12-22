@@ -1,5 +1,11 @@
 package wiki.ecohub.ecominions.minions.service
 
+import io.mockk.mockk
+import org.bukkit.Material
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.ExperienceMode
@@ -9,12 +15,6 @@ import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.model.MinionStats
 import wiki.ecohub.ecominions.minions.model.MinionStorage
 import wiki.ecohub.ecominions.minions.model.SellPricingSettings
-import io.mockk.mockk
-import org.bukkit.Material
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
 
 class ExperienceSinkTest {
 
@@ -51,7 +51,7 @@ class ExperienceSinkTest {
     )
 
     private fun minion() = Minion(
-        MinionState(definition = MinionDefinitionFixture.build()),
+        MinionState(definition = MinionDefinitionFixture().build()),
         mockk(relaxed = true),
         MinionStorage(1),
         stats

@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.minions.model
 
-import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
 class MinionStatsCapacityTest {
 

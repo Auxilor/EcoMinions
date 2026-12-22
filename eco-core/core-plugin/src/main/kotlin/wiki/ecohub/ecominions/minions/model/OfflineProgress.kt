@@ -30,45 +30,48 @@ object OfflineProgress {
     )
 
     /**
-     * Walks the idle window, calling [onCycle] once per credited cycle.
+     * The time a minion was idle for, and how fast it would have worked.
+     *
+     * @property elapsedMillis Wall-clock time the minion was idle for.
+     * @property efficiency Fraction of the live rate credited while idle; 1.0 is parity.
+     * @property stats The minion's stats, for its cycle length without fuel.
+     * @property fuelRemainingMillis Fuel left when the minion went idle; 0 for none.
+     * @property fueledCycleTicks Cycle length in ticks while that fuel burns.
+     */
+    data class IdleWindow(
+        val elapsedMillis: Long,
+        val efficiency: Double,
+        val stats: MinionStats,
+        val fuelRemainingMillis: Long,
+        val fueledCycleTicks: Int
+    )
+
+    /**
+     * Walks [window], calling [onCycle] once per credited cycle.
      *
      * [onCycle] returns false to stop early, which is how a full storage ends the
      * walk without spending the fuel the remaining cycles would have used.
      *
-     * @param elapsedMillis Wall-clock time the minion was idle for.
-     * @param efficiency Fraction of the live rate credited while idle; 1.0 is parity.
-     * @param stats The minion's stats, for its cycle length without fuel.
-     * @param fuelRemainingMillis Fuel left when the minion went idle; 0 for none.
-     * @param fueledCycleTicks Cycle length in ticks while that fuel burns.
+     * @param window The idle time to walk.
      * @param onCycle Credits one cycle; false stops the walk.
      */
-    fun simulate(
-        elapsedMillis: Long,
-        efficiency: Double,
-        stats: MinionStats,
-        fuelRemainingMillis: Long,
-        fueledCycleTicks: Int,
-        onCycle: () -> Boolean
-    ): Result {
-        if (elapsedMillis <= 0 || efficiency <= 0.0) {
+    fun simulate(window: IdleWindow, onCycle: () -> Boolean): Result {
+        if (window.elapsedMillis <= 0 || window.efficiency <= 0.0) {
             return Result(0, 0L)
         }
 
-        var budget = (elapsedMillis * efficiency).toLong()
-        val baseCycleMillis = (stats.cycleTicks * MILLIS_PER_TICK).coerceAtLeast(1L)
-        val fueledCycleMillis = (fueledCycleTicks * MILLIS_PER_TICK).coerceAtLeast(1L)
+        var budget = (window.elapsedMillis * window.efficiency).toLong()
+        val baseCycleMillis = (window.stats.cycleTicks * MILLIS_PER_TICK).coerceAtLeast(1L)
+        val fueledCycleMillis = (window.fueledCycleTicks * MILLIS_PER_TICK).coerceAtLeast(1L)
 
         var cycles = 0
         var fuelUsed = 0L
 
         while (cycles < MAX_SIMULATED_CYCLES) {
-            val fuelLeft = fuelRemainingMillis - fuelUsed
+            val fuelLeft = window.fuelRemainingMillis - fuelUsed
             val cycleMillis = if (fuelLeft > 0) fueledCycleMillis else baseCycleMillis
 
-            if (cycleMillis > budget) {
-                break
-            }
-            if (!onCycle()) {
+            if (cycleMillis > budget || !onCycle()) {
                 break
             }
 

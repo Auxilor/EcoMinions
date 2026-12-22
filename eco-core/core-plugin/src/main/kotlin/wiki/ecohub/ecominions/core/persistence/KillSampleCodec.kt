@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.core.persistence
 
-import wiki.ecohub.ecominions.minions.model.KillRecord
 import org.bukkit.inventory.ItemStack
 import org.bukkit.util.io.BukkitObjectInputStream
 import org.bukkit.util.io.BukkitObjectOutputStream
+import wiki.ecohub.ecominions.minions.model.KillRecord
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 

@@ -1,5 +1,15 @@
 package wiki.ecohub.ecominions.core.islands
 
+import io.mockk.every
+import io.mockk.mockk
+import org.bukkit.Location
+import org.bukkit.Material
+import org.bukkit.World
+import org.bukkit.entity.Player
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.island.IslandPrivilege
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
@@ -9,17 +19,7 @@ import wiki.ecohub.ecominions.minions.model.SellPricingSettings
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.testsupport.FakeIsland
 import wiki.ecohub.ecominions.testsupport.FakeIslandProvider
-import io.mockk.every
-import io.mockk.mockk
 import java.util.UUID
-import org.bukkit.Location
-import org.bukkit.Material
-import org.bukkit.World
-import org.bukkit.entity.Player
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
 
 class MinionAccessTest {
     private val world = mockk<World> { every { name } returns "world" }
@@ -60,7 +60,7 @@ class MinionAccessTest {
     }
 
     private fun minionAt(where: Location, owner: UUID? = ownerId) = mockk<Minion> {
-        every { state } returns MinionState(definition = MinionDefinitionFixture.build(), owner = owner)
+        every { state } returns MinionState(definition = MinionDefinitionFixture().build(), owner = owner)
         every { location } returns where
     }
 

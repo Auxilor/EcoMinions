@@ -1,15 +1,7 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.minion.MinionType
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.integration.items.EcoItemsIntegrationService
-import wiki.ecohub.ecominions.minions.model.FishingSettings
-import wiki.ecohub.ecominions.minions.model.MinionDropList
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
 import io.mockk.every
 import io.mockk.mockk
-import kotlin.random.Random
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -18,6 +10,14 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.minion.MinionType
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.integration.items.EcoItemsIntegrationService
+import wiki.ecohub.ecominions.minions.model.FishingSettings
+import wiki.ecohub.ecominions.minions.model.MinionDropList
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
+import kotlin.random.Random
 
 class FishingLootRollerTest {
     private val ecoItems = mockk<EcoItemsIntegrationService>()
@@ -26,7 +26,7 @@ class FishingLootRollerTest {
 
     private fun minion(drops: MinionDropList = MinionDropList.EMPTY) = mockk<Minion> {
         every { state } returns MinionState(
-            definition = MinionDefinitionFixture.build(type = MinionType.FISHING, fishing = FishingSettings(1, drops))
+            definition = MinionDefinitionFixture(type = MinionType.FISHING, fishing = FishingSettings(1, drops)).build()
         )
     }
 

@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.core.world.BlockLookup
 import wiki.ecohub.ecominions.minions.model.PlacementSettings
 import wiki.ecohub.ecominions.minions.model.TargetSet
-import wiki.ecohub.config.Config
 import wiki.ecohub.game.block.lookup.TestableBlock
 
 /** Reads a minion's `placement` section: lift-regen, self-seeding and spacing. */

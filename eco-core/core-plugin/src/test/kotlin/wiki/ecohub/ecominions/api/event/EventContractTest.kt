@@ -1,9 +1,5 @@
 package wiki.ecohub.ecominions.api.event
 
-import wiki.ecohub.ecominions.api.menu.MinionMenuType
-import wiki.ecohub.ecominions.api.minion.DestroyCause
-import wiki.ecohub.ecominions.api.minion.Minion
-import wiki.ecohub.ecominions.api.upgrade.Upgrade
 import io.mockk.mockk
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -15,6 +11,10 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.menu.MinionMenuType
+import wiki.ecohub.ecominions.api.minion.DestroyCause
+import wiki.ecohub.ecominions.api.minion.Minion
+import wiki.ecohub.ecominions.api.upgrade.Upgrade
 
 class EventContractTest {
 

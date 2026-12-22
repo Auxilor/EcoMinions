@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionCompactEvent
 import wiki.ecohub.ecominions.compactor.model.CompactorRecipe
 import wiki.ecohub.ecominions.compactor.service.CompactorService
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.libreforge.toDispatcher
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.rules.holder.EmptyProvidedHolder
 

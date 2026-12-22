@@ -1,18 +1,18 @@
 package wiki.ecohub.ecominions.core.islands.providers
 
-import wiki.ecohub.ecominions.api.island.IslandPrivilege
-import wiki.ecohub.ecominions.api.island.IslandProvider
-import wiki.ecohub.ecominions.api.island.MinionIsland
 import com.iridium.iridiumskyblock.api.IridiumSkyblockAPI
+import com.iridium.iridiumskyblock.database.Island as IridiumIsland
 import com.iridium.iridiumskyblock.dependencies.iridiumcore.Item
 import com.iridium.iridiumskyblock.dependencies.iridiumteams.Permission
 import com.iridium.iridiumskyblock.dependencies.xseries.XMaterial
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.Player
+import wiki.ecohub.ecominions.api.island.IslandPrivilege
+import wiki.ecohub.ecominions.api.island.IslandProvider
+import wiki.ecohub.ecominions.api.island.MinionIsland
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
-import com.iridium.iridiumskyblock.database.Island as IridiumIsland
 
 /** Island provider backed by IridiumSkyblock. */
 class IridiumSkyblockIslandProvider(private val warn: (String) -> Unit) : IslandProvider {

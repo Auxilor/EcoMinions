@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.core.world.EntityLookup
 import wiki.ecohub.ecominions.minions.model.SlayerSettings
-import wiki.ecohub.config.Config
 
 /** Reads a slayer's `target-mobs`, `max-mobs`, `drops` and `credit-owner`. */
 class SlayerSettingsLoader(

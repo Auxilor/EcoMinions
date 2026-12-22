@@ -1,16 +1,17 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionOfflineProgressEvent
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.fuel.service.FuelService
+import wiki.ecohub.ecominions.libreforge.DropSource
 import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
 import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionMineBlock
 import wiki.ecohub.ecominions.minions.model.MinionSettings
 import wiki.ecohub.ecominions.minions.model.OfflineProgress
 import wiki.ecohub.ecominions.minions.service.activity.MinionActivity
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.rules.trigger.DropCause
 
 /** Credits a minion for the time it spent idle, and burns the fuel that took. */
@@ -38,11 +39,13 @@ class OfflineProgressService(
         val room = minion.storage.copy()
 
         val result = OfflineProgress.simulate(
-            elapsedMillis = now - idleSince,
-            efficiency = settings.value.offlineEfficiency,
-            stats = minion.stats,
-            fuelRemainingMillis = minion.burningFuelRemainingMillis,
-            fueledCycleTicks = fueledCycleTicksOf(minion)
+            OfflineProgress.IdleWindow(
+                elapsedMillis = now - idleSince,
+                efficiency = settings.value.offlineEfficiency,
+                stats = minion.stats,
+                fuelRemainingMillis = minion.burningFuelRemainingMillis,
+                fueledCycleTicks = fueledCycleTicksOf(minion)
+            )
         ) {
             val cycle = activity.offlineCycle(minion)
             val stored = cycle != null && room.store(cycle.drops).isEmpty()
@@ -87,9 +90,7 @@ class OfflineProgressService(
             minion = minion,
             trigger = TriggerMinionMineBlock,
             drops = drops,
-            block = null,
-            location = minion.location,
-            cause = DropCause.CUSTOM,
+            source = DropSource(cause = DropCause.CUSTOM, location = minion.location),
             value = drops.size.toDouble()
         )
 

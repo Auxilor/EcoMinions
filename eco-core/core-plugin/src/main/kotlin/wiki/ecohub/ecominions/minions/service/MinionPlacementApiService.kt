@@ -1,20 +1,20 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.Location
+import org.bukkit.OfflinePlayer
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.minion.DestroyCause
+import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
+import wiki.ecohub.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
 import wiki.ecohub.ecominions.api.minion.MinionPlacementManager
 import wiki.ecohub.ecominions.api.minion.PickUpResult
 import wiki.ecohub.ecominions.api.minion.PlaceResult
 import wiki.ecohub.ecominions.core.islands.MinionAccess
 import wiki.ecohub.ecominions.minions.model.MinionState
-import org.bukkit.Location
-import org.bukkit.OfflinePlayer
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.entity.isReachableOrWarn
 import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.world.isReachableOrWarn
-import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
-import wiki.ecohub.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
 
 /**
  * The public placement API, over the placement flow and island access.
@@ -55,14 +55,14 @@ class MinionPlacementApiService(
     override fun destroy(minion: ApiMinion, cause: DestroyCause): Boolean = destroy(minion, cause, false)
 
     override fun destroy(minion: ApiMinion, cause: DestroyCause, dropItem: Boolean): Boolean {
-        if (minions.getByUuid(minion.uuid) == null) {
+        if (minions.live.getByUuid(minion.uuid) == null) {
             return false
         }
         return placement.destroy(resolver.changing(minion), cause, dropItem)
     }
 
     override fun destroyAllOwnedBy(player: OfflinePlayer, cause: DestroyCause): Int =
-        minions.ownedMinions(player.uniqueId).count { minion ->
+        minions.live.ownedBy(player.uniqueId).count { minion ->
             minion.entity.isReachableOrWarn(MinionResolver.CHANGING)
             placement.destroy(minion, cause, false)
         }

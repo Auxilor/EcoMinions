@@ -1,8 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.integration.VanillaBlockDefaults
-import wiki.ecohub.ecominions.minions.model.MinionBlock
-import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.Material
@@ -12,6 +9,9 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.integration.VanillaBlockDefaults
+import wiki.ecohub.ecominions.minions.model.MinionBlock
+import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
 
 class MinionBlockIndexTest {
 

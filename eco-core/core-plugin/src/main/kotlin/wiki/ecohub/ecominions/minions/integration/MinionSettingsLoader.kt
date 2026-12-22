@@ -1,13 +1,13 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import org.bukkit.Material
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.minions.model.DEFAULT_HOLOGRAM_BACKGROUND
 import wiki.ecohub.ecominions.minions.model.ExperienceMode
 import wiki.ecohub.ecominions.minions.model.MinionSettings
 import wiki.ecohub.ecominions.minions.model.OverLimitMode
 import wiki.ecohub.ecominions.minions.model.SellPricingSettings
-import org.bukkit.Material
-import wiki.ecohub.config.Config
 
 /** Reads `config.yml` into [MinionSettings], re-run on every reload. */
 class MinionSettingsLoader(

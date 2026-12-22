@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.core.world.EntityLookup
 import wiki.ecohub.ecominions.core.world.ItemLookup
 import wiki.ecohub.ecominions.minions.model.BreederSettings
-import wiki.ecohub.config.Config
 
 /** Reads a breeder's `target-mobs`, `food` and `max-mobs`. */
 class BreederSettingsLoader(

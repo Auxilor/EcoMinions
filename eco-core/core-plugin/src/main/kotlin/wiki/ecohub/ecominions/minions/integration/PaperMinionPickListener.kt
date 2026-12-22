@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.minions.service.MinionService
 import io.papermc.paper.event.player.PlayerPickEntityEvent
 import org.bukkit.entity.ArmorStand
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import wiki.ecohub.core.plugin.startup.Prerequisite
+import wiki.ecohub.ecominions.minions.service.MinionService
 
 /**
  * Server-side pick-block on Paper and forks (Purpur, Folia, ...). Kept apart from [MinionPickListener]
@@ -18,7 +18,7 @@ class PaperMinionPickListener(
     @EventHandler(ignoreCancelled = true)
     fun onPick(event: PlayerPickEntityEvent) {
         val stand = event.entity as? ArmorStand ?: return
-        minions.getByEntity(stand) ?: return
+        minions.live.getByEntity(stand) ?: return
 
         event.isCancelled = true
     }

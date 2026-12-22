@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.libreforge.effects
 
-import wiki.ecohub.ecominions.minions.model.MinionStat
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.arguments
+import wiki.ecohub.ecominions.minions.model.MinionStat
 
 object EffectMinionEfficiency : MinionStatEffect(
     id = "minion_efficiency",

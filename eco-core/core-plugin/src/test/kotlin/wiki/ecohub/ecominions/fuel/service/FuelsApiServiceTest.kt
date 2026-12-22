@@ -1,5 +1,17 @@
 package wiki.ecohub.ecominions.fuel.service
 
+import io.mockk.every
+import io.mockk.mockk
+import org.bukkit.entity.ArmorStand
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import wiki.ecohub.ecominions.api.event.MinionFuelEvent
 import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
 import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
@@ -13,19 +25,7 @@ import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionFuelService
 import wiki.ecohub.ecominions.minions.service.MinionResolver
 import wiki.ecohub.ecominions.minions.service.MinionService
-import io.mockk.every
-import io.mockk.mockk
 import java.util.UUID
-import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 
 class FuelsApiServiceTest {
 
@@ -38,7 +38,7 @@ class FuelsApiServiceTest {
     )
 
     private val minion = Minion(
-        state = MinionState(definition = MinionDefinitionFixture.build()),
+        state = MinionState(definition = MinionDefinitionFixture().build()),
         entity = mockk<ArmorStand>(relaxed = true),
         storage = MinionStorage(1),
         stats = MinionStats(
@@ -57,8 +57,8 @@ class FuelsApiServiceTest {
 
     private val fuels = mockk<FuelService>(relaxed = true) { every { getById("coal") } returns coal }
     private val minions = mockk<MinionService> {
-        every { getByUuid(minion.uuid) } returns minion
-        every { getByUuid(neq(minion.uuid)) } returns null
+        every { live.getByUuid(minion.uuid) } returns minion
+        every { live.getByUuid(neq(minion.uuid)) } returns null
     }
 
     private fun manager(events: RecordingEventDispatcher) = FuelsApiService(

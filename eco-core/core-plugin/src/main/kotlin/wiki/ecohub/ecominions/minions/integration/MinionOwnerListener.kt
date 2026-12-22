@@ -1,12 +1,12 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.minions.service.MinionActivityService
-import wiki.ecohub.ecominions.minions.service.MinionService
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.ecominions.minions.service.MinionActivityService
+import wiki.ecohub.ecominions.minions.service.MinionService
 import wiki.ecohub.game.entity.runOwned
 
 /**
@@ -28,7 +28,7 @@ class MinionOwnerListener(
     @EventHandler
     fun onJoin(event: PlayerJoinEvent) {
         val now = System.currentTimeMillis()
-        for (minion in minions.ownedMinions(event.player.uniqueId)) {
+        for (minion in minions.live.ownedBy(event.player.uniqueId)) {
             minion.entity.runOwned(plugin) { activity.resume(minion, now) }
         }
     }
@@ -37,7 +37,7 @@ class MinionOwnerListener(
     fun onQuit(event: PlayerQuitEvent) {
         val now = System.currentTimeMillis()
         val quitter = event.player.uniqueId
-        for (minion in minions.ownedMinions(quitter)) {
+        for (minion in minions.live.ownedBy(quitter)) {
             minion.entity.runOwned(plugin) {
                 if (!activity.isActiveWithout(minion, quitter)) {
                     activity.markIdle(minion, now)

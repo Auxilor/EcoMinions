@@ -1,14 +1,14 @@
 package wiki.ecohub.ecominions.minions.ui
 
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.MinionResolver
-import wiki.ecohub.ecominions.minions.service.MinionService
-import wiki.ecohub.ecominions.upgrades.ui.UpgradeListMenu
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.MinionResolver
+import wiki.ecohub.ecominions.minions.service.MinionService
+import wiki.ecohub.ecominions.upgrades.ui.UpgradeListMenu
 import java.util.UUID
 
 class MinionMenusTest {
@@ -18,7 +18,7 @@ class MinionMenusTest {
     private val mainMenu = mockk<MainMenu>(relaxed = true)
     private val upgradeListMenu = mockk<UpgradeListMenu>(relaxed = true)
     private val typeSelectMenu = mockk<TypeSelectMenu>(relaxed = true)
-    private val minions = mockk<MinionService> { every { getByUuid(minion.uuid) } returns minion }
+    private val minions = mockk<MinionService> { every { live.getByUuid(minion.uuid) } returns minion }
     private val menus =
         MinionMenus(mainMenu, upgradeListMenu, typeSelectMenu, MinionResolver(minions), mockk(relaxed = true))
 

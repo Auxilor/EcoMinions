@@ -1,7 +1,7 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.minions.model.MenuSettings
 import wiki.ecohub.config.Config
+import wiki.ecohub.ecominions.minions.model.MenuSettings
 import wiki.ecohub.modules.menus.helper.getGUIRows
 
 /** Reads the `gui` section of `config.yml` into [MenuSettings]. */

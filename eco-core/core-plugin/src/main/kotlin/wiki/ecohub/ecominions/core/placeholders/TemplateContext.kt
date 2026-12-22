@@ -17,6 +17,6 @@ class TemplateContext(private val values: Map<String, Any?>) {
     companion object {
         val EMPTY = TemplateContext(emptyMap())
 
-        fun of(vararg pairs: Pair<String, Any?>): TemplateContext = TemplateContext(pairs.toMap())
+        fun from(vararg pairs: Pair<String, Any?>): TemplateContext = TemplateContext(pairs.toMap())
     }
 }

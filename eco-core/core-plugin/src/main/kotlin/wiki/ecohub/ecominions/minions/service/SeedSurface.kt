@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.core.world.isSolidBlock
-import wiki.ecohub.ecominions.minions.model.TargetSet
 import org.bukkit.Location
 import org.bukkit.block.Block
 import org.bukkit.block.TileState
 import org.bukkit.block.data.type.Leaves
+import wiki.ecohub.ecominions.core.world.isSolidBlock
+import wiki.ecohub.ecominions.minions.model.TargetSet
 import wiki.ecohub.game.block.lookup.TestableBlock
 
 /**

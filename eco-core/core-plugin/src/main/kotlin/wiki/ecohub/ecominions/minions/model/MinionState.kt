@@ -74,46 +74,34 @@ data class MinionState(
 
     fun withKillSample(sample: List<KillRecord>): MinionState = copy(killSample = sample)
 
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-        other as MinionState
-        return definition.id == other.definition.id &&
-            storedLevel == other.storedLevel &&
-            xp == other.xp &&
-            owner == other.owner &&
-            upgrades == other.upgrades &&
-            disabledUpgrades == other.disabledUpgrades &&
-            uuid == other.uuid &&
-            shutdownTimestamp == other.shutdownTimestamp &&
-            limitedSince == other.limitedSince &&
-            fuel == other.fuel &&
-            storedExperience == other.storedExperience &&
-            customName == other.customName &&
-            killSample.map { it.experience to it.drops.size } ==
-            other.killSample.map { it.experience to it.drops.size } &&
-            inventoryBytes.contentEquals(other.inventoryBytes)
+    override fun equals(other: Any?): Boolean = when {
+        this === other -> true
+        other !is MinionState -> false
+        else ->
+            comparedValues() == other.comparedValues() && inventoryBytes.contentEquals(other.inventoryBytes)
     }
 
-    override fun hashCode(): Int {
-        var result = definition.id.hashCode()
-        result = 31 * result + storedLevel
-        result = 31 * result + xp.hashCode()
-        result = 31 * result + (owner?.hashCode() ?: 0)
-        result = 31 * result + upgrades.hashCode()
-        result = 31 * result + disabledUpgrades.hashCode()
-        result = 31 * result + (uuid?.hashCode() ?: 0)
-        result = 31 * result + (shutdownTimestamp?.hashCode() ?: 0)
-        result = 31 * result + (limitedSince?.hashCode() ?: 0)
-        result = 31 * result + (fuel?.hashCode() ?: 0)
-        result = 31 * result + storedExperience
-        result = 31 * result + (customName?.hashCode() ?: 0)
-        result = 31 * result + killSample.size
-        result = 31 * result + (inventoryBytes?.contentHashCode() ?: 0)
-        return result
-    }
+    override fun hashCode(): Int = HASH_FACTOR * comparedValues().hashCode() + inventoryBytes.contentHashCode()
+
+    private fun comparedValues(): List<Any?> = listOf(
+        definition.id,
+        storedLevel,
+        xp,
+        owner,
+        upgrades,
+        disabledUpgrades,
+        uuid,
+        shutdownTimestamp,
+        limitedSince,
+        fuel,
+        storedExperience,
+        customName,
+        killSample.map { it.experience to it.drops.size }
+    )
 
     companion object {
+        private const val HASH_FACTOR = 31
+
         /** A minion's level is the sum of its purchased tiers, starting from one. */
         fun levelFor(upgrades: Map<String, Int>): Int = upgrades.values.sum() + 1
     }

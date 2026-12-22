@@ -1,13 +1,8 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.PlacementSettings
-import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
-import wiki.ecohub.ecominions.testsupport.FakeWorld
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlin.math.abs
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.block.Block
@@ -19,7 +14,12 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.PlacementSettings
+import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
+import wiki.ecohub.ecominions.testsupport.FakeWorld
 import wiki.ecohub.game.block.lookup.TestableBlock
+import kotlin.math.abs
 
 class SeedingServiceTest {
 
@@ -402,7 +402,7 @@ class SeedingServiceTest {
         radius: Int = 1,
         height: Int = 3
     ): Minion {
-        val type = MinionDefinitionFixture.build(placement = placement)
+        val type = MinionDefinitionFixture(placement = placement).build()
         return mockk<Minion>().also { minion ->
             every { minion.state } returns mockk { every { definition } returns type }
             every { minion.stats.radius } returns radius

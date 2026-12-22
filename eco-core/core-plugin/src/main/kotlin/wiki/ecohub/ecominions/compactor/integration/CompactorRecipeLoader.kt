@@ -1,5 +1,8 @@
 package wiki.ecohub.ecominions.compactor.integration
 
+import wiki.ecohub.config.Config
+import wiki.ecohub.core.price.ConfiguredPrice
+import wiki.ecohub.core.price.PriceFree
 import wiki.ecohub.ecominions.compactor.model.CompactorRecipe
 import wiki.ecohub.ecominions.compactor.model.CompactorRecipeDefinition
 import wiki.ecohub.ecominions.core.error.LoadContext
@@ -8,9 +11,6 @@ import wiki.ecohub.ecominions.upgrades.integration.ConfiguredPriceCost
 import wiki.ecohub.ecominions.upgrades.model.TierCost
 import wiki.ecohub.ecominions.upgrades.model.Upgrade
 import wiki.ecohub.ecominions.upgrades.model.UpgradeTier
-import wiki.ecohub.config.Config
-import wiki.ecohub.core.price.ConfiguredPrice
-import wiki.ecohub.core.price.PriceFree
 import wiki.ecohub.rules.condition.ConditionList
 import wiki.ecohub.rules.condition.Conditions
 
@@ -90,22 +90,23 @@ class CompactorRecipeLoader : ConfigLoader<CompactorRecipeDefinition> {
     }
 
     private fun readCosts(config: Config, context: LoadContext): List<TierCost> =
-        config.getSubsections("cost-options").mapNotNull { costConfig ->
-            if (!costConfig.has("display")) {
-                context.violation(param = "cost-options", message = "every cost option needs a display")
-                return@mapNotNull null
-            }
-            val price = ConfiguredPrice.create(costConfig)
-            if (price == null || price.price is PriceFree) {
-                context.violation(
-                    param = "cost-options",
-                    message = "could not read a price from '${costConfig.getStringOrNull("type").orEmpty()}' - " +
-                        "expected a registered price type such as coins, a material, or a currency id"
-                )
-                return@mapNotNull null
-            }
-            ConfiguredPriceCost(price)
+        config.getSubsections("cost-options").mapNotNull { readCost(it, context) }
+
+    private fun readCost(config: Config, context: LoadContext): TierCost? {
+        val hasDisplay = config.has("display")
+        val price = if (hasDisplay) ConfiguredPrice.create(config) else null
+        if (price != null && price.price !is PriceFree) {
+            return ConfiguredPriceCost(price)
         }
+        val message = if (hasDisplay) {
+            "could not read a price from '${config.getStringOrNull("type").orEmpty()}' - " +
+                "expected a registered price type such as coins, a material, or a currency id"
+        } else {
+            "every cost option needs a display"
+        }
+        context.violation(param = "cost-options", message = message)
+        return null
+    }
 
     private companion object {
         const val DEFAULT_ICON = "furnace"

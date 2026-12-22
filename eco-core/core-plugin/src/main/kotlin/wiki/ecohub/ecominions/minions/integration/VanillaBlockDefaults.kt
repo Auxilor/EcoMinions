@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import org.bukkit.Material
 import wiki.ecohub.ecominions.core.world.BlockLookup
 import wiki.ecohub.ecominions.minions.model.MinionBlock
-import org.bukkit.Material
 
 /**
  * What the plugin knows about vanilla blocks without being told.

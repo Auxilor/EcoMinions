@@ -1,5 +1,8 @@
 package wiki.ecohub.ecominions.core.api
 
+import io.mockk.mockk
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.fuel.FuelsManager
 import wiki.ecohub.ecominions.api.island.IslandsManager
 import wiki.ecohub.ecominions.api.menu.MenusManager
@@ -9,9 +12,6 @@ import wiki.ecohub.ecominions.api.minion.MinionLimitsManager
 import wiki.ecohub.ecominions.api.minion.MinionPlacementManager
 import wiki.ecohub.ecominions.api.minion.MinionsManager
 import wiki.ecohub.ecominions.api.upgrade.UpgradesManager
-import io.mockk.mockk
-import org.junit.jupiter.api.Assertions.assertSame
-import org.junit.jupiter.api.Test
 
 class EcoMinionsServicesTest {
 

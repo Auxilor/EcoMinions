@@ -1,10 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.event.MinionGiveEvent
-import wiki.ecohub.ecominions.api.event.MinionTakeEvent
-import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
@@ -19,11 +14,16 @@ import org.bukkit.inventory.PlayerInventory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.event.MinionGiveEvent
+import wiki.ecohub.ecominions.api.event.MinionTakeEvent
+import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.game.entity.player.giveOrDrop
 
 class MinionItemServiceTest {
 
-    private val type = MinionDefinitionFixture.build()
+    private val type = MinionDefinitionFixture().build()
     private val built = slot<MinionState>()
     private val itemFactory = mockk<MinionItemFactory> {
         every { build(capture(built)) } answers { ItemStack(Material.PLAYER_HEAD) }
@@ -38,7 +38,7 @@ class MinionItemServiceTest {
         every { getItem(any<Int>()) } answers { slots[firstArg()] }
         every { setItem(any<Int>(), any()) } answers { slots[firstArg()] = secondArg() }
         every { contents } answers { slots.copyOf() }
-        every { addItem(*anyVararg()) } returns hashMapOf()
+        every { addItem(*anyVararg()) } returns nothingLeftOver()
     }
     private val player = mockk<Player>(relaxed = true) {
         every { inventory } returns this@MinionItemServiceTest.inventory
@@ -109,4 +109,6 @@ class MinionItemServiceTest {
 
         assertEquals(8, MinionItemService(itemFactory, RecordingEventDispatcher()).count(player, type))
     }
+
+    private fun nothingLeftOver(): HashMap<Int, ItemStack> = HashMap()
 }

@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.upgrades.model
 
+import wiki.ecohub.ecominions.api.upgrade.Upgrade as ApiUpgrade
 import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.rules.condition.ConditionList
 import wiki.ecohub.rules.holder.Holder
-import wiki.ecohub.ecominions.api.upgrade.Upgrade as ApiUpgrade
 
 /** A purchasable upgrade and its tier ladder. */
 class Upgrade(

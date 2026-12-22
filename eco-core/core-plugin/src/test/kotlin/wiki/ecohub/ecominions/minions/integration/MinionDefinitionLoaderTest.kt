@@ -1,13 +1,5 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.api.minion.MinionType
-import wiki.ecohub.ecominions.core.error.LoadContext
-import wiki.ecohub.ecominions.core.error.LoadReport
-import wiki.ecohub.ecominions.levelling.integration.LevellingLoader
-import wiki.ecohub.ecominions.minions.model.MinionBlock
-import wiki.ecohub.ecominions.minions.model.MinionModel
-import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
-import wiki.ecohub.ecominions.testsupport.FakeItemLookup
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -20,6 +12,13 @@ import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ConfigViolation
 import wiki.ecohub.config.ViolationContext
+import wiki.ecohub.ecominions.api.minion.MinionType
+import wiki.ecohub.ecominions.core.error.LoadContext
+import wiki.ecohub.ecominions.core.error.LoadReport
+import wiki.ecohub.ecominions.minions.model.MinionBlock
+import wiki.ecohub.ecominions.minions.model.MinionModel
+import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
+import wiki.ecohub.ecominions.testsupport.FakeItemLookup
 
 /**
  * Covers the `type:` gate only.
@@ -152,7 +151,7 @@ class MinionDefinitionLoaderTest {
 
         val result = runCatching { loader(blocks).load("coal", config, context(violations)) }
 
-        assertTrue("placement.spacing" in violations, "was: $violations, threw: ${result.exceptionOrNull()}")
+        assertTrue("placement.spacing" in violations, "was: $violations, threw: ${result.exceptionOrNull() ?: "none"}")
     }
 
     private fun load(type: String?, context: LoadContext) =
@@ -170,17 +169,16 @@ class MinionDefinitionLoaderTest {
         blocks: FakeBlockLookup = FakeBlockLookup(),
         blockDefinition: (String) -> MinionBlock? = { null }
     ) = MinionDefinitionLoader(
-        blocks = blocks,
-        blockDefinition = blockDefinition,
-        items = FakeItemLookup(),
-        particles = ParticleSettingsLoader(),
-        levelling = LevellingLoader(),
+        lookups = DefinitionLookups(blocks, FakeItemLookup()),
+        catalogs = DefinitionCatalogs(
+            blockDefinition = blockDefinition,
+            compactorRecipe = { null },
+            compactorRecipeIds = { emptyList() },
+            upgradeIds = { emptyList() },
+            fuels = mockk(relaxed = true)
+        ),
         autoPricingEnabled = { false },
-        hardSlotCap = { 54 },
-        compactorRecipe = { null },
-        compactorRecipeIds = { emptyList() },
-        upgradeIds = { emptyList() },
-        fuels = mockk(relaxed = true)
+        hardSlotCap = { 54 }
     )
 
     @Test

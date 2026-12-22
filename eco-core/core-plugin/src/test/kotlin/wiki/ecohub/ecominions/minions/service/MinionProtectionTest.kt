@@ -1,17 +1,17 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.testsupport.FakeWorld
 import io.mockk.every
 import io.mockk.mockk
-import java.util.UUID
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.testsupport.FakeWorld
+import java.util.UUID
 
 class MinionProtectionTest {
 
@@ -27,7 +27,7 @@ class MinionProtectionTest {
     private fun minionOf(bypassAntigrief: Boolean) = mockk<Minion> {
         every { mining } returns MiningState()
         every { state } returns MinionState(
-            definition = MinionDefinitionFixture.build(bypassAntigrief = bypassAntigrief)
+            definition = MinionDefinitionFixture(bypassAntigrief = bypassAntigrief).build()
         )
     }
 

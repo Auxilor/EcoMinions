@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.entity.ArmorStand
 import wiki.ecohub.ecominions.core.persistence.InventoryCodec
 import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.model.MinionStats
 import wiki.ecohub.ecominions.minions.model.MinionStorage
-import org.bukkit.entity.ArmorStand
 
 /** Builds live minions from persisted state, restoring storage and stats. */
 class MinionFactory {

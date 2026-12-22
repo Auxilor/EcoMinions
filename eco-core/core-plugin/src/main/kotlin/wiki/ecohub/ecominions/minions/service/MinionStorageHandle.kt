@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.minion.MinionStorage
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.api.minion.MinionStorage
 
 /** The public handle on one minion's storage. Saves after every change. */
 class MinionStorageHandle(

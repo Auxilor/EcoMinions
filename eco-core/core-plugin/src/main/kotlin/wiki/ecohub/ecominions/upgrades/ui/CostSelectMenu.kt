@@ -1,5 +1,7 @@
 package wiki.ecohub.ecominions.upgrades.ui
 
+import org.bukkit.Material
+import org.bukkit.entity.Player
 import wiki.ecohub.ecominions.api.event.MinionCloseEvent
 import wiki.ecohub.ecominions.api.event.MinionOpenEvent
 import wiki.ecohub.ecominions.api.menu.MinionMenuType
@@ -14,8 +16,6 @@ import wiki.ecohub.ecominions.upgrades.model.TierCost
 import wiki.ecohub.ecominions.upgrades.model.Upgrade
 import wiki.ecohub.ecominions.upgrades.model.UpgradeMenuSettings
 import wiki.ecohub.ecominions.upgrades.model.UpgradeTier
-import org.bukkit.Material
-import org.bukkit.entity.Player
 import wiki.ecohub.game.entity.isReachableOrWarn
 import wiki.ecohub.modules.menus.helper.addCustomSlots
 import wiki.ecohub.modules.menus.helper.menu
@@ -76,7 +76,7 @@ class CostSelectMenu(
         } else {
             messages.line("gui.cost-select.option.not-affordable")
         }
-        val context = TemplateContext.of(
+        val context = TemplateContext.from(
             "display" to cost.display(player),
             "status" to status
         )

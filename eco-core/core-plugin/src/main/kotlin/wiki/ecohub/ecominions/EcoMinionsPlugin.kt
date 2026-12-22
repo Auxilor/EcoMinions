@@ -1,5 +1,12 @@
 package wiki.ecohub.ecominions
 
+import org.bukkit.Bukkit
+import org.bukkit.entity.LivingEntity
+import org.bukkit.event.Listener
+import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.config.category.NativeConfigCategory
+import wiki.ecohub.core.command.EcoCommand
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecominions.api.EcoMinionsApi
 import wiki.ecohub.ecominions.commands.CommandServices
 import wiki.ecohub.ecominions.commands.minionsCommand
@@ -18,6 +25,7 @@ import wiki.ecohub.ecominions.core.islands.IslandMinionTracker
 import wiki.ecohub.ecominions.core.islands.IslandProviderRegistrar
 import wiki.ecohub.ecominions.core.islands.IslandRegistry
 import wiki.ecohub.ecominions.core.islands.MinionAccess
+import wiki.ecohub.ecominions.core.lifecycle.LateReference
 import wiki.ecohub.ecominions.core.lifecycle.LifecycleManager
 import wiki.ecohub.ecominions.core.persistence.MinionDataKeys
 import wiki.ecohub.ecominions.core.persistence.MinionProfileStore
@@ -34,13 +42,14 @@ import wiki.ecohub.ecominions.fuel.integration.FuelLoader
 import wiki.ecohub.ecominions.fuel.model.Fuel
 import wiki.ecohub.ecominions.fuel.service.FuelService
 import wiki.ecohub.ecominions.fuel.service.FuelsApiService
-import wiki.ecohub.ecominions.levelling.integration.LevellingLoader
 import wiki.ecohub.ecominions.levelling.integration.LevellingPlaceholders
 import wiki.ecohub.ecominions.levelling.service.MinionXpService
 import wiki.ecohub.ecominions.libreforge.LibreforgeRegistrations
 import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
 import wiki.ecohub.ecominions.libreforge.ownerPlayer
 import wiki.ecohub.ecominions.libreforge.triggers.dispatchMinionWithdraw
+import wiki.ecohub.ecominions.minions.integration.DefinitionCatalogs
+import wiki.ecohub.ecominions.minions.integration.DefinitionLookups
 import wiki.ecohub.ecominions.minions.integration.MenuSettingsLoader
 import wiki.ecohub.ecominions.minions.integration.MinionBlockLoader
 import wiki.ecohub.ecominions.minions.integration.MinionBreedListener
@@ -59,7 +68,6 @@ import wiki.ecohub.ecominions.minions.integration.MinionSettingsLoader
 import wiki.ecohub.ecominions.minions.integration.MinionSlayerListener
 import wiki.ecohub.ecominions.minions.integration.PaperMinionAttackListener
 import wiki.ecohub.ecominions.minions.integration.PaperMinionPickListener
-import wiki.ecohub.ecominions.minions.integration.ParticleSettingsLoader
 import wiki.ecohub.ecominions.minions.integration.VanillaBlockDefaults
 import wiki.ecohub.ecominions.minions.integration.items.EcoItemsIntegrationService
 import wiki.ecohub.ecominions.minions.integration.model.EcoModelProvider
@@ -68,15 +76,18 @@ import wiki.ecohub.ecominions.minions.model.MinionModel
 import wiki.ecohub.ecominions.minions.service.BukkitWorkAreaEntities
 import wiki.ecohub.ecominions.minions.service.ExperienceSink
 import wiki.ecohub.ecominions.minions.service.FishingLootRoller
+import wiki.ecohub.ecominions.minions.service.IslandMinionLimits
 import wiki.ecohub.ecominions.minions.service.MiningTargetFinder
 import wiki.ecohub.ecominions.minions.service.MinionActionsApiService
 import wiki.ecohub.ecominions.minions.service.MinionActivityService
 import wiki.ecohub.ecominions.minions.service.MinionBlockIndex
+import wiki.ecohub.ecominions.minions.service.MinionCleanup
 import wiki.ecohub.ecominions.minions.service.MinionCollectService
 import wiki.ecohub.ecominions.minions.service.MinionCompactService
 import wiki.ecohub.ecominions.minions.service.MinionDropTables
 import wiki.ecohub.ecominions.minions.service.MinionFactory
 import wiki.ecohub.ecominions.minions.service.MinionFuelService
+import wiki.ecohub.ecominions.minions.service.MinionHydrationService
 import wiki.ecohub.ecominions.minions.service.MinionIdentityService
 import wiki.ecohub.ecominions.minions.service.MinionInput
 import wiki.ecohub.ecominions.minions.service.MinionItemFactory
@@ -90,19 +101,23 @@ import wiki.ecohub.ecominions.minions.service.MinionPlacementApiService
 import wiki.ecohub.ecominions.minions.service.MinionProtection
 import wiki.ecohub.ecominions.minions.service.MinionResolver
 import wiki.ecohub.ecominions.minions.service.MinionService
+import wiki.ecohub.ecominions.minions.service.MinionSpawner
 import wiki.ecohub.ecominions.minions.service.MinionStateRepository
 import wiki.ecohub.ecominions.minions.service.MinionTicker
 import wiki.ecohub.ecominions.minions.service.MinionUpgradeService
 import wiki.ecohub.ecominions.minions.service.MinionsApiService
 import wiki.ecohub.ecominions.minions.service.OfflineProgressService
+import wiki.ecohub.ecominions.minions.service.OwnerCapsService
 import wiki.ecohub.ecominions.minions.service.PlacedMinionRegistry
 import wiki.ecohub.ecominions.minions.service.PlacementLimits
+import wiki.ecohub.ecominions.minions.service.PlacementRules
 import wiki.ecohub.ecominions.minions.service.PlacementService
 import wiki.ecohub.ecominions.minions.service.RegenService
 import wiki.ecohub.ecominions.minions.service.SeedingService
 import wiki.ecohub.ecominions.minions.service.SellPricingService
 import wiki.ecohub.ecominions.minions.service.SellService
 import wiki.ecohub.ecominions.minions.service.TreeService
+import wiki.ecohub.ecominions.minions.service.activity.ActivityServices
 import wiki.ecohub.ecominions.minions.service.activity.ActivitySignals
 import wiki.ecohub.ecominions.minions.service.activity.BlockActivity
 import wiki.ecohub.ecominions.minions.service.activity.BreederActivity
@@ -112,11 +127,13 @@ import wiki.ecohub.ecominions.minions.service.activity.FeederTargets
 import wiki.ecohub.ecominions.minions.service.activity.FishingActivity
 import wiki.ecohub.ecominions.minions.service.activity.MinionActivities
 import wiki.ecohub.ecominions.minions.service.activity.SlayerActivity
+import wiki.ecohub.ecominions.minions.service.activity.SlayerMobs
 import wiki.ecohub.ecominions.minions.service.behaviour.FarmerBehaviour
 import wiki.ecohub.ecominions.minions.service.behaviour.MinerBehaviour
 import wiki.ecohub.ecominions.minions.service.behaviour.MinionBehaviours
 import wiki.ecohub.ecominions.minions.service.behaviour.WoodcutterBehaviour
 import wiki.ecohub.ecominions.minions.ui.FuelButton
+import wiki.ecohub.ecominions.minions.ui.LimitButton
 import wiki.ecohub.ecominions.minions.ui.MainMenu
 import wiki.ecohub.ecominions.minions.ui.MenuChrome
 import wiki.ecohub.ecominions.minions.ui.MenuViewers
@@ -126,6 +143,7 @@ import wiki.ecohub.ecominions.minions.ui.MinionMenus
 import wiki.ecohub.ecominions.minions.ui.MinionRenderLoop
 import wiki.ecohub.ecominions.minions.ui.MinionStorageView
 import wiki.ecohub.ecominions.minions.ui.ParticleEmitter
+import wiki.ecohub.ecominions.minions.ui.PickupButton
 import wiki.ecohub.ecominions.minions.ui.StorageButtons
 import wiki.ecohub.ecominions.minions.ui.TypeSelectMenu
 import wiki.ecohub.ecominions.upgrades.integration.UpgradeLoader
@@ -138,13 +156,6 @@ import wiki.ecohub.ecominions.upgrades.service.UpgradesApiService
 import wiki.ecohub.ecominions.upgrades.ui.CostSelectMenu
 import wiki.ecohub.ecominions.upgrades.ui.UpgradeListMenu
 import wiki.ecohub.ecominions.upgrades.ui.UpgradeMenu
-import org.bukkit.Bukkit
-import org.bukkit.entity.LivingEntity
-import org.bukkit.event.Listener
-import org.bukkit.plugin.ServicePriority
-import wiki.ecohub.config.category.NativeConfigCategory
-import wiki.ecohub.core.command.EcoCommand
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.math.toNumeral
@@ -175,6 +186,7 @@ class EcoMinionsPlugin : EcoPlugin() {
     private val menuSettingsLoader = MenuSettingsLoader(configYml)
     private val upgradeMenuSettingsLoader = UpgradeMenuSettingsLoader(configYml)
     private val minionSettings = SettingsHolder(minionSettingsLoader.load())
+    private val sellPricingSettings = SettingsHolder(minionSettings.value.sellPricing)
     private val menuSettings = SettingsHolder(menuSettingsLoader.load())
     private val upgradeMenuSettings = SettingsHolder(upgradeMenuSettingsLoader.load())
 
@@ -206,25 +218,6 @@ class EcoMinionsPlugin : EcoPlugin() {
         report = report
     )
     private val fuelService = FuelService(fuels)
-    private val minionTypes = ConfigDrivenRegistry(
-        id = "minion_type",
-        directory = "minions",
-        displayName = "minion types",
-        loader = MinionDefinitionLoader(
-            blocks = blockLookup,
-            blockDefinition = blockIndex::forLookup,
-            items = itemLookup,
-            particles = ParticleSettingsLoader(),
-            levelling = LevellingLoader(),
-            autoPricingEnabled = { minionSettings.value.sellPricing.autoFromEcoShop },
-            hardSlotCap = { minionSettings.value.hardSlotCap },
-            compactorRecipe = compactorRecipes::find,
-            compactorRecipeIds = compactorRecipes::ids,
-            upgradeIds = { upgrades.ids() },
-            fuels = fuelService
-        ),
-        report = report
-    )
     private val upgrades = ConfigDrivenRegistry<Upgrade>(
         id = "upgrade",
         directory = "upgrades",
@@ -232,16 +225,35 @@ class EcoMinionsPlugin : EcoPlugin() {
         loader = UpgradeLoader(),
         report = report
     )
+    private val minionTypes = ConfigDrivenRegistry(
+        id = "minion_type",
+        directory = "minions",
+        displayName = "minion types",
+        loader = MinionDefinitionLoader(
+            lookups = DefinitionLookups(blockLookup, itemLookup),
+            catalogs = DefinitionCatalogs(
+                blockDefinition = blockIndex::forLookup,
+                compactorRecipe = compactorRecipes::find,
+                compactorRecipeIds = compactorRecipes::ids,
+                upgradeIds = upgrades::ids,
+                fuels = fuelService
+            ),
+            autoPricingEnabled = { minionSettings.value.sellPricing.autoFromEcoShop },
+            hardSlotCap = { minionSettings.value.hardSlotCap }
+        ),
+        report = report
+    )
 
     // Services
+    private val lateMinions = LateReference<MinionService>()
     private val xpService: MinionXpService = MinionXpService(
-        applyState = { minion, state -> minionService.updateState(minion, state) },
-        onLevelChanged = { minion -> minionService.onLevelChanged(minion) },
+        applyState = { minion, state -> lateMinions.get().updateState(minion, state) },
+        onLevelChanged = { minion -> lateMinions.get().onLevelChanged(minion) },
         events = events,
         notifyLevelUp = { minion, level ->
             val message = messages.line(
                 "messages.level-up",
-                TemplateContext.of(
+                TemplateContext.from(
                     "minion_name" to minion.state.name,
                     "level" to level,
                     "level_numeral" to level.toNumeral()
@@ -261,15 +273,15 @@ class EcoMinionsPlugin : EcoPlugin() {
     private val minionFactory = MinionFactory()
     private val minionModels = MinionModels()
     private val itemFactory = MinionItemFactory(repository, renderer)
-    private val limits = PlacementLimits(minionSettings)
+    private val playerLimits = PlacementLimits(minionSettings)
     private val shopIntegration = ShopIntegrationService(minionSettings)
-    private val sellPricingSettings = SettingsHolder(minionSettings.value.sellPricing)
     private val sellPricing = SellPricingService(sellPricingSettings) { shopIntegration.unitsFor(it) }
     private val sellService = SellService(sellPricing, shopIntegration, events, compactService::isInput)
     private val dropTables = MinionDropTables(
         resolve = VanillaWorld::drops,
         resolveItem = { id -> Items.lookup(id).getItem().takeIf { !Items.isEmpty(it) }?.clone() }
     )
+    private val islandMemberCache = IslandMemberCache()
     private val protection = MinionProtection(builderOf = { minion ->
         minion.ownerPlayer() ?: minion.takeIf { minionSettings.value.activeWhileMemberOnline }
             ?.let { islandMemberCache.membersOf(it.uuid).firstNotNullOfOrNull(Bukkit::getPlayer) }
@@ -283,8 +295,9 @@ class EcoMinionsPlugin : EcoPlugin() {
     )
     private val miningTargets = MiningTargetFinder(protection::allows)
     private val experienceSink = ExperienceSink(minionSettings, VanillaWorld::spawnXpOrb)
+    private val activityServices = ActivityServices(triggerDispatch, events, experienceSink)
     private val blockActivity = BlockActivity(
-        miningTargets, blockIndex, regenService, behaviours, triggerDispatch, events, dropTables, experienceSink
+        miningTargets, blockIndex, regenService, behaviours, activityServices, dropTables
     )
     private val workAreaEntities = BukkitWorkAreaEntities()
     private val islandRegistry = IslandRegistry(logger::warning)
@@ -292,18 +305,18 @@ class EcoMinionsPlugin : EcoPlugin() {
         minionSettings.value.islandPrivileges
     }
     private val collectionActivity = CollectionActivity(
-        workAreaEntities, triggerDispatch, events, experienceSink,
+        workAreaEntities, activityServices,
         { item -> item.itemMeta?.run { repository.isMinion(persistentDataContainer) } == true },
         canWork = protection::allows
     )
     private val slayerActivity = SlayerActivity(
-        entities = workAreaEntities,
-        spawner = { mob, location -> mob.spawn(location) as? LivingEntity },
-        dispatch = triggerDispatch,
-        events = events,
-        experience = experienceSink,
-        spawnedByKey = dataKeys.spawnedBy,
-        canWork = protection::allows
+        mobs = SlayerMobs(
+            entities = workAreaEntities,
+            spawner = { mob, location -> mob.spawn(location) as? LivingEntity },
+            spawnedByKey = dataKeys.spawnedBy,
+            canWork = protection::allows
+        ),
+        services = activityServices
     )
     private val minionFuelService = MinionFuelService(fuelService, repository, triggerDispatch, events)
     private val minionInput = MinionInput(fuelService, repository::save, events)
@@ -312,8 +325,8 @@ class EcoMinionsPlugin : EcoPlugin() {
         targets = FeederTargets(
             entities = workAreaEntities,
             fuels = fuelService,
-            minionOf = { minionService.getByEntity(it) },
-            isActive = { minionService.isActive(it) },
+            minionOf = { lateMinions.get().live.getByEntity(it) },
+            isActive = { lateMinions.get().isActive(it) },
             islandAt = { location ->
                 if (minionSettings.value.islandPrivileges) islandRegistry.islandAt(location) else null
             },
@@ -335,7 +348,7 @@ class EcoMinionsPlugin : EcoPlugin() {
     private val ecoItemsIntegration = EcoItemsIntegrationService()
     private val fishingActivity = FishingActivity(
         FishingLootRoller(ecoItemsIntegration, VanillaWorld::fishingLoot),
-        triggerDispatch, events, experienceSink,
+        activityServices,
         canWork = protection::allows
     )
     private val activities = MinionActivities(
@@ -345,13 +358,7 @@ class EcoMinionsPlugin : EcoPlugin() {
         minionSettings, fuelService, triggerDispatch, events, experienceSink, activities::get
     )
     private val ticker = MinionTicker(
-        worlds, fuelService, triggerDispatch, events, activities::get, takesInput = minionInput::takesInput
-    )
-    private val activityService: MinionActivityService = MinionActivityService(
-        repository, offlineProgress, minionSettings,
-        { Bukkit.getPlayer(it) != null },
-        { islandMemberCache.membersOf(it.uuid) },
-        { minionLimits.breachOf(it) }
+        worlds, fuelService, triggerDispatch, events, MinionTicker.TypeWork(activities::get, minionInput::takesInput)
     )
     private val placedMinions = PlacedMinionRegistry(
         read = profiles::placedMinions,
@@ -363,30 +370,47 @@ class EcoMinionsPlugin : EcoPlugin() {
         readLimits = profiles::islandLimits,
         writeLimits = profiles::writeIslandLimits
     )
-    private val islandMemberCache = IslandMemberCache()
-    private val islandTracker = IslandMinionTracker(islandRegistry, islandIndex, islandMemberCache)
-    private val minionService: MinionService = MinionService(
-        minionTypes, minionFactory, repository,
-        limits, activityService, minionSettings, events, this, placedMinions,
-        onRegister = { minion ->
-            minionModels.attach(minion)
-            islandTracker.register(minion)
-            activityService.noteLoaded(minion)
-        },
-        onRetire = islandTracker::retire,
-        onPlacedChanged = { minionLimits.invalidate(it) }
-    )
-    private val minionAccess = MinionAccess(islandRegistry, minionSettings)
     private val islandLimits = IslandLimits(minionSettings, islandIndex) { Bukkit.getPlayer(it) }
     private val minionLimits = MinionLimits(
-        minionSettings, placedMinions, minionTypes::find, minionTypes::all,
-        islandIndex, islandLimits, islandRegistry::islandAt, { Bukkit.getPlayer(it) },
-        readCaps = profiles::limitCaps,
-        writeCaps = profiles::writeLimitCaps
+        minionSettings, placedMinions, minionTypes::find,
+        OwnerCapsService(
+            minionSettings, minionTypes::all, { Bukkit.getPlayer(it) },
+            readCaps = profiles::limitCaps,
+            writeCaps = profiles::writeLimitCaps
+        ),
+        playerLimits,
+        IslandMinionLimits(minionSettings, islandIndex, islandLimits, islandRegistry::islandAt)
     )
+    private val activityService: MinionActivityService = MinionActivityService(
+        repository, offlineProgress, minionSettings,
+        { Bukkit.getPlayer(it) != null },
+        { islandMemberCache.membersOf(it.uuid) },
+        { minionLimits.breachOf(it) }
+    )
+    private val islandTracker = IslandMinionTracker(islandRegistry, islandIndex, islandMemberCache)
+    private val minionService = MinionService(
+        minionTypes, placedMinions, repository, activityService, this,
+        MinionService.Hooks(
+            onRegister = { minion ->
+                minionModels.attach(minion)
+                islandTracker.register(minion)
+                activityService.noteLoaded(minion)
+            },
+            onRetire = islandTracker::retire,
+            onPlacedChanged = minionLimits::invalidate
+        )
+    ).also(lateMinions::bind)
+    private val hydration = MinionHydrationService(
+        minionService, minionFactory, repository, activityService, events, this
+    )
+    private val minionAccess = MinionAccess(islandRegistry, minionSettings)
     private val placementService = PlacementService(
-        minionService, minionFactory, itemFactory, repository, minionLimits, worlds, minionSettings,
-        triggerDispatch, events, minionAccess, islandRegistry, ExternalAntigriefService::canPlaceBlock
+        minionService,
+        MinionSpawner(minionService, minionFactory, repository, itemFactory, minionSettings),
+        PlacementRules(
+            worlds, minionLimits, minionAccess, islandRegistry, minionSettings, ExternalAntigriefService::canPlaceBlock
+        ),
+        MinionCleanup(minionSettings), triggerDispatch, events
     )
     private val purchases = MinionUpgradeService(minionService, triggerDispatch, events)
     private val minionItems = MinionItemService(itemFactory, events)
@@ -397,21 +421,24 @@ class EcoMinionsPlugin : EcoPlugin() {
     private val chrome by lazy { MenuChrome(messages) }
     private val costSelectMenu by lazy { CostSelectMenu(upgradeMenuSettings, messages, chrome, purchases, events) }
     private val upgradeMenu by lazy {
-        UpgradeMenu(upgradeMenuSettings, messages, chrome, upgradeService, purchases, costSelectMenu, events)
+        UpgradeMenu(upgradeMenuSettings, chrome, upgradeService, purchases, costSelectMenu, events)
     }
     private val upgradeListMenu by lazy {
         UpgradeListMenu(upgradeMenuSettings, messages, chrome, upgradeService, upgradeMenu, events)
     }
     private val menuViewers by lazy { MenuViewers { menu, player -> player.runOwned(this) { menu.refresh(player) } } }
     private val mainMenu by lazy {
-        MinionStorageView(messages).let { storageView ->
-            MainMenu(
-                menuSettings, messages, chrome, storageView,
-                StorageButtons(messages, chrome, storageView, collector, minionInput, fuelService),
+        MainMenu(
+            menuSettings, chrome,
+            MainMenu.Buttons(
+                StorageButtons(messages, chrome, MinionStorageView(messages), collector, minionInput, fuelService),
                 FuelButton(messages, chrome, fuelService, minionFuelService),
-                placementService, upgradeListMenu, menuViewers, events, minionLimits
-            )
-        }
+                PickupButton(chrome, placementService),
+                LimitButton(chrome, minionLimits),
+                upgradeListMenu
+            ),
+            menuViewers, events
+        )
     }
     private val typeSelectMenu by lazy {
         TypeSelectMenu(menuSettings, messages, chrome, minionService, itemFactory, minionItems)
@@ -449,7 +476,7 @@ class EcoMinionsPlugin : EcoPlugin() {
                 MinionRenderLoop(
                     minionService, MinionAnimator(minionModels),
                     MinionHologram(messages, minionSettings, activityService),
-                    ParticleEmitter(), minionSettings, activityService, this
+                    ParticleEmitter(), activityService, this
                 ),
                 menuViewers, minionLimits
             )
@@ -471,16 +498,14 @@ class EcoMinionsPlugin : EcoPlugin() {
         LibreforgeRegistrations.registerAll(
             upgrades,
             worlds,
-            sellService,
-            compactService,
-            xpService,
-            minionService::getByEntity
+            LibreforgeRegistrations.EffectServices(sellService, compactService, xpService),
+            minionService.live::getByEntity
         )
         shopIntegration.init()
         ecoItemsIntegration.init()
         wireMenuNavigation()
         registerPlaceholders()
-        registerApi()
+        Bukkit.getServicesManager().register(EcoMinionsApi::class.java, api, this, ServicePriority.Normal)
 
         customItems.registerAll()
         recipes.registerAll()
@@ -497,7 +522,7 @@ class EcoMinionsPlugin : EcoPlugin() {
         recipes.registerAll()
         minionLimits.invalidateAll()
         minionService.refreshAll()
-        minionService.hydrateLoadedWorlds()
+        hydration.hydrateLoadedWorlds()
         lifecycle.restart()
 
         if (!report.quiet) {
@@ -512,7 +537,7 @@ class EcoMinionsPlugin : EcoPlugin() {
 
     override fun handleDisable() {
         lifecycle.stop()
-        minionService.shutdownAll()
+        hydration.shutdownAll()
     }
 
     override fun loadListeners(): List<Listener> = listOfNotNull(
@@ -521,7 +546,7 @@ class EcoMinionsPlugin : EcoPlugin() {
         PaperMinionAttackListener(minionService, placementListener).takeIf { PaperMinionAttackListener.isSupported },
         MinionPickListener(minionService),
         if (PaperMinionPickListener.isSupported) PaperMinionPickListener(minionService) else null,
-        MinionChunkListener(minionService),
+        MinionChunkListener(hydration),
         MinionSlayerListener(slayerActivity, minionService),
         MinionBreedListener(minionService, experienceSink, dataKeys.bredBy),
         MinionPistonListener(minionService),
@@ -550,15 +575,6 @@ class EcoMinionsPlugin : EcoPlugin() {
                 UpgradePlaceholders(),
                 levellingPlaceholders
             )
-        )
-    }
-
-    private fun registerApi() {
-        Bukkit.getServicesManager().register(
-            EcoMinionsApi::class.java,
-            api,
-            this,
-            ServicePriority.Normal
         )
     }
 

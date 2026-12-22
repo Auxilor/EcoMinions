@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.libreforge.ownerPlayer
 import org.bukkit.block.Block
 import org.bukkit.entity.Player
+import wiki.ecohub.ecominions.libreforge.ownerPlayer
 import wiki.ecohub.provider.protection.ExternalAntigriefService
 
 /**

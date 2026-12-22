@@ -1,12 +1,12 @@
 package wiki.ecohub.ecominions.minions.service.behaviour
 
-import wiki.ecohub.ecominions.api.minion.MinionType
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.minion.MinionType
 
 class MinionBehavioursTest {
 

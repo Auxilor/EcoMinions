@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.libreforge.mutators
 
-import wiki.ecohub.ecominions.libreforge.ownerPlayer
-import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecominions.libreforge.ownerPlayer
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.holder.get
 import wiki.ecohub.rules.mutator.Mutator

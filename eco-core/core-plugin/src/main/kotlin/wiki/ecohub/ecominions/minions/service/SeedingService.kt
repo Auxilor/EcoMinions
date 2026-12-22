@@ -1,11 +1,12 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.core.world.isSolidBlock
 import org.bukkit.Material
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 import org.bukkit.block.TileState
 import org.bukkit.block.data.Ageable
+import wiki.ecohub.ecominions.core.world.isSolidBlock
+import wiki.ecohub.ecominions.minions.service.behaviour.WoodcutterBehaviour
 import wiki.ecohub.game.block.lookup.MaterialTestableBlock
 import wiki.ecohub.game.block.lookup.TestableBlock
 
@@ -90,33 +91,15 @@ class SeedingService(
     // The search is [MinionWorkArea], the same box the minion mines in: seeding
     // above the box it can reach leaves ore stranded above the minion forever.
     private fun findSpot(minion: Minion, seed: TestableBlock, expectedSurface: TestableBlock?): Block? {
-        val radius = minion.stats.radius
         val center = minion.entity.location.block
-        val world = minion.entity.world
-
-        var best: Block? = null
-        var bestDistance = Int.MAX_VALUE
-
-        for (x in -radius..radius) {
-            for (z in -radius..radius) {
-                if (x == 0 && z == 0) {
-                    continue
-                }
-                for (y in MinionWorkArea.verticalOffsets(minion)) {
-                    val candidate = world.getBlockAt(center.x + x, center.y + y, center.z + z)
-                    if (!isSeedable(minion, candidate, seed, expectedSurface)) {
-                        continue
-                    }
-                    val isPrepared = SeedSurface.isPrepared(SeedSurface.below(candidate), expectedSurface)
-                    val distance = x * x + y * y + z * z + if (isPrepared) 0 else UNPREPARED_PENALTY
-                    if (distance < bestDistance) {
-                        bestDistance = distance
-                        best = candidate
-                    }
-                }
+        return BlockOffset.around(minion.stats.radius, MinionWorkArea.verticalOffsets(minion), gap = 0)
+            .map { offset -> offset to offset.from(center, minion) }
+            .filter { (_, block) -> isSeedable(minion, block, seed, expectedSurface) }
+            .minByOrNull { (offset, block) ->
+                val isPrepared = SeedSurface.isPrepared(SeedSurface.below(block), expectedSurface)
+                offset.distanceSquared + if (isPrepared) 0 else UNPREPARED_PENALTY
             }
-        }
-        return best
+            ?.second
     }
 
     private fun isSeedable(

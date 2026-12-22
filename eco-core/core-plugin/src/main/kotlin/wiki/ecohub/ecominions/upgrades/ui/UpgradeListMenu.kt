@@ -1,5 +1,6 @@
 package wiki.ecohub.ecominions.upgrades.ui
 
+import org.bukkit.entity.Player
 import wiki.ecohub.ecominions.api.event.MinionCloseEvent
 import wiki.ecohub.ecominions.api.event.MinionOpenEvent
 import wiki.ecohub.ecominions.api.menu.MinionMenuType
@@ -16,10 +17,9 @@ import wiki.ecohub.ecominions.upgrades.integration.UpgradePlaceholders
 import wiki.ecohub.ecominions.upgrades.model.Upgrade
 import wiki.ecohub.ecominions.upgrades.model.UpgradeMenuSettings
 import wiki.ecohub.ecominions.upgrades.service.UpgradeService
-import org.bukkit.entity.Player
 import wiki.ecohub.game.item.Items
-import wiki.ecohub.modules.menus.helper.addCustomSlots
 import wiki.ecohub.modules.menus.component.addComponent
+import wiki.ecohub.modules.menus.helper.addCustomSlots
 import wiki.ecohub.modules.menus.helper.menu
 import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.Slot
@@ -43,7 +43,7 @@ class UpgradeListMenu(
 
         val current = settings.value
         val rows = current.listRows
-        val context = TemplateContext.of(MinionPlaceholders.MINION to minion)
+        val context = TemplateContext.from(MinionPlaceholders.MINION to minion)
         val upgradeArea = chrome.area(current.upgradeListSection, "upgrade-area", rows)
         val allUpgrades = upgrades.allowedFor(minion) + minion.state.definition.compactorRecipes.map { it.upgrade }
 
@@ -66,7 +66,7 @@ class UpgradeListMenu(
     private fun upgradeSlot(player: Player, minion: Minion, upgrade: Upgrade): Slot {
         val tier = upgrades.tierOf(minion, upgrade)
         val nextCosts = upgrades.nextTier(minion, upgrade)?.costs
-        val context = TemplateContext.of(
+        val context = TemplateContext.from(
             UpgradePlaceholders.UPGRADE to upgrade,
             "tier" to tier,
             "multi_pay_indicator" to
@@ -104,5 +104,4 @@ class UpgradeListMenu(
         minion.state.isUpgradeDisabled(upgrade.id) -> messages.lines("gui.main.upgrade-button.disabled-lore")
         else -> messages.lines("gui.main.upgrade-button.enabled-lore")
     }
-
 }

@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.libreforge
 
+import wiki.ecohub.core.stdlib.NamedValue
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.upgrades.model.Upgrade
-import wiki.ecohub.core.stdlib.NamedValue
 import wiki.ecohub.rules.holder.get
 import wiki.ecohub.rules.holder.registerPlaceholderProvider
 

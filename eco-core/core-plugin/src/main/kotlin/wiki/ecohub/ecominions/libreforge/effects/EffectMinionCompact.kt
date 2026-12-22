@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.libreforge.effects
 
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.MinionCompactService
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.MinionCompactService
 import wiki.ecohub.rules.effect.Effect
 import wiki.ecohub.rules.holder.get
 import wiki.ecohub.rules.trigger.TriggerData

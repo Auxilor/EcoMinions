@@ -1,5 +1,8 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import org.bukkit.Material
+import wiki.ecohub.config.Config
+import wiki.ecohub.core.platform.NamespacedKeyUtils
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.compactor.model.CompactorRecipeDefinition
 import wiki.ecohub.ecominions.core.error.LoadContext
@@ -10,64 +13,70 @@ import wiki.ecohub.ecominions.core.world.EntityLookup
 import wiki.ecohub.ecominions.core.world.ItemLookup
 import wiki.ecohub.ecominions.fuel.service.FuelService
 import wiki.ecohub.ecominions.levelling.integration.LevellingLoader
-import wiki.ecohub.ecominions.minions.model.BreederSettings
+import wiki.ecohub.ecominions.minions.model.ActivitySettings
 import wiki.ecohub.ecominions.minions.model.CraftingSpec
-import wiki.ecohub.ecominions.minions.model.FeederSettings
+import wiki.ecohub.ecominions.minions.model.MinionAppearance
 import wiki.ecohub.ecominions.minions.model.MinionBlock
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.MinionEquipment
+import wiki.ecohub.ecominions.minions.model.MinionIdentity
 import wiki.ecohub.ecominions.minions.model.MinionModel
+import wiki.ecohub.ecominions.minions.model.MinionProgression
+import wiki.ecohub.ecominions.minions.model.MinionWork
 import wiki.ecohub.ecominions.minions.model.PriceList
-import wiki.ecohub.ecominions.minions.model.SlayerSettings
 import wiki.ecohub.ecominions.minions.model.SpawnItemSpec
 import wiki.ecohub.ecominions.minions.model.TargetSet
 import wiki.ecohub.ecominions.minions.model.parseMinionType
-import org.bukkit.Material
-import wiki.ecohub.config.Config
-import wiki.ecohub.core.platform.NamespacedKeyUtils
 import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.holder.Holder
 import wiki.ecohub.rules.holder.SimpleHolder
 
-/** Parses one file in `minions/` into a validated [MinionDefinition]. */
-class MinionDefinitionLoader(
-    /** Resolves a configured id to a block on this server, vanilla or custom. */
-    blocks: BlockLookup,
+/** Resolves configured ids to what this server has, vanilla or custom. */
+class DefinitionLookups(
+    val blocks: BlockLookup,
+    val items: ItemLookup,
+    val entities: EntityLookup = EcoEntityLookup()
+)
+
+/** The other config catalogs a minion type refers to. */
+class DefinitionCatalogs(
     /**
      * Looks one entry out of the `blocks/` catalog **by its block id**, not by
      * its file name: `target-blocks` names `OAK_LOG`, while the file that
      * defines it is `oak.yml`.
      */
-    blockDefinition: (String) -> MinionBlock?,
-    /** Resolves a `sell-prices:` key to an item on this server, vanilla or custom. */
-    private val items: ItemLookup,
-    private val particles: ParticleSettingsLoader,
-    private val levelling: LevellingLoader,
+    val blockDefinition: (String) -> MinionBlock?,
+    /** Looks one entry out of the `compactor-recipes/` catalog. */
+    val compactorRecipe: (String) -> CompactorRecipeDefinition?,
+    /** Every catalog id, for the "known: [...]" half of an unresolvable-id violation. */
+    val compactorRecipeIds: () -> Collection<String>,
+    /** Every upgrade id, so `allowed-upgrades` can reject one that does not exist. */
+    val upgradeIds: () -> Collection<String>,
+    /** Resolves a feeder's `fuels:` ids. */
+    val fuels: FuelService
+)
+
+/** Parses one file in `minions/` into a validated [MinionDefinition]. */
+class MinionDefinitionLoader(
+    private val lookups: DefinitionLookups,
+    private val catalogs: DefinitionCatalogs,
     /** Whether config.yml lets prices come from EcoShop, making sell-prices optional. */
     private val autoPricingEnabled: () -> Boolean,
     /** config.yml's ceiling on any type's declared slots. Read per load, so reloads apply. */
-    hardSlotCap: () -> Int,
-    /** Looks one entry out of the `compactor-recipes/` catalog. */
-    private val compactorRecipe: (String) -> CompactorRecipeDefinition?,
-    /** Every catalog id, for the "known: [...]" half of an unresolvable-id violation. */
-    private val compactorRecipeIds: () -> Collection<String>,
-    /** Every upgrade id, so `allowed-upgrades` can reject one that does not exist. */
-    private val upgradeIds: () -> Collection<String>,
-    /** Resolves a feeder's `fuels:` ids. */
-    fuels: FuelService,
-    private val entities: EntityLookup = EcoEntityLookup()
+    hardSlotCap: () -> Int
 ) : ConfigLoader<MinionDefinition> {
-    private val collectionSettings = CollectionSettingsLoader(items)
-    private val breederSettings = BreederSettingsLoader(entities, items)
-    private val feederSettings = FeederSettingsLoader(fuels)
-    private val dropLists = MinionDropListLoader(items)
-    private val slayerSettings = SlayerSettingsLoader(entities, dropLists)
+    private val particles = ParticleSettingsLoader()
+    private val levelling = LevellingLoader()
+    private val collectionSettings = CollectionSettingsLoader(lookups.items)
+    private val breederSettings = BreederSettingsLoader(lookups.entities, lookups.items)
+    private val feederSettings = FeederSettingsLoader(catalogs.fuels)
+    private val dropLists = MinionDropListLoader(lookups.items)
+    private val slayerSettings = SlayerSettingsLoader(lookups.entities, dropLists)
     private val fishingSettings = FishingSettingsLoader(dropLists)
-    private val targetBlocks = TargetBlocksLoader(blocks, blockDefinition)
-    private val placementSettings = PlacementSettingsLoader(blocks)
+    private val targetBlocks = TargetBlocksLoader(lookups.blocks, catalogs.blockDefinition)
+    private val placementSettings = PlacementSettingsLoader(lookups.blocks)
     private val baseStats = BaseStatsLoader(hardSlotCap)
-
 
     override fun load(id: String, config: Config, context: LoadContext): MinionDefinition? {
         val type = parseMinionType(config.getStringOrNull("type"))
@@ -108,58 +117,52 @@ class MinionDefinitionLoader(
 
         val placement = placementSettings.load(config, targets, type, context)
         val floorOffset = floorOffset(config.getStringOrNull("placement.floor-offset"), type, context)
-        val typeSettings = readTypeSettings(type, config, context)
-        if (typeSettings == null || !statsValid) {
+        val activities = readActivitySettings(type, config, context)
+        if (activities == null || !statsValid) {
             return null
         }
 
         return MinionDefinition(
-            id = id,
-            name = config.getFormattedString("name"),
-            targetBlocks = targets,
-            allowedUpgradeIds = allowedUpgrades,
-            type = type,
-            baseStats = baseStats.load(config, type, floorOffset),
-            spawnItem = spawnItem,
-            crafting = readCrafting(config, context),
-            equipment = readEquipment(config),
-            particles = particles.load(config.getSubsection("particles"), context),
-            placement = placement,
-            prices = sellPrices,
-            levelling = levelling,
-            holder = compileHolder(id, config, context),
-            compactorRecipes = compactorRecipes,
-            collection = if (type == MinionType.COLLECTOR) collectionSettings.load(config, context) else null,
-            slayer = typeSettings.slayer,
-            breeder = typeSettings.breeder,
-            feeder = typeSettings.feeder,
-            fishing = if (type == MinionType.FISHING) fishingSettings.load(config, context) else null,
-            bypassAntigrief = config.getBool("bypass-antigrief"),
-            limit = config.getIntOrNull("limit")?.coerceAtLeast(0),
-            model = model(config.getSubsection("model"), context)
+            identity = MinionIdentity(id = id, name = config.getFormattedString("name"), type = type),
+            work = MinionWork(
+                targetBlocks = targets,
+                baseStats = baseStats.load(config, type, floorOffset),
+                placement = placement,
+                bypassAntigrief = config.getBool("bypass-antigrief"),
+                limit = config.getIntOrNull("limit")?.coerceAtLeast(0)
+            ),
+            appearance = MinionAppearance(
+                spawnItem = spawnItem,
+                crafting = readCrafting(config, context),
+                equipment = readEquipment(config),
+                particles = particles.load(config.getSubsection("particles"), context),
+                model = model(config.getSubsection("model"), context)
+            ),
+            progression = MinionProgression(
+                allowedUpgradeIds = allowedUpgrades,
+                prices = sellPrices,
+                levelling = levelling,
+                holder = compileHolder(id, config, context),
+                compactorRecipes = compactorRecipes
+            ),
+            activities = activities
         )
     }
 
-    private fun readTypeSettings(type: MinionType, config: Config, context: LoadContext): TypeSettings? =
-        if (type == MinionType.SLAYER) {
-            slayerSettings.load(config, context)?.let { TypeSettings(slayer = it) }
-        } else if (type == MinionType.BREEDER) {
-            breederSettings.load(config, context)?.let { TypeSettings(breeder = it) }
-        } else if (type == MinionType.FEEDER) {
-            feederSettings.load(config, context)?.let { TypeSettings(feeder = it) }
-        } else {
-            TypeSettings()
+    // Null when the type has settings of its own that did not load.
+    private fun readActivitySettings(type: MinionType, config: Config, context: LoadContext): ActivitySettings? =
+        when (type) {
+            MinionType.SLAYER -> slayerSettings.load(config, context)?.let { ActivitySettings(slayer = it) }
+            MinionType.BREEDER -> breederSettings.load(config, context)?.let { ActivitySettings(breeder = it) }
+            MinionType.FEEDER -> feederSettings.load(config, context)?.let { ActivitySettings(feeder = it) }
+            MinionType.COLLECTOR -> ActivitySettings(collection = collectionSettings.load(config, context))
+            MinionType.FISHING -> ActivitySettings(fishing = fishingSettings.load(config, context))
+            MinionType.MINER, MinionType.WOODCUTTER, MinionType.FARMER -> ActivitySettings()
         }
-
-    private class TypeSettings(
-        val slayer: SlayerSettings? = null,
-        val breeder: BreederSettings? = null,
-        val feeder: FeederSettings? = null
-    )
 
     // An id that names no upgrade is dropped with a violation, as it could never be bought.
     private fun readAllowedUpgrades(config: Config, context: LoadContext): List<String> {
-        val known = upgradeIds()
+        val known = catalogs.upgradeIds()
         return config.getStrings("allowed-upgrades").filter { upgradeId ->
             upgradeId in known || context.unknown<String>(
                 param = "allowed-upgrades",
@@ -172,10 +175,10 @@ class MinionDefinitionLoader(
     // Resolves this type's `compactor-recipes:` ids; an unresolvable one is dropped, not fatal.
     private fun readCompactorRecipes(config: Config, context: LoadContext): List<CompactorRecipeDefinition> =
         config.getStrings("compactor-recipes").mapNotNull { recipeId ->
-            compactorRecipe(recipeId) ?: context.unknown(
+            catalogs.compactorRecipe(recipeId) ?: context.unknown(
                 param = "compactor-recipes",
                 value = recipeId,
-                known = compactorRecipeIds()
+                known = catalogs.compactorRecipeIds()
             )
         }
 
@@ -240,7 +243,7 @@ class MinionDefinitionLoader(
         val section = config.getSubsection("sell-prices")
         return PriceList(
             section.getKeys(false).mapNotNull { key ->
-                val item = items.lookup(key)
+                val item = lookups.items.lookup(key)
                 if (item == null) {
                     context.invalid<PriceList.Entry>(
                         param = "sell-prices",

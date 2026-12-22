@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.model
 
-import wiki.ecohub.ecominions.api.minion.MinionType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.minion.MinionType
 
 class MinionTypeTest {
 

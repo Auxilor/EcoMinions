@@ -1,18 +1,18 @@
 package wiki.ecohub.ecominions.levelling.service
 
-import wiki.ecohub.ecominions.levelling.model.LevellingSpec
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.levelling.model.LevellingSpec
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.modules.progression.curve.LevelCurve
 import wiki.ecohub.rules.condition.ConditionList
 
 class MinionXpServiceTest {
 
-    private fun typeWith(curve: LevelCurve) = MinionDefinitionFixture.build(
+    private fun typeWith(curve: LevelCurve) = MinionDefinitionFixture(
         levelling = LevellingSpec(
             enabled = true,
             curve = curve,
@@ -20,7 +20,7 @@ class MinionXpServiceTest {
             conditions = ConditionList(emptyList()),
             levelUpEffects = null
         )
-    )
+    ).build()
 
     private val laddered = typeWith(
         LevelCurve.Requirements(listOf(100.0, 200.0, 300.0), startLevel = 1, configuredMaxLevel = null)
@@ -76,7 +76,7 @@ class MinionXpServiceTest {
     @Test
     @DisplayName("a non-levelling minion banks nothing")
     fun nonLevellingMinionBanksNothing() {
-        val state = MinionState(definition = MinionDefinitionFixture.build())
+        val state = MinionState(definition = MinionDefinitionFixture().build())
 
         val result = MinionXpService.progress(state, 500.0)
 

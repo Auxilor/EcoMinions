@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.model.TargetSet
 import org.bukkit.block.Block
 import org.bukkit.block.data.Ageable
+import wiki.ecohub.ecominions.minions.model.TargetSet
 
 /**
  * Picks the next block a minion should break.

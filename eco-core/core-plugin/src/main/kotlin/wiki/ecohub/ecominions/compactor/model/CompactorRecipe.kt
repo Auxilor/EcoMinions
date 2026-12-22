@@ -3,7 +3,7 @@ package wiki.ecohub.ecominions.compactor.model
 import wiki.ecohub.rules.condition.ConditionList
 
 /** Compresses bulk drops into their block form inside minion storage. */
-class CompactorRecipe(
+data class CompactorRecipe(
     val id: String,
     /** eco item lookup string for the consumed item. */
     val inputLookup: String,

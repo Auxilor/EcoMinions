@@ -1,8 +1,5 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.api.minion.MinionType
-import wiki.ecohub.ecominions.minions.model.DEFAULT_HOLOGRAM_BACKGROUND
-import wiki.ecohub.ecominions.minions.model.OverLimitMode
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -11,6 +8,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
+import wiki.ecohub.ecominions.api.minion.MinionType
+import wiki.ecohub.ecominions.minions.model.DEFAULT_HOLOGRAM_BACKGROUND
+import wiki.ecohub.ecominions.minions.model.OverLimitMode
 
 class MinionSettingsLoaderTest {
     @Test

@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.minions.ui
 
+import org.bukkit.util.EulerAngle
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionModels
-import org.bukkit.util.EulerAngle
 
 /** Poses a minion's stand, or animates its custom model, to match what it is doing. */
 class MinionAnimator(private val models: MinionModels) {

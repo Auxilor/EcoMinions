@@ -1,5 +1,6 @@
 package wiki.ecohub.ecominions.upgrades.service
 
+import org.bukkit.entity.Player
 import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
 import wiki.ecohub.ecominions.api.upgrade.PurchaseResult
 import wiki.ecohub.ecominions.api.upgrade.Upgrade as ApiUpgrade
@@ -9,7 +10,6 @@ import wiki.ecohub.ecominions.minions.service.MinionResolver
 import wiki.ecohub.ecominions.minions.service.MinionUpgradeService
 import wiki.ecohub.ecominions.upgrades.model.Upgrade
 import wiki.ecohub.ecominions.upgrades.model.UpgradeTier
-import org.bukkit.entity.Player
 
 /** The public upgrades API, over the upgrade registry and the purchase flow. */
 class UpgradesApiService(

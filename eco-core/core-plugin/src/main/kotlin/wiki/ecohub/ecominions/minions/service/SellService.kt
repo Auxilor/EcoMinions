@@ -1,14 +1,14 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.event.MinionSellEvent
-import wiki.ecohub.ecominions.core.event.EventDispatcher
-import wiki.ecohub.ecominions.minions.integration.shop.ShopIntegrationService
-import java.math.BigDecimal
-import java.util.UUID
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.api.event.MinionSellEvent
+import wiki.ecohub.ecominions.core.event.EventDispatcher
+import wiki.ecohub.ecominions.minions.integration.shop.ShopIntegrationService
 import wiki.ecohub.provider.economy.ExternalEconomyService
+import java.math.BigDecimal
+import java.util.UUID
 
 /**
  * Sells a minion's storage to its owner.
@@ -75,7 +75,9 @@ class SellService(
         var shopPaid = 0.0
         for ((slot, quote) in sales) {
             when (quote) {
-                is SellPricingService.Quote.Configured -> minion.storage.setItem(slot, null)
+                is SellPricingService.Quote.Configured -> {
+                    minion.storage.setItem(slot, null)
+                }
 
                 is SellPricingService.Quote.Shop -> {
                     val paid = minion.storage.getItem(slot)

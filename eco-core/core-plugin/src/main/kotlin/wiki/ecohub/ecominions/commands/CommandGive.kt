@@ -1,12 +1,12 @@
 package wiki.ecohub.ecominions.commands
 
+import org.bukkit.Bukkit
+import org.bukkit.command.CommandSender
+import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.ecominions.core.placeholders.TemplateContext
 import wiki.ecohub.ecominions.core.text.Messages
 import wiki.ecohub.ecominions.minions.service.MinionItemService
 import wiki.ecohub.ecominions.minions.service.MinionService
-import org.bukkit.Bukkit
-import org.bukkit.command.CommandSender
-import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.runOwned
 
 private const val USAGE = "&cUsage: /minions give <player> <type>"
@@ -28,11 +28,11 @@ internal fun CommandBuilder<CommandSender>.giveCommand(
         }
 
         val target = Bukkit.getPlayer(args[0]) ?: reject {
-            it.sendMessage(messages.line("messages.no-such-player", TemplateContext.of("name" to args[0])))
+            it.sendMessage(messages.line("messages.no-such-player", TemplateContext.from("name" to args[0])))
         }
 
-        val type = minions.getType(args[1].lowercase()) ?: reject {
-            it.sendMessage(messages.line("messages.no-such-type", TemplateContext.of("id" to args[1])))
+        val type = minions.types.find(args[1].lowercase()) ?: reject {
+            it.sendMessage(messages.line("messages.no-such-type", TemplateContext.from("id" to args[1])))
         }
 
         target.runOwned(plugin) {
@@ -40,7 +40,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand(
                 sender.sendMessage(
                     messages.line(
                         "messages.give-success",
-                        TemplateContext.of(
+                        TemplateContext.from(
                             "player" to target.name,
                             "type" to type.name
                         )
@@ -53,7 +53,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand(
     completes {
         when (args.size) {
             1 -> playerNames()
-            2 -> minions.types().map { it.id }
+            2 -> minions.types.all().map { it.id }
             else -> emptyList()
         }
     }

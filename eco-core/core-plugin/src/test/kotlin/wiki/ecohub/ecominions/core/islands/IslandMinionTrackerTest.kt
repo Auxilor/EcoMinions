@@ -1,5 +1,13 @@
 package wiki.ecohub.ecominions.core.islands
 
+import io.mockk.every
+import io.mockk.mockk
+import org.bukkit.Location
+import org.bukkit.entity.ArmorStand
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.island.IslandProvider
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.MinionState
@@ -9,15 +17,7 @@ import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionService
 import wiki.ecohub.ecominions.testsupport.FakeIsland
 import wiki.ecohub.ecominions.testsupport.FakeIslandProvider
-import io.mockk.every
-import io.mockk.mockk
 import java.util.UUID
-import org.bukkit.Location
-import org.bukkit.entity.ArmorStand
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
 
 class IslandMinionTrackerTest {
     private var minionEntries = emptyList<String>()
@@ -31,7 +31,7 @@ class IslandMinionTrackerTest {
     private val minion = standMinion()
 
     private fun standMinion(): Minion {
-        val definition = MinionDefinitionFixture.build()
+        val definition = MinionDefinitionFixture().build()
         val stats = MinionStats(definition.baseStats, level = 1)
         val stand = mockk<ArmorStand>(relaxed = true)
         every { stand.location } returns standLocation
@@ -56,10 +56,8 @@ class IslandMinionTrackerTest {
         registry.register(claimed())
         val service = MinionService(
             mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
-            mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
             mockk(relaxed = true),
-            onRegister = tracker::register,
-            onRetire = tracker::retire
+            MinionService.Hooks(onRegister = tracker::register, onRetire = tracker::retire)
         )
 
         service.register(minion)

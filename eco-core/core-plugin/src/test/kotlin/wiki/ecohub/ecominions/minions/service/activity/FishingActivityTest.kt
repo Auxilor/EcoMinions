@@ -1,5 +1,15 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import org.bukkit.Material
+import org.bukkit.block.Block
+import org.bukkit.inventory.ItemStack
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
@@ -17,19 +27,9 @@ import wiki.ecohub.ecominions.minions.service.ExperienceSink
 import wiki.ecohub.ecominions.minions.service.FishingLootRoller
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.testsupport.FakeWorld
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
+import wiki.ecohub.rules.trigger.DropResult
 import java.util.UUID
 import kotlin.random.Random
-import org.bukkit.Material
-import org.bukkit.block.Block
-import org.bukkit.inventory.ItemStack
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
-import wiki.ecohub.rules.trigger.DropResult
 
 class FishingActivityTest {
 
@@ -53,12 +53,12 @@ class FishingActivityTest {
     private fun minion(minWater: Int = 1, selfSeed: Boolean = false) = Minion(
         state = MinionState(
             uuid = UUID.randomUUID(),
-            definition = MinionDefinitionFixture.build(
+            definition = MinionDefinitionFixture(
                 type = MinionType.FISHING,
                 baseStats = baseStats,
                 placement = PlacementSettings.NONE.copy(selfSeed = selfSeed),
                 fishing = FishingSettings(minWater, MinionDropList.EMPTY)
-            )
+            ).build()
         ),
         entity = world.stand(),
         storage = MinionStorage(3) { a, b -> a.type == b.type },
@@ -66,7 +66,7 @@ class FishingActivityTest {
     )
 
     private fun dispatch(minion: Minion) = mockk<MinionTriggerDispatch>(relaxed = true) {
-        every { drops(minion, any(), any(), any(), any(), any(), any(), any()) } answers {
+        every { drops(minion, any(), any(), any(), any()) } answers {
             MinionDrops(thirdArg<List<ItemStack>>().map { stack -> DropResult(stack, 0) }, 0)
         }
         every { storeAndDispatchCollect(minion, any()) } answers { minion.storage.store(secondArg()) }
@@ -78,13 +78,9 @@ class FishingActivityTest {
         canWork: (Minion, Block) -> Boolean = { _, _ -> true }
     ) = FishingActivity(
         roller = roller,
-        dispatch = dispatch(minion),
-        events = events,
-        experience = sink,
+        services = ActivityServices(dispatch(minion), events, sink) { true },
         ownerOf = { null },
-        listening = { true },
-        isWaterSource = { it.type == Material.WATER },
-        splash = {},
+        pool = WaterAccess(isSource = { it.type == Material.WATER }, splash = {}),
         random = Random(1),
         canWork = canWork
     )

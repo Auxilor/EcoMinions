@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.core.config.IntRanges
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.core.world.ItemLookup
 import wiki.ecohub.ecominions.minions.model.MinionDropList
-import wiki.ecohub.config.Config
 
 /** Parses a `drops:` list once at load. A bad entry is reported and skipped, never fatal. */
 class MinionDropListLoader(

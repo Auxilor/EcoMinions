@@ -1,15 +1,15 @@
 package wiki.ecohub.ecominions.libreforge
 
-import wiki.ecohub.ecominions.minions.service.Minion
 import io.mockk.every
 import io.mockk.mockk
-import java.util.UUID
 import org.bukkit.Location
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.rules.holder.get
+import java.util.UUID
 
 class MinionDispatcherTest {
 

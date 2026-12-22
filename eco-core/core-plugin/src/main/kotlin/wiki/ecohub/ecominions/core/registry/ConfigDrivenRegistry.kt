@@ -1,12 +1,12 @@
 package wiki.ecohub.ecominions.core.registry
 
-import wiki.ecohub.ecominions.core.error.LoadContext
-import wiki.ecohub.ecominions.core.error.LoadReport
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ViolationContext
 import wiki.ecohub.config.category.RegistrableCategory
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.registry.KRegistrable
+import wiki.ecohub.ecominions.core.error.LoadContext
+import wiki.ecohub.ecominions.core.error.LoadReport
 
 /**
  * A folder of config files loaded into model objects.

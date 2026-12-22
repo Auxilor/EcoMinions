@@ -1,6 +1,5 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.minions.service.MinionService
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 import org.bukkit.entity.ArmorStand
@@ -11,6 +10,7 @@ import org.bukkit.event.block.BlockPistonEvent
 import org.bukkit.event.block.BlockPistonExtendEvent
 import org.bukkit.event.block.BlockPistonRetractEvent
 import org.bukkit.util.BoundingBox
+import wiki.ecohub.ecominions.minions.service.MinionService
 
 /**
  * Stops pistons shoving minions off their spot.
@@ -49,7 +49,7 @@ class MinionPistonListener(
             val box = BoundingBox.of(block.getRelative(direction.oppositeFace))
                 .union(BoundingBox.of(block.getRelative(direction)))
             box.expand(BlockFace.UP.direction, 1.0)
-            world.getNearbyEntities(box) { it is ArmorStand && minions.getByEntity(it) != null }.isNotEmpty()
+            world.getNearbyEntities(box) { it is ArmorStand && minions.live.getByEntity(it) != null }.isNotEmpty()
         }
     }
 }

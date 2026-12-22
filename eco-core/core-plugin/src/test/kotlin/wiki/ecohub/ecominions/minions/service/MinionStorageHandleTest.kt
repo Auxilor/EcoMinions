@@ -1,6 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.model.MinionStorage
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -10,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.model.MinionStorage
 
 class MinionStorageHandleTest {
 

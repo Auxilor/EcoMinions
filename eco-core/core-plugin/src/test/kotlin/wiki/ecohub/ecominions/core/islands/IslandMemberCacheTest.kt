@@ -1,14 +1,14 @@
 package wiki.ecohub.ecominions.core.islands
 
-import wiki.ecohub.ecominions.api.island.MinionIsland
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.island.MinionIsland
+import java.util.UUID
 
 class IslandMemberCacheTest {
     private val ownerId: UUID = UUID.randomUUID()

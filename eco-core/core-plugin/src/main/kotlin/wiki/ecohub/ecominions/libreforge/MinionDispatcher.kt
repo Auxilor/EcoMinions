@@ -1,7 +1,7 @@
 package wiki.ecohub.ecominions.libreforge
 
-import wiki.ecohub.ecominions.minions.service.Minion
 import org.bukkit.Location
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.rules.holder.Dispatcher
 import java.util.UUID
 

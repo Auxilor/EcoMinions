@@ -1,6 +1,7 @@
 package wiki.ecohub.ecominions.minions.model
 
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.core.items.takeFromSlots
 
 /**
  * A minion's storage: a fixed number of stack slots it owns outright.
@@ -55,42 +56,9 @@ class MinionStorage(
      *         mutated: the remainder is a separate stack.
      */
     fun add(item: ItemStack): ItemStack? {
-        var remaining = item.amount
-        val limit = item.type.maxStackSize
-
-        for (index in slots.indices) {
-            if (remaining <= 0) {
-                break
-            }
-            val existing = slots[index] ?: continue
-            if (existing.amount >= limit || !similar(existing, item)) {
-                continue
-            }
-            val moved = minOf(a = limit - existing.amount, b = remaining)
-            existing.amount += moved
-            remaining -= moved
-        }
-
-        for (index in slots.indices) {
-            if (remaining <= 0) {
-                break
-            }
-            if (slots[index] != null) {
-                continue
-            }
-            val placed = item.clone()
-            placed.amount = minOf(a = limit, b = remaining)
-            remaining -= placed.amount
-            setItem(index, placed)
-        }
-
-        if (remaining <= 0) {
-            return null
-        }
-
-        val leftover = item.clone()
-        leftover.amount = remaining
-        return leftover
+        val unmerged = mergeInto(item, similar)
+        val remaining = fillEmptySlots(item, unmerged)
+        return if (remaining > 0) item.clone().apply { amount = remaining } else null
     }
 
     /**
@@ -122,24 +90,14 @@ class MinionStorage(
      * @return How many items were removed.
      */
     fun remove(item: ItemStack): Int {
-        var remaining = item.amount
-        for (index in slots.indices.reversed()) {
-            if (remaining <= 0) {
-                break
-            }
-            val existing = slots[index] ?: continue
-            if (!similar(existing, item)) {
-                continue
-            }
-            val moved = minOf(a = existing.amount, b = remaining)
-            remaining -= moved
-            if (moved >= existing.amount) {
-                setItem(index, null)
+        val matching = occupiedSlots(slots.indices.reversed()).filter { (_, stack) -> similar(stack, item) }
+        return takeFromSlots(matching, item.amount) { slot, stack, left ->
+            if (left > 0) {
+                stack.amount = left
             } else {
-                existing.amount -= moved
+                setItem(slot, null)
             }
         }
-        return item.amount - remaining
     }
 
     fun clear() {
@@ -180,4 +138,37 @@ class MinionStorage(
 
         return contents.drop(target)
     }
+}
+
+/** The slots of [order] that hold an item, read as they are reached. */
+internal fun MinionStorage.occupiedSlots(order: Iterable<Int> = 0 until size): Sequence<IndexedValue<ItemStack>> =
+    order.asSequence().mapNotNull { slot -> getItem(slot)?.let { IndexedValue(slot, it) } }
+
+// Tops up partial stacks of [item]. Returns how many of its items are left over.
+private fun MinionStorage.mergeInto(item: ItemStack, similar: (ItemStack, ItemStack) -> Boolean): Int {
+    val limit = item.type.maxStackSize
+    var remaining = item.amount
+    occupiedSlots()
+        .takeWhile { remaining > 0 }
+        .filter { (_, existing) -> existing.amount < limit && similar(existing, item) }
+        .forEach { (_, existing) ->
+            val moved = minOf(a = limit - existing.amount, b = remaining)
+            existing.amount += moved
+            remaining -= moved
+        }
+    return remaining
+}
+
+// Puts up to [amount] of [item] into empty slots. Returns how many did not fit.
+private fun MinionStorage.fillEmptySlots(item: ItemStack, amount: Int): Int {
+    val limit = item.type.maxStackSize
+    var remaining = amount
+    val emptySlots = (0 until size).asSequence().filter { getItem(it) == null }
+    for (slot in emptySlots.takeWhile { remaining > 0 }) {
+        val placed = item.clone()
+        placed.amount = minOf(a = limit, b = remaining)
+        remaining -= placed.amount
+        setItem(slot, placed)
+    }
+    return remaining
 }

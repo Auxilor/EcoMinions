@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionExperienceClaimEvent
 import wiki.ecohub.ecominions.api.event.MinionExtractEvent
 import wiki.ecohub.ecominions.core.event.EventDispatcher
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
 
 /**
  * Moves a minion's storage, or one stack of it, into a player's inventory, or

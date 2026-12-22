@@ -1,14 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.event.MinionUpgradeEvent
-import wiki.ecohub.ecominions.api.event.MinionUpgradeToggleEvent
-import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.upgrades.model.TierCost
-import wiki.ecohub.ecominions.upgrades.model.Upgrade
-import wiki.ecohub.ecominions.upgrades.model.UpgradeTier
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
@@ -21,11 +12,20 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.event.MinionUpgradeEvent
+import wiki.ecohub.ecominions.api.event.MinionUpgradeToggleEvent
+import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
+import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.upgrades.model.TierCost
+import wiki.ecohub.ecominions.upgrades.model.Upgrade
+import wiki.ecohub.ecominions.upgrades.model.UpgradeTier
 import wiki.ecohub.rules.condition.ConditionList
 
 class MinionUpgradeServiceTest {
 
-    private val type = MinionDefinitionFixture.build(allowedUpgradeIds = listOf("speed"))
+    private val type = MinionDefinitionFixture(allowedUpgradeIds = listOf("speed")).build()
 
     private fun tier(level: Int = 1, buyConditions: ConditionList = ConditionList(emptyList())) = UpgradeTier(
         level = level,
@@ -62,7 +62,7 @@ class MinionUpgradeServiceTest {
     @DisplayName("an upgrade not on the minion's allow-list is rejected")
     fun upgradeNotMinionAllowList() {
         val (service, minionService) = service()
-        val state = MinionState(definition = MinionDefinitionFixture.build(allowedUpgradeIds = emptyList()))
+        val state = MinionState(definition = MinionDefinitionFixture(allowedUpgradeIds = emptyList()).build())
 
         val result = service.purchase(player, minion(state), speed, speed.tier(1)!!, affordableCost)
 

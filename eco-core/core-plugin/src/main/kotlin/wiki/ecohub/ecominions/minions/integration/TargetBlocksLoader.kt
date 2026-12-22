@@ -1,12 +1,12 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import org.bukkit.Material
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.core.world.BlockLookup
 import wiki.ecohub.ecominions.minions.model.MinionBlock
 import wiki.ecohub.ecominions.minions.model.TargetSet
-import org.bukkit.Material
-import wiki.ecohub.config.Config
 
 /** Reads a minion's `target-blocks`, resolved against the `blocks/` catalog. */
 class TargetBlocksLoader(

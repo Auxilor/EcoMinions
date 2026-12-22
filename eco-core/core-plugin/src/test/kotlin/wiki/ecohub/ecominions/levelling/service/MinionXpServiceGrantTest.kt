@@ -1,11 +1,5 @@
 package wiki.ecohub.ecominions.levelling.service
 
-import wiki.ecohub.ecominions.api.event.MinionXpGainEvent
-import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
-import wiki.ecohub.ecominions.levelling.model.LevellingSpec
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.minions.service.Minion
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.event.EventPriority
@@ -20,12 +14,18 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.event.MinionXpGainEvent
+import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
+import wiki.ecohub.ecominions.levelling.model.LevellingSpec
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.modules.progression.curve.LevelCurve
 import wiki.ecohub.rules.condition.ConditionList
 
 class MinionXpServiceGrantTest {
 
-    private val laddered = MinionDefinitionFixture.build(
+    private val laddered = MinionDefinitionFixture(
         levelling = LevellingSpec(
             enabled = true,
             curve = LevelCurve.Requirements(listOf(100.0, 200.0, 300.0), startLevel = 1, configuredMaxLevel = null),
@@ -33,7 +33,7 @@ class MinionXpServiceGrantTest {
             conditions = ConditionList(emptyList()),
             levelUpEffects = null
         )
-    )
+    ).build()
 
     private var state = MinionState(definition = laddered)
     private val minion = mockk<Minion>(relaxed = true) {
@@ -84,7 +84,7 @@ class MinionXpServiceGrantTest {
     @Test
     @DisplayName("a type that cannot level fires nothing")
     fun typeCannotLevelFiresNothing() {
-        state = MinionState(definition = MinionDefinitionFixture.build())
+        state = MinionState(definition = MinionDefinitionFixture().build())
         val events = RecordingEventDispatcher()
 
         assertFalse(service(events).grant(minion, 40.0))

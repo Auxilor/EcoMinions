@@ -7,10 +7,11 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.modules.menus.menu.Menu
+import java.util.concurrent.CopyOnWriteArrayList
 
 class MenuViewersTest {
 
-    private val refreshed = mutableListOf<Pair<Menu, Player>>()
+    private val refreshed = CopyOnWriteArrayList<Pair<Menu, Player>>()
     private val viewers = MenuViewers { menu, player -> refreshed += menu to player }
 
     private fun player(online: Boolean = true): Player =

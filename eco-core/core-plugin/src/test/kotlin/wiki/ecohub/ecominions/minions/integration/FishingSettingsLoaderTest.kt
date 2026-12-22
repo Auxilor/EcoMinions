@@ -1,8 +1,5 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.core.error.LoadContext
-import wiki.ecohub.ecominions.core.error.LoadReport
-import wiki.ecohub.ecominions.testsupport.FakeItemLookup
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -13,6 +10,9 @@ import org.junit.jupiter.api.Test
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ConfigViolation
 import wiki.ecohub.config.ViolationContext
+import wiki.ecohub.ecominions.core.error.LoadContext
+import wiki.ecohub.ecominions.core.error.LoadReport
+import wiki.ecohub.ecominions.testsupport.FakeItemLookup
 
 class FishingSettingsLoaderTest {
     private val loader = FishingSettingsLoader(MinionDropListLoader(FakeItemLookup()))

@@ -1,33 +1,21 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
-import wiki.ecohub.ecominions.api.event.MinionKillEvent
-import wiki.ecohub.ecominions.api.minion.MinionType
-import wiki.ecohub.ecominions.core.event.EventDispatcher
-import wiki.ecohub.ecominions.core.world.isSolidBlock
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.ownerPlayer
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionKillMob
-import wiki.ecohub.ecominions.minions.model.KillRecord
-import wiki.ecohub.ecominions.minions.model.KillSample
-import wiki.ecohub.ecominions.minions.model.SlayerSettings
-import wiki.ecohub.ecominions.minions.service.ExperienceSink
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.MinionWorkArea
-import wiki.ecohub.ecominions.minions.service.WorkAreaEntities
-import org.bukkit.Location
-import org.bukkit.NamespacedKey
-import org.bukkit.block.Block
 import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
 import org.bukkit.entity.Tameable
-import org.bukkit.event.HandlerList
 import org.bukkit.event.entity.EntityDeathEvent
-import org.bukkit.persistence.PersistentDataType
 import wiki.ecohub.core.platform.Platform
-import wiki.ecohub.game.entity.lookup.TestableEntity
+import wiki.ecohub.ecominions.api.event.MinionKillEvent
+import wiki.ecohub.ecominions.libreforge.DropSource
+import wiki.ecohub.ecominions.libreforge.ownerPlayer
+import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionKillMob
+import wiki.ecohub.ecominions.minions.model.KillRecord
+import wiki.ecohub.ecominions.minions.model.KillSample
+import wiki.ecohub.ecominions.minions.model.SlayerSettings
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.rules.trigger.DropCause
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -40,19 +28,13 @@ import kotlin.random.Random
  * `EntityDeathByEntityEvent`, so libreforge does not add mob loot a second time.
  */
 class SlayerActivity(
-    private val entities: WorkAreaEntities,
-    private val spawner: (TestableEntity, Location) -> LivingEntity?,
-    private val dispatch: MinionTriggerDispatch,
-    private val events: EventDispatcher,
-    private val experience: ExperienceSink,
-    private val spawnedByKey: NamespacedKey,
+    val mobs: SlayerMobs,
+    private val services: ActivityServices,
     private val ownerOf: (Minion) -> Player? = { it.ownerPlayer() },
-    private val listening: (HandlerList) -> Boolean = { it.registeredListeners.isNotEmpty() },
     private val rewardOf: (LivingEntity) -> Int = { entity ->
         if (Platform.current.isPaper) (entity as? Mob)?.possibleExperienceReward ?: 0 else 0
     },
-    private val random: Random = Random.Default,
-    private val canWork: (Minion, Block) -> Boolean = { _, _ -> true }
+    private val random: Random = Random.Default
 ) : MinionActivity {
 
     private val pendingDeaths: MutableMap<UUID, Minion> = ConcurrentHashMap()
@@ -95,7 +77,7 @@ class SlayerActivity(
 
     private fun replenish(minion: Minion, settings: SlayerSettings): ActivityResult = when {
         !minion.state.definition.placement.selfSeed -> ActivityResult.BLOCKED
-        minion.mining.spawnedMobs.size < maxMobs(minion, settings) && spawn(minion, settings) -> ActivityResult.SEEDED
+        mobs.hasRoom(minion, settings) && mobs.spawn(minion, settings) -> ActivityResult.SEEDED
         else -> ActivityResult.BUSY
     }
 
@@ -129,60 +111,32 @@ class SlayerActivity(
         )
         event.drops.clear()
         event.droppedExp = 0
-        if (listening(MinionKillEvent.getHandlerList()) && !events.dispatch(kill)) {
+        if (services.isListening(MinionKillEvent.getHandlerList()) && !services.events.dispatch(kill)) {
             return
         }
 
-        val result = dispatch.drops(
+        val result = services.dispatch.drops(
             minion = minion,
             trigger = TriggerMinionKillMob,
             drops = kill.drops,
-            block = null,
-            location = entity.location,
-            cause = DropCause.ENTITY,
-            entity = entity
+            source = DropSource(cause = DropCause.ENTITY, location = entity.location, entity = entity)
         )
-        dispatch.storeAndDispatchCollect(minion, result.results.map { (item, _) -> item })
-        experience.add(minion, kill.experience + result.results.sumOf { it.xp } + result.contributedExperience)
+        services.dispatch.storeAndDispatchCollect(minion, result.results.map { (item, _) -> item })
+        services.experience.add(minion, kill.experience + result.results.sumOf { it.xp } + result.contributedExperience)
         minion.state = minion.state.withKillSample(
             KillSample.append(minion.state.killSample, KillRecord(kill.drops.map { it.clone() }, kill.experience))
         )
     }
 
-    /** Rebuilds [minion]'s live count from the tagged mobs in its box. */
-    fun recount(minion: Minion) {
-        if (minion.state.definition.type != MinionType.SLAYER) {
-            return
-        }
-        val own = minion.uuid.toString()
-        minion.mining.spawnedMobs.clear()
-        minion.mining.spawnedMobs += entities.find(minion, LivingEntity::class.java)
-            .filter { it.persistentDataContainer.get(spawnedByKey, PersistentDataType.STRING) == own }
-            .map { it.uniqueId }
-    }
-
     /** Drops a tagged mob that died or left the world some other way, so its slayer spawns again. */
     fun forget(entity: Entity, minionOf: (UUID) -> Minion?) {
-        if (entity.uniqueId in pendingDeaths) {
-            return
+        if (entity.uniqueId !in pendingDeaths) {
+            mobs.forget(entity, minionOf)
         }
-        spawnerOf(entity, minionOf)?.run { mining.spawnedMobs.remove(entity.uniqueId) }
     }
-
-    /** Counts a tagged mob that came back into the world with its chunk. */
-    fun track(entity: Entity, minionOf: (UUID) -> Minion?) {
-        spawnerOf(entity, minionOf)?.run { mining.spawnedMobs.add(entity.uniqueId) }
-    }
-
-    fun isSpawned(entity: Entity): Boolean = entity.persistentDataContainer.has(spawnedByKey)
-
-    private fun spawnerOf(entity: Entity, minionOf: (UUID) -> Minion?): Minion? =
-        entity.persistentDataContainer.get(spawnedByKey, PersistentDataType.STRING)
-            ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-            ?.let(minionOf)
 
     private fun targets(minion: Minion, settings: SlayerSettings): List<LivingEntity> =
-        entities.find(minion, LivingEntity::class.java).filter { isTarget(minion, it, settings) }
+        mobs.nearby(minion).filter { isTarget(minion, it, settings) }
 
     private fun isTarget(minion: Minion, entity: LivingEntity, settings: SlayerSettings): Boolean {
         return entity.isValid &&
@@ -191,43 +145,12 @@ class SlayerActivity(
             entity !is Player &&
             entity !is ArmorStand &&
             !entity.isOwnedPet() &&
-            !isClaimedElsewhere(minion, entity) &&
+            !mobs.isClaimedElsewhere(minion, entity) &&
             settings.targets.any { it.matches(entity) } &&
-            canWork(minion, entity.location.block)
-    }
-
-    // A mob another minion spawned, or a named mob no minion spawned.
-    private fun isClaimedElsewhere(minion: Minion, entity: LivingEntity): Boolean {
-        val spawnedBy = entity.persistentDataContainer.get(spawnedByKey, PersistentDataType.STRING)
-        return if (spawnedBy == null) entity.customName != null else spawnedBy != minion.uuid.toString()
+            mobs.isReachable(minion, entity)
     }
 
     private fun LivingEntity.isOwnedPet(): Boolean = this is Tameable && owner != null
-
-    private fun maxMobs(minion: Minion, settings: SlayerSettings): Int =
-        minion.state.definition.baseStats
-            .evaluate(settings.maxMobs, minion.level)
-            .coerceAtLeast(1)
-
-    private fun spawn(minion: Minion, settings: SlayerSettings): Boolean {
-        val spot = MinionWorkArea.blocks(minion)
-            .filter { isOpenSpot(it) && canWork(minion, it) }
-            .randomOrNull(random)
-        val mob = spot?.let { spawner(settings.targets.random(random), it.location.add(0.5, 0.0, 0.5)) }
-        if (mob != null) {
-            mob.setAI(false)
-            mob.isPersistent = true
-            mob.removeWhenFarAway = false
-            mob.persistentDataContainer.set(spawnedByKey, PersistentDataType.STRING, minion.uuid.toString())
-            minion.mining.spawnedMobs += mob.uniqueId
-        }
-        return mob != null
-    }
-
-    private fun isOpenSpot(block: Block): Boolean =
-        block.isPassable &&
-            block.world.getBlockAt(block.x, block.y + 1, block.z).isPassable &&
-            block.world.getBlockAt(block.x, block.y - 1, block.z).isSolidBlock
 
     private companion object {
         const val NO_MOBS = "no-mobs"

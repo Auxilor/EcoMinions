@@ -2,6 +2,7 @@ package wiki.ecohub.ecominions.core.lifecycle
 
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.scheduler.EcoTask
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Owns every repeating task in the plugin. Reload semantics live here and
@@ -11,7 +12,7 @@ class LifecycleManager(
     private val plugin: EcoPlugin,
     private val tickables: List<Tickable>
 ) {
-    private val tasks = mutableListOf<EcoTask>()
+    private val tasks = CopyOnWriteArrayList<EcoTask>()
 
     fun start() {
         for (tickable in tickables) {

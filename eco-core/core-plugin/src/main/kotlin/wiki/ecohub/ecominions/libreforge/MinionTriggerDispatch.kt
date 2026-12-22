@@ -1,14 +1,14 @@
 package wiki.ecohub.ecominions.libreforge
 
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionCollect
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionFuelStart
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionUpgrade
-import wiki.ecohub.ecominions.minions.service.Minion
 import org.bukkit.Location
 import org.bukkit.block.Block
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionCollect
+import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionFuelStart
+import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionUpgrade
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.game.drop.DropContribution
 import wiki.ecohub.game.drop.LibreforgeDrops
 import wiki.ecohub.rules.trigger.DispatchedTrigger
@@ -18,6 +18,14 @@ import wiki.ecohub.rules.trigger.DropResult
 import wiki.ecohub.rules.trigger.EditableDropEvent
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
+
+/** Where a set of drops came from. */
+data class DropSource(
+    val cause: DropCause,
+    val location: Location,
+    val block: Block? = null,
+    val entity: Entity? = null
+)
 
 /** What a drop dispatch left, plus the XP libreforge contributors added. */
 data class MinionDrops(val results: List<DropResult>, val contributedExperience: Int)
@@ -53,22 +61,19 @@ class MinionTriggerDispatch(
         minion: Minion,
         trigger: Trigger,
         drops: List<ItemStack>,
-        block: Block?,
-        location: Location,
-        cause: DropCause,
-        value: Double = 1.0,
-        entity: Entity? = null
+        source: DropSource,
+        value: Double = 1.0
     ): MinionDrops {
         val player = minion.ownerPlayer()
-        val context = DropContext(player = player, block = block, entity = entity)
-        val contributed = contribute(cause, context, location)
+        val context = DropContext(player = player, block = source.block, entity = source.entity)
+        val contributed = contribute(source.cause, context, source.location)
         val initial = drops + contributed.items
 
         val event = EditableDropEvent(
             initialDrops = initial,
-            cause = cause,
+            cause = source.cause,
             context = context,
-            dropLocation = location
+            dropLocation = source.location
         ).apply { duplicationSafe = true }
 
         dispatch(
@@ -77,10 +82,10 @@ class MinionTriggerDispatch(
             TriggerData(
                 dispatcher = minion.toDispatcher(),
                 player = player,
-                victim = entity as? LivingEntity,
-                block = block,
+                victim = source.entity as? LivingEntity,
+                block = source.block,
                 event = event,
-                location = location,
+                location = source.location,
                 item = initial.firstOrNull(),
                 value = value
             )

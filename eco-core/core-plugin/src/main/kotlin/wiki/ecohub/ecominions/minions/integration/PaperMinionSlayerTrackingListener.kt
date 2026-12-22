@@ -2,11 +2,11 @@ package wiki.ecohub.ecominions.minions.integration
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent
-import wiki.ecohub.ecominions.minions.service.MinionService
-import wiki.ecohub.ecominions.minions.service.activity.SlayerActivity
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import wiki.ecohub.core.plugin.startup.Prerequisite
+import wiki.ecohub.ecominions.minions.service.MinionService
+import wiki.ecohub.ecominions.minions.service.activity.SlayerActivity
 
 /**
  * Keeps slayer mob counts in step as mobs enter and leave the world, on Paper and forks. Kept apart
@@ -20,12 +20,12 @@ class PaperMinionSlayerTrackingListener(
 
     @EventHandler
     fun onRemove(event: EntityRemoveFromWorldEvent) {
-        slayer.forget(event.entity, minions::getByUuid)
+        slayer.forget(event.entity, minions.live::getByUuid)
     }
 
     @EventHandler
     fun onAdd(event: EntityAddToWorldEvent) {
-        slayer.track(event.entity, minions::getByUuid)
+        slayer.mobs.track(event.entity, minions.live::getByUuid)
     }
 
     companion object {

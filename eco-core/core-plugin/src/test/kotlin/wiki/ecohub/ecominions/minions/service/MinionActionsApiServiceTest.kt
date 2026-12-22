@@ -1,6 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.levelling.service.MinionXpService
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.OfflinePlayer
@@ -8,13 +7,14 @@ import org.bukkit.entity.Player
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.levelling.service.MinionXpService
 import java.util.UUID
 
 class MinionActionsApiServiceTest {
 
     private val minion = mockk<Minion>(relaxed = true) { every { uuid } returns UUID.randomUUID() }
     private val player = mockk<Player>()
-    private val minions = mockk<MinionService> { every { getByUuid(minion.uuid) } returns minion }
+    private val minions = mockk<MinionService> { every { live.getByUuid(minion.uuid) } returns minion }
     private val xp = mockk<MinionXpService> {
         every { grant(minion, 5.0) } returns true
         every { setLevel(minion, 3) } returns true

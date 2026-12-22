@@ -1,14 +1,14 @@
 package wiki.ecohub.ecominions.minions.integration.shop
 
+import org.bukkit.Bukkit
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.minions.model.MinionSettings
 import wiki.ecohub.ecoshop.api.EcoShopApi
 import wiki.ecohub.ecoshop.api.sell.SaleRequest
 import wiki.ecohub.ecoshop.api.sell.SaleStacks
 import wiki.ecohub.ecoshop.api.sell.SellSource
-import org.bukkit.Bukkit
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
 
 /**
  * The only place EcoShop is called from.

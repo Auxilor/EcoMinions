@@ -1,5 +1,9 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.Location
+import org.bukkit.entity.ArmorStand
+import org.bukkit.inventory.ItemStack
+import org.bukkit.persistence.PersistentDataContainer
 import wiki.ecohub.ecominions.core.persistence.InventoryCodec
 import wiki.ecohub.ecominions.core.persistence.KillSampleCodec
 import wiki.ecohub.ecominions.core.persistence.MinionDataKeys
@@ -7,10 +11,6 @@ import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.model.StoredFuel
 import wiki.ecohub.ecominions.minions.model.UpgradeCodec
-import org.bukkit.Location
-import org.bukkit.entity.ArmorStand
-import org.bukkit.inventory.ItemStack
-import org.bukkit.persistence.PersistentDataContainer
 import java.util.UUID
 
 /**
@@ -22,7 +22,7 @@ class MinionStateRepository(
     private val typeById: (String) -> MinionDefinition?
 ) {
     fun isMinion(container: PersistentDataContainer): Boolean =
-        container.get(keys.isMinion, MinionDataKeys.BYTE) == MARKER
+        container.get(keys.minionMarker, MinionDataKeys.BYTE) == MARKER
 
     fun read(container: PersistentDataContainer): MinionState? {
         val typeId = if (isMinion(container)) container.get(keys.type, MinionDataKeys.STRING) else null
@@ -41,7 +41,7 @@ class MinionStateRepository(
             uuid = container.get(keys.minionUuid, MinionDataKeys.STRING)?.toUuidOrNull(),
             shutdownTimestamp = container.get(keys.shutdownTimestamp, MinionDataKeys.LONG),
             limitedSince = container.get(keys.limitedSince, MinionDataKeys.LONG),
-            fuel = readStoredFuel(container),
+            fuel = container.readFuel(keys),
             storedExperience = container.get(keys.storedExperience, MinionDataKeys.INT) ?: 0,
             killSample = container.get(keys.killSample, MinionDataKeys.BYTES)
                 ?.let { runCatching { KillSampleCodec.decode(it) }.getOrNull() }
@@ -52,7 +52,7 @@ class MinionStateRepository(
 
     /** Writes everything an item needs to rebuild a minion when placed. */
     fun write(container: PersistentDataContainer, state: MinionState) {
-        container.set(keys.isMinion, MinionDataKeys.BYTE, MARKER)
+        container.set(keys.minionMarker, MinionDataKeys.BYTE, MARKER)
         container.set(keys.type, MinionDataKeys.STRING, state.definition.id)
         container.set(keys.level, MinionDataKeys.INT, state.level)
         container.set(keys.xp, MinionDataKeys.DOUBLE, state.xp)
@@ -128,12 +128,6 @@ class MinionStateRepository(
         return if (id != null && remaining > 0L) StoredFuel(id, remaining) else null
     }
 
-    private fun readStoredFuel(container: PersistentDataContainer): StoredFuel? {
-        val id = container.get(keys.fuelId, MinionDataKeys.STRING)
-        val remaining = container.get(keys.fuelRemaining, MinionDataKeys.LONG)
-        return if (id != null && remaining != null && remaining > 0L) StoredFuel(id, remaining) else null
-    }
-
     fun markShutdown(minion: Minion, timestamp: Long) {
         minion.entity.persistentDataContainer
             .set(keys.shutdownTimestamp, MinionDataKeys.LONG, timestamp)
@@ -153,12 +147,18 @@ class MinionStateRepository(
 
     /** Marks a freshly spawned stand before its state has been written. */
     fun markAsMinion(container: PersistentDataContainer) {
-        container.set(keys.isMinion, MinionDataKeys.BYTE, MARKER)
+        container.set(keys.minionMarker, MinionDataKeys.BYTE, MARKER)
     }
-
-    private fun String.toUuidOrNull(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()
 
     private companion object {
         const val MARKER: Byte = 1
     }
 }
+
+private fun PersistentDataContainer.readFuel(keys: MinionDataKeys): StoredFuel? {
+    val id = get(keys.fuelId, MinionDataKeys.STRING)
+    val remaining = get(keys.fuelRemaining, MinionDataKeys.LONG)
+    return if (id != null && remaining != null && remaining > 0L) StoredFuel(id, remaining) else null
+}
+
+private fun String.toUuidOrNull(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()

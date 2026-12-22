@@ -1,12 +1,12 @@
 package wiki.ecohub.ecominions.core.islands
 
+import org.bukkit.Location
+import org.bukkit.entity.Player
 import wiki.ecohub.ecominions.api.island.IslandPrivilege
 import wiki.ecohub.ecominions.api.island.MinionIsland
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.minions.model.MinionSettings
 import wiki.ecohub.ecominions.minions.service.Minion
-import org.bukkit.Location
-import org.bukkit.entity.Player
 
 /**
  * Decides who may place, open and pick up minions, owner first and island privileges second.

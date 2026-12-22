@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.minion.MinionActionsManager
-import wiki.ecohub.ecominions.levelling.service.MinionXpService
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
+import wiki.ecohub.ecominions.api.minion.MinionActionsManager
+import wiki.ecohub.ecominions.levelling.service.MinionXpService
 
 /**
  * The public minion actions, over the services the menus, commands and effects use.

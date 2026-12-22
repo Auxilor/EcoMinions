@@ -1,14 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
-import wiki.ecohub.ecominions.fuel.model.Fuel
-import wiki.ecohub.ecominions.fuel.service.FuelService
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionDefinition
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.minions.model.MinionStats
-import wiki.ecohub.ecominions.minions.model.MinionStorage
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.Material
@@ -18,6 +9,15 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
+import wiki.ecohub.ecominions.fuel.model.Fuel
+import wiki.ecohub.ecominions.fuel.service.FuelService
+import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionDefinition
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.minions.model.MinionStats
+import wiki.ecohub.ecominions.minions.model.MinionStorage
 
 class MinionFuelServiceTest {
 
@@ -45,7 +45,7 @@ class MinionFuelServiceTest {
 
     private fun minion(shutdownTimestamp: Long? = null) = Minion(
         state = MinionState(
-            definition = MinionDefinitionFixture.build(),
+            definition = MinionDefinitionFixture().build(),
             shutdownTimestamp = shutdownTimestamp
         ),
         entity = mockk<ArmorStand>(relaxed = true),

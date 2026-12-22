@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.integration.items.EcoItemsIntegrationService
-import wiki.ecohub.ecominions.minions.model.VanillaFishingTable
-import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
 import org.bukkit.Location
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.minions.integration.items.EcoItemsIntegrationService
+import wiki.ecohub.ecominions.minions.model.VanillaFishingTable
+import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
 import kotlin.random.Random
 
 /** Picks one catch: the minion's own `drops:`, then EcoItems while the owner is online, then vanilla. */

@@ -23,35 +23,44 @@ import java.util.UUID
  */
 class MinionCounter(
     val trigger: Trigger,
-    private val conditions: ConditionList,
-    private val filters: FilterList,
     override val config: Config,
-    private val arguments: EffectArgumentList,
-    private val multiplierExpression: String?,
-    private val valueExpression: String?,
-    private val evaluate: (String, DispatchedTrigger) -> Double
+    private val requirements: Requirements,
+    private val amount: Amount
 ) : ConfigurableElement {
+    /** What has to hold for the method to apply. */
+    data class Requirements(
+        val conditions: ConditionList,
+        val filters: FilterList,
+        val arguments: EffectArgumentList
+    )
+
+    /** How much XP the method grants: a fixed value, a multiple of the trigger's value, or that value itself. */
+    data class Amount(
+        val multiplierExpression: String?,
+        val valueExpression: String?,
+        val evaluate: (String, DispatchedTrigger) -> Double
+    )
 
     override val uuid: UUID = UUID.randomUUID()
 
     /** @return The XP this method grants, or null if it does not apply at all. */
     fun amountFor(dispatched: DispatchedTrigger): Double? {
         val applies = dispatched.trigger == trigger &&
-            filters.isMet(dispatched.data) &&
-            conditions.areMetAndTrigger(dispatched)
+            requirements.filters.isMet(dispatched.data) &&
+            requirements.conditions.areMetAndTrigger(dispatched)
         return if (applies && argumentsMet(dispatched)) valueFor(dispatched) else null
     }
 
     private fun argumentsMet(dispatched: DispatchedTrigger): Boolean {
-        for (filter in filters) {
+        for (filter in requirements.filters) {
             filter.config.addInjectablePlaceholder(dispatched.placeholders)
         }
-        for (condition in conditions) {
+        for (condition in requirements.conditions) {
             condition.config.addInjectablePlaceholder(dispatched.placeholders)
         }
         config.addInjectablePlaceholder(dispatched.placeholders)
 
-        val (argumentsMet, met, notMet) = arguments.checkMet(this, dispatched)
+        val (argumentsMet, met, notMet) = requirements.arguments.checkMet(this, dispatched)
         if (argumentsMet) {
             met.forEach { it.ifMet(this, dispatched) }
         } else {
@@ -62,6 +71,7 @@ class MinionCounter(
 
     private fun valueFor(dispatched: DispatchedTrigger): Double {
         val data = dispatched.data
+        val (multiplierExpression, valueExpression, evaluate) = amount
         return when {
             valueExpression != null -> evaluate(valueExpression, dispatched)
             multiplierExpression != null -> data.value * evaluate(multiplierExpression, dispatched)

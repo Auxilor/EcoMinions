@@ -1,5 +1,13 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
+import io.mockk.every
+import io.mockk.mockk
+import org.bukkit.block.Block
+import org.bukkit.entity.ArmorStand
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
@@ -10,14 +18,6 @@ import wiki.ecohub.ecominions.minions.service.MiningTargetFinder
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.behaviour.MinionBehaviour
 import wiki.ecohub.ecominions.minions.service.behaviour.MinionBehaviours
-import io.mockk.every
-import io.mockk.mockk
-import org.bukkit.block.Block
-import org.bukkit.entity.ArmorStand
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertSame
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
 
 class BlockActivityTest {
 
@@ -38,7 +38,7 @@ class BlockActivityTest {
     private val targets = mockk<MiningTargetFinder> { every { find(any()) } returns target }
 
     private fun minion() = Minion(
-        state = MinionState(definition = MinionDefinitionFixture.build(type = MinionType.MINER)),
+        state = MinionState(definition = MinionDefinitionFixture(type = MinionType.MINER).build()),
         entity = mockk<ArmorStand>(relaxed = true),
         storage = MinionStorage(1) { a, b -> a.type == b.type },
         stats = stats
@@ -52,8 +52,6 @@ class BlockActivityTest {
             mockk(relaxed = true),
             mockk(relaxed = true),
             behaviours,
-            mockk(relaxed = true),
-            mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true)
         )

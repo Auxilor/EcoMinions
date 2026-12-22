@@ -1,15 +1,16 @@
 package wiki.ecohub.ecominions.minions.ui
 
-import wiki.ecohub.ecominions.minions.model.ParticleSettings
 import io.mockk.mockk
-import kotlin.math.abs
 import org.bukkit.Location
 import org.bukkit.entity.Player
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.model.ParticleSettings
 import wiki.ecohub.game.particle.SpawnableParticle
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.math.abs
 
 class ParticleEmitterTest {
 
@@ -87,8 +88,8 @@ class ParticleEmitterTest {
         )
 
     private class RecordingParticle : SpawnableParticle {
-        val spawned = mutableListOf<Pair<Location, Int>>()
-        val targeted = mutableListOf<Player>()
+        val spawned = CopyOnWriteArrayList<Pair<Location, Int>>()
+        val targeted = CopyOnWriteArrayList<Player>()
 
         override fun spawn(location: Location, amount: Int) {
             spawned += location.clone() to amount

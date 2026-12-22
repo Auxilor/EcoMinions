@@ -1,13 +1,7 @@
 package wiki.ecohub.ecominions.core.islands
 
-import wiki.ecohub.ecominions.api.island.IslandPrivilege
-import wiki.ecohub.ecominions.api.island.IslandProvider
-import wiki.ecohub.ecominions.api.island.MinionIsland
-import wiki.ecohub.ecominions.testsupport.FakeIsland
-import wiki.ecohub.ecominions.testsupport.FakeIslandProvider
 import io.mockk.every
 import io.mockk.mockk
-import java.util.UUID
 import org.bukkit.Location
 import org.bukkit.World
 import org.bukkit.entity.Player
@@ -17,9 +11,16 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.api.island.IslandPrivilege
+import wiki.ecohub.ecominions.api.island.IslandProvider
+import wiki.ecohub.ecominions.api.island.MinionIsland
+import wiki.ecohub.ecominions.testsupport.FakeIsland
+import wiki.ecohub.ecominions.testsupport.FakeIslandProvider
+import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
 
 class IslandRegistryTest {
-    private val warnings = mutableListOf<String>()
+    private val warnings = CopyOnWriteArrayList<String>()
     private val registry = IslandRegistry { warnings += it }
     private val world = mockk<World> { every { name } returns "world" }
     private val location = Location(world, 1.0, 64.0, 2.0)

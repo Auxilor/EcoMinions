@@ -1,5 +1,6 @@
 package wiki.ecohub.ecominions.minions.model
 
+
 /** One block a grown tree places, relative to its sapling. */
 data class TreeBlock(val x: Int, val y: Int, val z: Int, val kind: Kind) {
     enum class Kind { LOG, LEAF }

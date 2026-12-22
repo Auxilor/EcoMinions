@@ -1,5 +1,25 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import org.bukkit.Material
+import org.bukkit.NamespacedKey
+import org.bukkit.block.Block
+import org.bukkit.entity.Entity
+import org.bukkit.entity.EntityType
+import org.bukkit.entity.LivingEntity
+import org.bukkit.entity.Player
+import org.bukkit.entity.Zombie
+import org.bukkit.event.entity.EntityDeathEvent
+import org.bukkit.inventory.ItemStack
+import org.bukkit.persistence.PersistentDataType
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
@@ -20,42 +40,23 @@ import wiki.ecohub.ecominions.minions.service.WorkAreaEntities
 import wiki.ecohub.ecominions.testsupport.FakeEntityLookup
 import wiki.ecohub.ecominions.testsupport.FakePersistentDataContainer
 import wiki.ecohub.ecominions.testsupport.FakeWorld
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
-import java.util.UUID
-import kotlin.random.Random
-import org.bukkit.Material
-import org.bukkit.NamespacedKey
-import org.bukkit.block.Block
-import org.bukkit.entity.Entity
-import org.bukkit.entity.EntityType
-import org.bukkit.entity.LivingEntity
-import org.bukkit.entity.Player
-import org.bukkit.entity.Zombie
-import org.bukkit.event.entity.EntityDeathEvent
-import org.bukkit.inventory.ItemStack
-import org.bukkit.persistence.PersistentDataType
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
 import wiki.ecohub.rules.trigger.DropResult
+import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.random.Random
 
 class SlayerActivityTest {
 
     private val world = FakeWorld()
     private val spawnedByKey = NamespacedKey("ecominions", "minion")
-    private val living = mutableListOf<LivingEntity>()
+    private val living = CopyOnWriteArrayList<LivingEntity>()
     private val entities = object : WorkAreaEntities {
         @Suppress("UNCHECKED_CAST")
         override fun <T : Entity> find(minion: Minion, type: Class<T>): List<T> =
             if (type == LivingEntity::class.java) living as List<T> else emptyList()
     }
     private val sink = mockk<ExperienceSink>(relaxed = true)
-    private val spawned = mutableListOf<LivingEntity>()
+    private val spawned = CopyOnWriteArrayList<LivingEntity>()
 
     private val baseStats = MinionDefinition.BaseStats(
         speedTicks = "20",
@@ -78,7 +79,7 @@ class SlayerActivityTest {
     ) = Minion(
         state = MinionState(
             uuid = UUID.randomUUID(),
-            definition = MinionDefinitionFixture.build(
+            definition = MinionDefinitionFixture(
                 type = MinionType.SLAYER,
                 baseStats = baseStats,
                 placement = PlacementSettings.NONE.copy(selfSeed = selfSeed),
@@ -88,7 +89,7 @@ class SlayerActivityTest {
                     drops,
                     creditOwner
                 )
-            )
+            ).build()
         ),
         entity = world.stand(),
         storage = MinionStorage(3) { a, b -> a.type == b.type },
@@ -96,7 +97,7 @@ class SlayerActivityTest {
     )
 
     private fun dispatch(minion: Minion) = mockk<MinionTriggerDispatch>(relaxed = true) {
-        every { drops(minion, any(), any(), any(), any(), any(), any(), any()) } answers {
+        every { drops(minion, any(), any(), any(), any()) } answers {
             MinionDrops(thirdArg<List<ItemStack>>().map { stack -> DropResult(stack, 0) }, 0)
         }
         every { storeAndDispatchCollect(minion, any()) } answers { minion.storage.store(secondArg()) }
@@ -109,17 +110,17 @@ class SlayerActivityTest {
         events: EventDispatcher = RecordingEventDispatcher(),
         canWork: (Minion, Block) -> Boolean = { _, _ -> true }
     ) = SlayerActivity(
-        entities = entities,
-        spawner = { _, _ -> mob(EntityType.ZOMBIE).also { spawned += it } },
-        dispatch = dispatch(minion),
-        events = events,
-        experience = sink,
-        spawnedByKey = spawnedByKey,
+        mobs = SlayerMobs(
+            entities = entities,
+            spawner = { _, _ -> mob(EntityType.ZOMBIE).also { spawned += it } },
+            spawnedByKey = spawnedByKey,
+            random = Random(1),
+            canWork = canWork
+        ),
+        services = ActivityServices(dispatch(minion), events, sink) { true },
         ownerOf = { owner },
-        listening = { true },
         rewardOf = { 5 },
-        random = Random(1),
-        canWork = canWork
+        random = Random(1)
     )
 
     @Test
@@ -281,7 +282,7 @@ class SlayerActivityTest {
         living += mob(EntityType.ZOMBIE, tag = UUID.randomUUID().toString())
         subject.mining.spawnedMobs += UUID.randomUUID()
 
-        activity(subject).recount(subject)
+        activity(subject).mobs.recount(subject)
 
         assertEquals(2, subject.mining.spawnedMobs.size)
     }

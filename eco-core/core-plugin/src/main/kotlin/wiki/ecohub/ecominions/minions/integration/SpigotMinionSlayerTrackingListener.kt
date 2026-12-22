@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.minions.service.MinionService
-import wiki.ecohub.ecominions.minions.service.activity.SlayerActivity
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityRemoveEvent
 import org.bukkit.event.world.EntitiesLoadEvent
+import wiki.ecohub.ecominions.minions.service.MinionService
+import wiki.ecohub.ecominions.minions.service.activity.SlayerActivity
 
 /**
  * Keeps slayer mob counts in step as mobs enter and leave the world, on Spigot. Removal covers
@@ -18,13 +18,13 @@ class SpigotMinionSlayerTrackingListener(
 
     @EventHandler
     fun onRemove(event: EntityRemoveEvent) {
-        slayer.forget(event.entity, minions::getByUuid)
+        slayer.forget(event.entity, minions.live::getByUuid)
     }
 
     @EventHandler
     fun onLoad(event: EntitiesLoadEvent) {
         for (entity in event.entities) {
-            slayer.track(entity, minions::getByUuid)
+            slayer.mobs.track(entity, minions.live::getByUuid)
         }
     }
 }

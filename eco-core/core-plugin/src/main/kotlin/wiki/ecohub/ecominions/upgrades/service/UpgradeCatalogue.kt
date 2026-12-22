@@ -24,5 +24,5 @@ class UpgradeCatalogue(
         minion.state.definition.compactorRecipes.map { it.upgrade }
 
     private fun compactorUpgrades(): List<Upgrade> =
-        minions.types().flatMap { type -> type.compactorRecipes.map { it.upgrade } }.distinctBy { it.id }
+        minions.types.all().flatMap { type -> type.compactorRecipes.map { it.upgrade } }.distinctBy { it.id }
 }

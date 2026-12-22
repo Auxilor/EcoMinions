@@ -11,6 +11,10 @@ import org.bukkit.util.Vector
  * the height stat vertically starting at the type's floor.
  */
 object BoundaryBox {
+    private const val SPACING = 1.0
+    // Guards against a heavily upgraded radius turning one draw into thousands of
+    // particles. Comfortably above the largest box any shipped type produces.
+    private const val MAX_VOLUME_SAMPLES = 8000
 
     /** @return One point per [SPACING] blocks along the box's twelve edges, corners included once. */
     fun edges(radius: Int, height: Int, floorOffset: Int): List<Vector> {
@@ -26,7 +30,7 @@ object BoundaryBox {
         for (x in xs) {
             for (y in ys) {
                 for (z in zs) {
-                    if (onEdge(x, xs, y, ys, z, zs)) {
+                    if (isOnEdge(x to xs, y to ys, z to zs)) {
                         points += Vector(x, y, z)
                     }
                 }
@@ -36,20 +40,8 @@ object BoundaryBox {
     }
 
     // A point is on an edge when it is at the extreme of at least two axes.
-    private fun onEdge(
-        x: Double,
-        xs: List<Double>,
-        y: Double,
-        ys: List<Double>,
-        z: Double,
-        zs: List<Double>
-    ): Boolean {
-        var extremes = 0
-        if (isExtreme(x, xs)) extremes++
-        if (isExtreme(y, ys)) extremes++
-        if (isExtreme(z, zs)) extremes++
-        return extremes >= 2
-    }
+    private fun isOnEdge(vararg axes: Pair<Double, List<Double>>): Boolean =
+        axes.count { (value, axis) -> isExtreme(value, axis) } >= 2
 
     private fun isExtreme(value: Double, axis: List<Double>): Boolean =
         value == axis.first() || value == axis.last()
@@ -65,10 +57,4 @@ object BoundaryBox {
         result += to
         return result
     }
-
-    private const val SPACING = 1.0
-
-    // Guards against a heavily upgraded radius turning one draw into thousands of
-    // particles. Comfortably above the largest box any shipped type produces.
-    private const val MAX_VOLUME_SAMPLES = 8000
 }

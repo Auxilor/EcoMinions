@@ -1,11 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionBlock
-import wiki.ecohub.ecominions.minions.model.MinionDefinition
-import wiki.ecohub.ecominions.minions.model.TargetSet
-import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
-import wiki.ecohub.ecominions.testsupport.FakeWorld
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.Material
@@ -14,6 +8,12 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionBlock
+import wiki.ecohub.ecominions.minions.model.MinionDefinition
+import wiki.ecohub.ecominions.minions.model.TargetSet
+import wiki.ecohub.ecominions.testsupport.FakeBlockLookup
+import wiki.ecohub.ecominions.testsupport.FakeWorld
 
 class MiningTargetFinderTest {
 
@@ -133,7 +133,7 @@ class MiningTargetFinderTest {
         height: Int,
         floorOffset: Int = MinionDefinition.FALLBACK_FLOOR_OFFSET
     ): Minion {
-        val type = MinionDefinitionFixture.build(
+        val type = MinionDefinitionFixture(
             targetBlocks = TargetSet(
                 listOf(
                     MinionBlock.regenDefault(
@@ -144,8 +144,8 @@ class MiningTargetFinderTest {
                         .copy(vanillaMaterial = Material.OAK_LOG)
                 )
             ),
-            baseStats = MinionDefinitionFixture.build().baseStats.copy(floorOffset = floorOffset)
-        )
+            baseStats = MinionDefinitionFixture().build().baseStats.copy(floorOffset = floorOffset)
+        ).build()
         return mockk<Minion>().also { minion ->
             every { minion.state } returns mockk { every { definition } returns type }
             every { minion.stats.radius } returns radius

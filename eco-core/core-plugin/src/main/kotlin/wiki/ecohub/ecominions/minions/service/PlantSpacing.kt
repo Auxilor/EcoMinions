@@ -15,6 +15,8 @@ import org.bukkit.block.Block
  * surface, not a neighbour.
  */
 object PlantSpacing {
+    private val DIRECTIONS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
+
     fun isClear(minion: Minion, candidate: Block, spacing: Int, isPlant: (Block) -> Boolean): Boolean {
         if (spacing <= 0) {
             return true
@@ -31,6 +33,4 @@ object PlantSpacing {
             }
         }
     }
-
-    private val DIRECTIONS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
 }

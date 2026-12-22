@@ -1,5 +1,7 @@
 package wiki.ecohub.ecominions.libreforge
 
+import org.bukkit.entity.Entity
+import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.ecominions.compactor.model.CompactorRecipeDefinition
 import wiki.ecohub.ecominions.core.registry.ConfigDrivenRegistry
 import wiki.ecohub.ecominions.core.world.WorldSettings
@@ -44,14 +46,13 @@ import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionStorageFull
 import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionTick
 import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionUpgrade
 import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionWithdraw
+import wiki.ecohub.ecominions.minions.integration.MinionDefinitionLoader
 import wiki.ecohub.ecominions.minions.model.MinionBlock
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionCompactService
 import wiki.ecohub.ecominions.minions.service.SellService
 import wiki.ecohub.ecominions.upgrades.model.Upgrade
-import org.bukkit.entity.Entity
-import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.filter.Filters
@@ -65,6 +66,12 @@ import wiki.ecohub.rules.trigger.Triggers
  * the plugin class.
  */
 object LibreforgeRegistrations {
+    /** What the minion effects act through. */
+    class EffectServices(
+        val selling: SellService,
+        val compacting: MinionCompactService,
+        val xpService: MinionXpService
+    )
 
     /**
      * `compactorRecipes` must load before `types`: [MinionDefinitionLoader] resolves
@@ -93,9 +100,7 @@ object LibreforgeRegistrations {
     fun registerAll(
         upgrades: ConfigDrivenRegistry<Upgrade>,
         worlds: WorldSettings,
-        selling: SellService,
-        compacting: MinionCompactService,
-        xpService: MinionXpService,
+        services: EffectServices,
         minionAt: (Entity) -> Minion?
     ) {
         UpgradePlaceholderProvider(upgrades::all).register()
@@ -106,9 +111,9 @@ object LibreforgeRegistrations {
         Effects.register(EffectMinionRadius)
         Effects.register(EffectMinionHeight)
         Effects.register(EffectMinionCapacity)
-        Effects.register(EffectMinionSellStorage(selling))
-        Effects.register(EffectMinionCompact(compacting))
-        Effects.register(EffectGiveMinionXp(xpService))
+        Effects.register(EffectMinionSellStorage(services.selling))
+        Effects.register(EffectMinionCompact(services.compacting))
+        Effects.register(EffectGiveMinionXp(services.xpService))
 
         Mutators.register(MutatorMinionOwnerAsDispatcher)
         Mutators.register(MutatorMinionLocationToTargetBlock)

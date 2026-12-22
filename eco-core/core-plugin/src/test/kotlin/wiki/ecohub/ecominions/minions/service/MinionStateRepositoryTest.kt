@@ -1,9 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.core.persistence.MinionDataKeys
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.testsupport.FakePersistentDataContainer
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.NamespacedKey
@@ -12,11 +8,15 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.core.persistence.MinionDataKeys
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.testsupport.FakePersistentDataContainer
 
 class MinionStateRepositoryTest {
-    private val definition = MinionDefinitionFixture.build()
+    private val definition = MinionDefinitionFixture().build()
     private val keys = mockk<MinionDataKeys> {
-        every { isMinion } returns NamespacedKey("ecominions", "is_minion")
+        every { minionMarker } returns NamespacedKey("ecominions", "is_minion")
         every { type } returns NamespacedKey("ecominions", "type")
         every { level } returns NamespacedKey("ecominions", "level")
         every { xp } returns NamespacedKey("ecominions", "xp")

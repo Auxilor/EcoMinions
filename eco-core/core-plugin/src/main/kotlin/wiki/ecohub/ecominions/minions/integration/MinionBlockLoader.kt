@@ -1,13 +1,13 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import org.bukkit.Material
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.core.config.IntRanges
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.core.registry.ConfigLoader
 import wiki.ecohub.ecominions.core.world.BlockLookup
 import wiki.ecohub.ecominions.minions.model.MinionBlock
 import wiki.ecohub.ecominions.minions.model.RestoreMode
-import org.bukkit.Material
-import wiki.ecohub.config.Config
 import wiki.ecohub.game.block.lookup.TestableBlock
 
 /**

@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.levelling.integration
 
+import wiki.ecohub.config.Config
+import wiki.ecohub.config.section.separatorAmbivalent
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.levelling.model.LevellingSpec
 import wiki.ecohub.ecominions.levelling.model.MinionCounter
-import wiki.ecohub.config.Config
-import wiki.ecohub.config.section.separatorAmbivalent
 import wiki.ecohub.math.evaluateExpression
 import wiki.ecohub.modules.progression.curve.LevelCurve
 import wiki.ecohub.modules.progression.curve.LevelCurves
@@ -127,22 +127,21 @@ class LevellingLoader {
             else -> {
                 MinionCounter(
                     trigger = trigger,
-                    conditions = Conditions.compile(
-                        config.getSubsections("conditions"),
-                        violations.with("conditions")
-                    ),
-                    filters = Filters.compile(
-                        config.getSubsection("filters"),
-                        violations.with("filters")
-                    ),
                     config = config.getSubsection("args"),
-                    arguments = EffectArguments.compile(
-                        config.getSubsection("args"),
-                        violations.with("args")
+                    requirements = MinionCounter.Requirements(
+                        conditions = Conditions.compile(
+                            config.getSubsections("conditions"),
+                            violations.with("conditions")
+                        ),
+                        filters = Filters.compile(config.getSubsection("filters"), violations.with("filters")),
+                        arguments = EffectArguments.compile(config.getSubsection("args"), violations.with("args"))
                     ),
-                    multiplierExpression = multiplier,
-                    valueExpression = value
-                ) { expression, dispatched -> evaluateFor(expression, dispatched) }
+                    amount = MinionCounter.Amount(
+                        multiplierExpression = multiplier,
+                        valueExpression = value,
+                        evaluate = ::evaluateFor
+                    )
+                )
             }
         }
     }

@@ -1,5 +1,13 @@
 package wiki.ecohub.ecominions.upgrades.service
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import org.bukkit.entity.Player
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.upgrade.PurchaseResult
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.MinionState
@@ -10,15 +18,7 @@ import wiki.ecohub.ecominions.minions.service.MinionUpgradeService
 import wiki.ecohub.ecominions.upgrades.model.TierCost
 import wiki.ecohub.ecominions.upgrades.model.Upgrade
 import wiki.ecohub.ecominions.upgrades.model.UpgradeTier
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
 import java.util.UUID
-import org.bukkit.entity.Player
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
 
 class UpgradesApiServiceTest {
 
@@ -36,7 +36,7 @@ class UpgradesApiServiceTest {
     )
 
     private val uuid = UUID.randomUUID()
-    private var state = MinionState(definition = MinionDefinitionFixture.build(allowedUpgradeIds = listOf("speed")))
+    private var state = MinionState(definition = MinionDefinitionFixture(allowedUpgradeIds = listOf("speed")).build())
     private val minion = mockk<Minion>(relaxed = true) {
         every { uuid } returns this@UpgradesApiServiceTest.uuid
         every { state } answers { this@UpgradesApiServiceTest.state }
@@ -51,8 +51,8 @@ class UpgradesApiServiceTest {
     )
     private val purchases = mockk<MinionUpgradeService>(relaxed = true)
     private val minions = mockk<MinionService> {
-        every { getByUuid(uuid) } returns minion
-        every { types() } returns emptyList()
+        every { live.getByUuid(uuid) } returns minion
+        every { types.all() } returns emptyList()
     }
     private val manager =
         UpgradesApiService(upgrades, UpgradeCatalogue(upgrades, minions), purchases, MinionResolver(minions))

@@ -1,13 +1,5 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.core.config.SettingsHolder
-import wiki.ecohub.ecominions.core.islands.MinionAccess
-import wiki.ecohub.ecominions.core.placeholders.TemplateContext
-import wiki.ecohub.ecominions.core.text.Messages
-import wiki.ecohub.ecominions.minions.model.MinionSettings
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.MinionIdentityService
-import wiki.ecohub.ecominions.minions.service.MinionService
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.GameMode
 import org.bukkit.Material
@@ -19,6 +11,14 @@ import org.bukkit.event.player.PlayerInteractAtEntityEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.core.config.SettingsHolder
+import wiki.ecohub.ecominions.core.islands.MinionAccess
+import wiki.ecohub.ecominions.core.placeholders.TemplateContext
+import wiki.ecohub.ecominions.core.text.Messages
+import wiki.ecohub.ecominions.minions.model.MinionSettings
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.MinionIdentityService
+import wiki.ecohub.ecominions.minions.service.MinionService
 import wiki.ecohub.ui.text.StringUtils
 
 /** Renames a minion when it is right-clicked with a named name tag. */
@@ -35,7 +35,7 @@ class MinionRenameListener(
         val item = event.player.inventory.itemInMainHand
         val minion = (event.rightClicked as? ArmorStand)
             ?.takeIf { event.hand == EquipmentSlot.HAND && item.isNamedNameTag() }
-            ?.let { minions.getByEntity(it) }
+            ?.let { minions.live.getByEntity(it) }
             ?: return
 
         event.isCancelled = true
@@ -46,7 +46,7 @@ class MinionRenameListener(
     @EventHandler
     fun onVanillaNameTag(event: PlayerInteractEntityEvent) {
         val stand = event.rightClicked as? ArmorStand ?: return
-        if (event.player.inventory.getItem(event.hand).isNamedNameTag() && minions.getByEntity(stand) != null) {
+        if (event.player.inventory.getItem(event.hand).isNamedNameTag() && minions.live.getByEntity(stand) != null) {
             event.isCancelled = true
         }
     }
@@ -62,7 +62,7 @@ class MinionRenameListener(
             plain.isEmpty() -> null
             plain.length > maxLength -> messages.line(
                 "messages.rename-too-long",
-                TemplateContext.of("max" to maxLength)
+                TemplateContext.from("max" to maxLength)
             )
             player.hasPermission(RENAME_COLOR_PERMISSION) -> applyName(player, minion, item, formatted)
             else -> applyName(player, minion, item, plain)
@@ -76,7 +76,7 @@ class MinionRenameListener(
         if (player.gameMode != GameMode.CREATIVE) {
             item.amount -= 1
         }
-        return messages.line("messages.rename-success", TemplateContext.of(MinionPlaceholders.MINION to minion))
+        return messages.line("messages.rename-success", TemplateContext.from(MinionPlaceholders.MINION to minion))
     }
 
     companion object {

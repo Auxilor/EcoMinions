@@ -31,11 +31,13 @@ class OfflineProgressTest {
     ): OfflineProgress.Result {
         var run = 0
         return OfflineProgress.simulate(
-            elapsedMillis = elapsedMillis,
-            efficiency = efficiency,
-            stats = stats,
-            fuelRemainingMillis = fuelRemainingMillis,
-            fueledCycleTicks = fueledCycleTicks
+            OfflineProgress.IdleWindow(
+                elapsedMillis = elapsedMillis,
+                efficiency = efficiency,
+                stats = stats,
+                fuelRemainingMillis = fuelRemainingMillis,
+                fueledCycleTicks = fueledCycleTicks
+            )
         ) {
             run++
             run <= stopAfter
@@ -116,11 +118,13 @@ class OfflineProgressTest {
     @DisplayName("an implausibly long absence is capped rather than walked forever")
     fun implausiblyLongAbsenceCapped() {
         val result = OfflineProgress.simulate(
-            elapsedMillis = Long.MAX_VALUE / 2,
-            efficiency = 1.0,
-            stats = stats,
-            fuelRemainingMillis = 0L,
-            fueledCycleTicks = fueledCycleTicks
+            OfflineProgress.IdleWindow(
+                elapsedMillis = Long.MAX_VALUE / 2,
+                efficiency = 1.0,
+                stats = stats,
+                fuelRemainingMillis = 0L,
+                fueledCycleTicks = fueledCycleTicks
+            )
         ) { true }
 
         assertEquals(OfflineProgress.MAX_SIMULATED_CYCLES, result.cycles)

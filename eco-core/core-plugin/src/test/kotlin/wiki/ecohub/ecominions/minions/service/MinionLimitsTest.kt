@@ -1,5 +1,16 @@
 package wiki.ecohub.ecominions.minions.service
 
+import io.mockk.every
+import io.mockk.mockk
+import org.bukkit.Material
+import org.bukkit.entity.ArmorStand
+import org.bukkit.entity.Player
+import org.bukkit.permissions.PermissionAttachmentInfo
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.island.MinionIsland
 import wiki.ecohub.ecominions.api.minion.LimitBreach
 import wiki.ecohub.ecominions.api.minion.LimitScope
@@ -16,22 +27,12 @@ import wiki.ecohub.ecominions.minions.model.MinionStorage
 import wiki.ecohub.ecominions.minions.model.OverLimitMode
 import wiki.ecohub.ecominions.minions.model.SellPricingSettings
 import wiki.ecohub.ecominions.testsupport.FakeIsland
-import io.mockk.every
-import io.mockk.mockk
 import java.util.UUID
-import org.bukkit.Material
-import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.Player
-import org.bukkit.permissions.PermissionAttachmentInfo
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.Test
+import java.util.concurrent.ConcurrentHashMap
 
 class MinionLimitsTest {
     private val owner = UUID.randomUUID()
-    private val placedData = mutableMapOf<UUID, List<String>>()
+    private val placedData = ConcurrentHashMap<UUID, List<String>>()
     private val registry = PlacedMinionRegistry(
         { placedData[it].orEmpty() },
         { id, entries -> placedData[id] = entries }
@@ -42,13 +43,13 @@ class MinionLimitsTest {
         { islandEntries }, { islandEntries = it },
         { islandLimitEntries }, { islandLimitEntries = it }
     )
-    private val online = mutableMapOf<UUID, Player>()
+    private val online = ConcurrentHashMap<UUID, Player>()
     private var islandHere: MinionIsland? = null
 
-    private val coal = MinionDefinitionFixture.build(id = "coal", limit = 2, name = "Coal Minion")
-    private val iron = MinionDefinitionFixture.build(id = "iron")
-    private val stone = MinionDefinitionFixture.build(id = "stone")
-    private val wheat = MinionDefinitionFixture.build(id = "wheat", type = MinionType.FARMER)
+    private val coal = MinionDefinitionFixture(id = "coal", limit = 2, name = "Coal Minion").build()
+    private val iron = MinionDefinitionFixture(id = "iron").build()
+    private val stone = MinionDefinitionFixture(id = "stone").build()
+    private val wheat = MinionDefinitionFixture(id = "wheat", type = MinionType.FARMER).build()
     private val definitions = listOf(coal, iron, stone, wheat).associateBy { it.id }
 
     private fun settings(
@@ -78,14 +79,18 @@ class MinionLimitsTest {
         typeLimits = typeLimits
     )
 
-    private val capsData = mutableMapOf<UUID, List<String>>()
+    private val capsData = ConcurrentHashMap<UUID, List<String>>()
 
     private fun limits(settings: MinionSettings = settings()): MinionLimits {
         val holder = SettingsHolder(settings)
         return MinionLimits(
-            holder, registry, { definitions[it] }, { definitions.values },
-            index, IslandLimits(holder, index) { online[it] }, { islandHere }, { online[it] },
-            { capsData[it].orEmpty() }, { id, entries -> capsData[id] = entries }
+            holder, registry, { definitions[it] },
+            OwnerCapsService(
+                holder, { definitions.values }, { online[it] },
+                { capsData[it].orEmpty() }, { id, entries -> capsData[id] = entries }
+            ),
+            PlacementLimits(holder),
+            IslandMinionLimits(holder, index, IslandLimits(holder, index) { online[it] }) { islandHere }
         )
     }
 
@@ -199,10 +204,10 @@ class MinionLimitsTest {
     @DisplayName("permission raises a minion cap and never lowers it")
     fun permissionRaisesMinionCapNever() {
         player(owner, "ecominions.minion-limit.coal.4")
-        assertEquals(4, limits().capsFor(owner).minionCap("coal"))
+        assertEquals(4, limits().owners.capsFor(owner).minionCap("coal"))
 
         player(owner, "ecominions.minion-limit.coal.1")
-        assertEquals(2, limits().capsFor(owner).minionCap("coal"))
+        assertEquals(2, limits().owners.capsFor(owner).minionCap("coal"))
     }
 
     @Test
@@ -211,14 +216,14 @@ class MinionLimitsTest {
 
         assertEquals(
             7,
-            limits(settings(typeLimits = mapOf(MinionType.MINER to 2))).capsFor(owner).typeCap(MinionType.MINER)
+            limits(settings(typeLimits = mapOf(MinionType.MINER to 2))).owners.capsFor(owner).typeCap(MinionType.MINER)
         )
     }
 
     @Test
     fun `admin owners have no caps`() {
         player(owner, admin = true)
-        val caps = limits().capsFor(owner)
+        val caps = limits().owners.capsFor(owner)
 
         assertEquals(PlacementLimits.UNLIMITED, caps.total)
         assertEquals(PlacementLimits.UNLIMITED, caps.minionCap("coal"))
@@ -228,22 +233,22 @@ class MinionLimitsTest {
     @DisplayName("offline owner keeps last seen permission caps across a restart")
     fun offlineOwnerKeepsLastSeen() {
         player(owner, "ecominions.minion-limit.coal.4", "ecominions.limit.20")
-        limits().refreshCaps(online.getValue(owner))
+        limits().owners.refreshCaps(online.getValue(owner))
         online.remove(owner)
 
         val restarted = limits()
-        assertEquals(4, restarted.capsFor(owner).minionCap("coal"))
-        assertEquals(20, restarted.capsFor(owner).total)
+        assertEquals(4, restarted.owners.capsFor(owner).minionCap("coal"))
+        assertEquals(20, restarted.owners.capsFor(owner).total)
     }
 
     @Test
     @DisplayName("offline owner caps follow config changes")
     fun offlineOwnerCapsFollowConfig() {
         player(owner)
-        limits().refreshCaps(online.getValue(owner))
+        limits().owners.refreshCaps(online.getValue(owner))
         online.remove(owner)
 
-        assertEquals(8, limits(settings(defaultLimit = 8)).capsFor(owner).total)
+        assertEquals(8, limits(settings(defaultLimit = 8)).owners.capsFor(owner).total)
     }
 
     @Test

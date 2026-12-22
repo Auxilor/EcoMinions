@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.fuel.integration
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.core.registry.ConfigLoader
 import wiki.ecohub.ecominions.fuel.model.Fuel
-import wiki.ecohub.config.Config
 
 /** Parses one file in `fuels/` into a [Fuel]. */
 class FuelLoader : ConfigLoader<Fuel> {

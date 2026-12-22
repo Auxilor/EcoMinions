@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.core.islands
 
+import org.bukkit.entity.Player
+import wiki.ecohub.core.platform.highestNumericalPermission
 import wiki.ecohub.ecominions.api.island.MinionIsland
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.minions.model.MinionSettings
-import org.bukkit.entity.Player
-import wiki.ecohub.core.platform.highestNumericalPermission
 import java.util.UUID
 
 /**

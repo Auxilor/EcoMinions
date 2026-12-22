@@ -1,7 +1,5 @@
 package wiki.ecohub.ecominions.core.world
 
-import wiki.ecohub.ecominions.minions.model.VanillaFishingTable
-import wiki.ecohub.ecominions.minions.service.Minion
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.entity.ExperienceOrb
@@ -9,6 +7,8 @@ import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import org.bukkit.loot.LootContext
 import org.bukkit.loot.LootTables
+import wiki.ecohub.ecominions.minions.model.VanillaFishingTable
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.game.block.getDropsAt
 import java.util.concurrent.ThreadLocalRandom
 

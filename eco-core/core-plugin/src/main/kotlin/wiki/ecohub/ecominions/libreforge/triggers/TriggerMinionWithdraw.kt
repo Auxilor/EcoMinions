@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.libreforge.triggers
 
-import wiki.ecohub.ecominions.minions.service.Minion
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData

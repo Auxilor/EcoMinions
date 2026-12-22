@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.minions.integration.items
 
-import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
-import wiki.ecohub.ecoitems.api.EcoItemsApi
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.Player
+import wiki.ecohub.ecoitems.api.EcoItemsApi
+import wiki.ecohub.ecominions.minions.service.activity.OfflineYield
 
 /**
  * The only place EcoItems is called from. Every method is safe to call when

@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.libreforge
 
-import wiki.ecohub.ecominions.minions.service.Minion
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
+import wiki.ecohub.ecominions.minions.service.Minion
 
 /**
  * The owning player, when they are online.

@@ -1,12 +1,13 @@
 package wiki.ecohub.ecominions.minions.service
 
-import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 class PlacedMinionRegistryTest {
-    private val data = mutableMapOf<UUID, List<String>>()
+    private val data = ConcurrentHashMap<UUID, List<String>>()
     private val registry = PlacedMinionRegistry({ data[it].orEmpty() }, { owner, entries -> data[owner] = entries })
     private val owner = UUID.randomUUID()
 

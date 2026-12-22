@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.minions.model.FishingSettings
-import wiki.ecohub.config.Config
 
 /** Reads a fishing minion's `min-water` and `drops`. */
 class FishingSettingsLoader(

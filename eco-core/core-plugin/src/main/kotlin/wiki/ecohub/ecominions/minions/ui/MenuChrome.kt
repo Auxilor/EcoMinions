@@ -1,16 +1,16 @@
 package wiki.ecohub.ecominions.minions.ui
 
-import wiki.ecohub.ecominions.core.placeholders.TemplateContext
-import wiki.ecohub.ecominions.core.text.Messages
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
+import wiki.ecohub.ecominions.core.placeholders.TemplateContext
+import wiki.ecohub.ecominions.core.text.Messages
 import wiki.ecohub.game.item.Items
-import wiki.ecohub.modules.menus.helper.SlotLocation
 import wiki.ecohub.modules.menus.component.ConfigButton
 import wiki.ecohub.modules.menus.component.PagedAreaComponent
 import wiki.ecohub.modules.menus.component.addPagedArea
+import wiki.ecohub.modules.menus.helper.SlotLocation
 import wiki.ecohub.modules.menus.helper.getFillerMask
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.menu.MenuBuilder
@@ -22,7 +22,7 @@ import wiki.ecohub.modules.menus.slot.mask.MaskItems
 
 /** The shared furniture every menu in the plugin uses. */
 class MenuChrome(
-    private val messages: Messages
+    val messages: Messages
 ) {
     fun fillerMask(rows: Int): FillerMask =
         FillerMask(MaskItems(fillerMaterial()), *Array(rows) { FULL_ROW })
@@ -45,7 +45,7 @@ class MenuChrome(
         if (!messages.has("gui.input-filler")) {
             return fillerItem()
         }
-        val context = TemplateContext.of("accepted" to accepted.joinToString(", "))
+        val context = TemplateContext.from("accepted" to accepted.joinToString(", "))
         return named(
             Material.matchMaterial(messages.raw("gui.input-filler.material").uppercase()) ?: fillerMaterial(),
             messages.line("gui.input-filler.name", context),

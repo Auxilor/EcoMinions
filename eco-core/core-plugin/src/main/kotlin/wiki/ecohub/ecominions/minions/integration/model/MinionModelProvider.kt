@@ -1,7 +1,7 @@
 package wiki.ecohub.ecominions.minions.integration.model
 
-import wiki.ecohub.ecominions.minions.model.MinionModel
 import org.bukkit.entity.ArmorStand
+import wiki.ecohub.ecominions.minions.model.MinionModel
 
 /** Attaches and animates models from one model plugin. */
 interface MinionModelProvider {

@@ -1,12 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.core.config.SettingsHolder
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionBlock
-import wiki.ecohub.ecominions.minions.model.MinionSettings
-import wiki.ecohub.ecominions.minions.model.SellPricingSettings
-import wiki.ecohub.ecominions.testsupport.FakeWorld
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -24,6 +17,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.core.config.SettingsHolder
+import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionBlock
+import wiki.ecohub.ecominions.minions.model.MinionSettings
+import wiki.ecohub.ecominions.minions.model.SellPricingSettings
+import wiki.ecohub.ecominions.testsupport.FakeWorld
 import wiki.ecohub.game.block.lookup.TestableBlock
 
 class RegenServiceTest {
@@ -109,7 +109,7 @@ class RegenServiceTest {
 
     private fun minion(world: FakeWorld): Minion = mockk<Minion>().also { minion ->
         every { minion.state } returns mockk {
-            every { definition } returns MinionDefinitionFixture.build()
+            every { definition } returns MinionDefinitionFixture().build()
         }
         every { minion.stats } returns mockk { every { regenDelayTicks } returns 60 }
         every { minion.entity } returns world.stand()

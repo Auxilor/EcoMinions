@@ -1,7 +1,7 @@
 package wiki.ecohub.ecominions.minions.ui
 
-import wiki.ecohub.ecominions.core.lifecycle.Tickable
 import org.bukkit.entity.Player
+import wiki.ecohub.ecominions.core.lifecycle.Tickable
 import wiki.ecohub.modules.menus.menu.Menu
 import java.util.concurrent.ConcurrentHashMap
 

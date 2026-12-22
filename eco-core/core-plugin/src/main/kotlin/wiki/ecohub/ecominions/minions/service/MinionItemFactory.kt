@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.core.placeholders.TemplateContext
 import wiki.ecohub.ecominions.core.placeholders.TemplateRenderer
 import wiki.ecohub.ecominions.minions.integration.MinionPlaceholders
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.MinionState
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.item.Items
 
 /** Builds and reads the placeable item that carries a minion between worlds. */
@@ -18,7 +18,7 @@ class MinionItemFactory(
         val item = Items.lookup(type.spawnItem.itemLookup).getItem().clone()
 
         val meta = item.itemMeta ?: return item
-        val context = TemplateContext.of(MinionPlaceholders.STATE to state)
+        val context = TemplateContext.from(MinionPlaceholders.STATE to state)
 
         meta.setDisplayName(renderer.render(type.spawnItem.displayName, context))
         meta.lore = renderer.render(type.spawnItem.lore, context)

@@ -20,22 +20,12 @@ class MinionHolders(
 ) {
     fun holdersFor(minion: Minion): List<ProvidedHolder> {
         val state = minion.state
-        val holders = mutableListOf<ProvidedHolder>()
-
-        state.definition.holder?.let { holders += SimpleProvidedHolder(it) }
-
-        for ((upgradeId, tier) in state.upgrades) {
-            if (upgradeId !in state.definition.allowedUpgradeIds) {
-                continue
-            }
-            val upgrade = upgradeById(upgradeId) ?: continue
-            if (!upgrade.isActiveIn(state)) {
-                continue
-            }
-            upgrade.holderFor(tier)?.let { holders += SimpleProvidedHolder(it) }
+        val allowed = state.definition.allowedUpgradeIds.toSet()
+        val upgradeHolders = state.upgrades.filterKeys { it in allowed }.mapNotNull { (upgradeId, tier) ->
+            upgradeById(upgradeId)?.takeIf { it.isActiveIn(state) }?.holderFor(tier)
         }
 
-        return holders
+        return (listOfNotNull(state.definition.holder) + upgradeHolders).map { SimpleProvidedHolder(it) }
     }
 
     fun register(worlds: WorldSettings) {

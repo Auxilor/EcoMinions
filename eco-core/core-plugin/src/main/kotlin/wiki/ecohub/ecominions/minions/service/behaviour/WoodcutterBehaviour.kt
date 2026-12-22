@@ -1,15 +1,18 @@
 package wiki.ecohub.ecominions.minions.service.behaviour
 
+import org.bukkit.Location
+import org.bukkit.Material
+import org.bukkit.block.Block
 import wiki.ecohub.ecominions.minions.model.MinionBlock
 import wiki.ecohub.ecominions.minions.model.TargetSet
+import wiki.ecohub.ecominions.minions.service.BlockOffset
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.PlantSpacing
 import wiki.ecohub.ecominions.minions.service.SeedSurface
 import wiki.ecohub.ecominions.minions.service.TreeService
-import org.bukkit.Location
-import org.bukkit.Material
-import org.bukkit.block.Block
 import wiki.ecohub.game.block.lookup.TestableBlock
+
+private const val CLEARANCE_HEIGHT = 4
 
 /**
  * The plant-wait-fell loop of a tree minion.
@@ -90,22 +93,21 @@ class WoodcutterBehaviour(
 
     // Turns each sapling that has waited out the regen delay into a standing tree.
     private fun growMatured(minion: Minion, definition: MinionBlock, plant: TestableBlock, now: Long) {
-        val saplings = minion.mining.saplings.entries.iterator()
-        while (saplings.hasNext()) {
-            val (sapling, plantedAt) = saplings.next()
+        for ((sapling, plantedAt) in minion.mining.saplings.entries.toList()) {
             if (!plant.matches(sapling.block)) {
-                saplings.remove()
-                continue
+                minion.mining.saplings.remove(sapling)
+            } else if (now - plantedAt >= minion.stats.regenDelayTicks) {
+                grow(minion, definition, sapling)
             }
-            if (now - plantedAt < minion.stats.regenDelayTicks) {
-                continue
-            }
-            sapling.block.type = Material.AIR
-            val grown = trees.growTree(sapling, definition, minion.entity.location) { canWork(minion, it) }
-            minion.mining.standingTrees += grown
-            (grown.logs + grown.leaves).mapTo(minion.mining.seeded) { it.location }
-            saplings.remove()
         }
+    }
+
+    private fun grow(minion: Minion, definition: MinionBlock, sapling: Location) {
+        sapling.block.type = Material.AIR
+        val grown = trees.growTree(sapling, definition, minion.entity.location) { canWork(minion, it) }
+        minion.mining.standingTrees += grown
+        (grown.logs + grown.leaves).mapTo(minion.mining.seeded) { it.location }
+        minion.mining.saplings.remove(sapling)
     }
 
     // The definition of the tree this minion fells.
@@ -119,44 +121,20 @@ class WoodcutterBehaviour(
     // The nearest air block on a valid surface with room for a tree above it,
     // kept as far from the minion as from any other tree.
     private fun findPlantSpot(minion: Minion, definition: MinionBlock): Location? {
-        val radius = minion.stats.radius
         val center = minion.entity.location.block
-        val world = minion.entity.world
         val expectedSurface = surfaceFor(minion, definition)
         val targets = minion.state.definition.targetBlocks
         val spacing = minion.state.definition.placement.spacing
         val plant = definition.plant
 
-        var best: Location? = null
-        var bestDistance = Double.MAX_VALUE
-
-        val minionGap = spacing.coerceAtLeast(MIN_MINION_GAP)
-
-        for (x in -radius..radius) {
-            for (z in -radius..radius) {
-                if (x in -minionGap..minionGap && z in -minionGap..minionGap) {
-                    continue
-                }
-                for (y in -1..1) {
-                    val candidate = world.getBlockAt(center.x + x, center.y + y, center.z + z)
-                    if (!isPlantable(minion, candidate, expectedSurface, targets)) {
-                        continue
-                    }
-                    val clear = PlantSpacing.isClear(minion, candidate, spacing) {
-                        targets.matches(it) || plant?.matches(it) == true
-                    }
-                    if (!clear) {
-                        continue
-                    }
-                    val distance = (x * x + y * y + z * z).toDouble()
-                    if (distance < bestDistance) {
-                        bestDistance = distance
-                        best = candidate.location
-                    }
-                }
+        val spot = BlockOffset.around(minion.stats.radius, -1..1, gap = spacing.coerceAtLeast(MIN_MINION_GAP))
+            .map { offset -> offset to offset.from(center, minion) }
+            .filter { (_, block) -> isPlantable(minion, block, expectedSurface, targets) }
+            .filter { (_, block) ->
+                PlantSpacing.isClear(minion, block, spacing) { targets.matches(it) || plant?.matches(it) == true }
             }
-        }
-        return best
+            .minByOrNull { (offset, _) -> offset.distanceSquared }
+        return spot?.run { second.location }
     }
 
     private fun isPlantable(
@@ -175,14 +153,7 @@ class WoodcutterBehaviour(
             (SeedSurface.isPrepared(below, expectedSurface) || canWork(minion, below))
     }
 
-    private fun hasClearance(block: Block): Boolean =
-        (1..CLEARANCE_HEIGHT).all {
-            block.world.getBlockAt(block.x, block.y + it, block.z).type == Material.AIR
-        }
-
     private companion object {
-        const val CLEARANCE_HEIGHT = 4
-
         /** A trunk is never planted right beside the minion, whatever the spacing. */
         const val MIN_MINION_GAP = 1
     }
@@ -191,3 +162,8 @@ class WoodcutterBehaviour(
 // The tree's own surface wins over the minion's.
 private fun surfaceFor(minion: Minion, definition: MinionBlock): TestableBlock? =
     definition.surface ?: minion.state.definition.placement.surfaceBlock
+
+private fun hasClearance(block: Block): Boolean =
+    (1..CLEARANCE_HEIGHT).all {
+        block.world.getBlockAt(block.x, block.y + it, block.z).type == Material.AIR
+    }

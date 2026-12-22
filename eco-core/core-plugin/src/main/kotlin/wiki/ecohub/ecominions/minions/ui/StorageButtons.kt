@@ -1,5 +1,9 @@
 package wiki.ecohub.ecominions.minions.ui
 
+import org.bukkit.Material
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.placeholders.TemplateContext
 import wiki.ecohub.ecominions.core.text.Messages
@@ -10,10 +14,6 @@ import wiki.ecohub.ecominions.minions.model.accepts
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionCollectService
 import wiki.ecohub.ecominions.minions.service.MinionInput
-import org.bukkit.Material
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
-import wiki.ecohub.config.Config
 import wiki.ecohub.game.entity.isReachableOrWarn
 import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.Slot
@@ -22,7 +22,7 @@ import wiki.ecohub.modules.menus.slot.Slot
 class StorageButtons(
     private val messages: Messages,
     private val chrome: MenuChrome,
-    private val storageView: MinionStorageView,
+    val storageView: MinionStorageView,
     private val collector: MinionCollectService,
     private val input: MinionInput,
     private val fuels: FuelService
@@ -65,7 +65,7 @@ class StorageButtons(
                         player.sendMessage(messages.line("messages.inventory-full"))
                     } else {
                         player.sendMessage(
-                            messages.line("messages.collected", TemplateContext.of("count" to collected))
+                            messages.line("messages.collected", TemplateContext.from("count" to collected))
                         )
                     }
                     menu.refresh(player)
@@ -87,7 +87,7 @@ class StorageButtons(
                     null
                 }
                 if (dropped != null) {
-                    player.sendMessage(messages.line("messages.dropped", TemplateContext.of("count" to dropped)))
+                    player.sendMessage(messages.line("messages.dropped", TemplateContext.from("count" to dropped)))
                     menu.refresh(player)
                 }
             }
@@ -100,7 +100,7 @@ class StorageButtons(
                     val claimed = collector.claimExperience(player, minion)
                     player.sendMessage(
                         if (claimed > 0) {
-                            messages.line("messages.claimed-xp", TemplateContext.of("amount" to claimed))
+                            messages.line("messages.claimed-xp", TemplateContext.from("amount" to claimed))
                         } else {
                             messages.line("messages.no-stored-xp")
                         }

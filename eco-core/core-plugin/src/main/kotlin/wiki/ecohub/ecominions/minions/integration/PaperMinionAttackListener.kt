@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.minions.service.MinionService
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent
 import org.bukkit.entity.ArmorStand
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import wiki.ecohub.core.plugin.startup.Prerequisite
+import wiki.ecohub.ecominions.minions.service.MinionService
 
 /**
  * Opens a minion when it is hit. An invulnerable stand never fires a damage event, so
@@ -20,7 +20,7 @@ class PaperMinionAttackListener(
     @EventHandler(ignoreCancelled = true)
     fun onAttack(event: PrePlayerAttackEntityEvent) {
         val stand = event.attacked as? ArmorStand ?: return
-        val minion = minions.getByEntity(stand) ?: return
+        val minion = minions.live.getByEntity(stand) ?: return
 
         event.isCancelled = true
         placementListener.openIfAllowed(event.player, minion)

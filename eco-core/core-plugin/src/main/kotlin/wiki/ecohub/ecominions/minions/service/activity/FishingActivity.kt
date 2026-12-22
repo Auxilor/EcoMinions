@@ -1,36 +1,27 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
-import wiki.ecohub.ecominions.api.event.MinionCatchEvent
-import wiki.ecohub.ecominions.core.event.EventDispatcher
-import wiki.ecohub.ecominions.core.world.isSolidBlock
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.ownerPlayer
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionCatchFish
-import wiki.ecohub.ecominions.minions.service.ExperienceSink
-import wiki.ecohub.ecominions.minions.service.FishingLootRoller
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.MinionWorkArea
 import org.bukkit.Material
 import org.bukkit.Particle
 import org.bukkit.block.Block
 import org.bukkit.block.data.Levelled
 import org.bukkit.entity.Player
-import org.bukkit.event.HandlerList
+import wiki.ecohub.ecominions.api.event.MinionCatchEvent
+import wiki.ecohub.ecominions.core.world.isSolidBlock
+import wiki.ecohub.ecominions.libreforge.DropSource
+import wiki.ecohub.ecominions.libreforge.ownerPlayer
+import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionCatchFish
+import wiki.ecohub.ecominions.minions.service.FishingLootRoller
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.MinionWorkArea
 import wiki.ecohub.rules.trigger.DropCause
 import kotlin.random.Random
 
 /** Casts into water sources in its box. Self-seeding lays the pool one source at a time. */
 class FishingActivity(
     private val roller: FishingLootRoller,
-    private val dispatch: MinionTriggerDispatch,
-    private val events: EventDispatcher,
-    private val experience: ExperienceSink,
+    private val services: ActivityServices,
     private val ownerOf: (Minion) -> Player? = { it.ownerPlayer() },
-    private val listening: (HandlerList) -> Boolean = { it.registeredListeners.isNotEmpty() },
-    private val isWaterSource: (Block) -> Boolean = ::isStillWater,
-    private val splash: (Block) -> Unit = { block ->
-        block.world.spawnParticle(Particle.SPLASH, block.location.add(BLOCK_CENTRE, 1.0, BLOCK_CENTRE), SPLASH_COUNT)
-    },
+    private val pool: WaterAccess = WaterAccess(),
     private val random: Random = Random.Default,
     private val canWork: (Minion, Block) -> Boolean = { _, _ -> true }
 ) : MinionActivity {
@@ -41,7 +32,7 @@ class FishingActivity(
             return
         }
         minion.mining.pendingCatch = null
-        if (isWaterSource(water)) {
+        if (pool.isSource(water)) {
             catch(minion, water)
         }
     }
@@ -75,7 +66,7 @@ class FishingActivity(
             else -> {
                 minion.mining.pendingCatch = water
                 minion.mining.breakAt = now + minion.stats.efficiencyTicks
-                splash(water)
+                pool.splash(water)
                 ActivityResult.WORKED
             }
         }
@@ -98,19 +89,18 @@ class FishingActivity(
     private fun catch(minion: Minion, water: Block) {
         val roll = roller.roll(minion, water.location, ownerOf(minion))
         val event = MinionCatchEvent(minion, water, roll.drops.toMutableList(), roll.experience)
-        if (listening(MinionCatchEvent.getHandlerList()) && !events.dispatch(event)) {
+        if (services.isListening(MinionCatchEvent.getHandlerList()) && !services.events.dispatch(event)) {
             return
         }
-        val result = dispatch.drops(
+        val result = services.dispatch.drops(
             minion = minion,
             trigger = TriggerMinionCatchFish,
             drops = event.drops,
-            block = water,
-            location = water.location,
-            cause = DropCause.CUSTOM
+            source = DropSource(cause = DropCause.CUSTOM, location = water.location, block = water)
         )
-        dispatch.storeAndDispatchCollect(minion, result.results.map { (item, _) -> item })
-        experience.add(minion, event.experience + result.results.sumOf { it.xp } + result.contributedExperience)
+        services.dispatch.storeAndDispatchCollect(minion, result.results.map { (item, _) -> item })
+        val earned = event.experience + result.results.sumOf { it.xp } + result.contributedExperience
+        services.experience.add(minion, earned)
     }
 
     // Cached between rescans, except while short of water, so a pool built by hand is found on the next cycle.
@@ -124,7 +114,7 @@ class FishingActivity(
         return mining.waterBlocks
     }
 
-    private fun scan(minion: Minion): List<Block> = MinionWorkArea.blocks(minion).filter(isWaterSource)
+    private fun scan(minion: Minion): List<Block> = MinionWorkArea.blocks(minion).filter(pool.isSource)
 
     private fun seed(minion: Minion): Boolean {
         val spot = MinionWorkArea.blocks(minion)
@@ -144,10 +134,19 @@ class FishingActivity(
     private companion object {
         const val NO_WATER = "no-water"
         const val RESCAN_CYCLES = 20
-        const val SPLASH_COUNT = 8
-        const val BLOCK_CENTRE = 0.5
     }
 }
+
+/** How a fishing minion finds water and shows its cast. */
+class WaterAccess(
+    val isSource: (Block) -> Boolean = ::isStillWater,
+    val splash: (Block) -> Unit = { block ->
+        block.world.spawnParticle(Particle.SPLASH, block.location.add(BLOCK_CENTRE, 1.0, BLOCK_CENTRE), SPLASH_COUNT)
+    }
+)
+
+private const val SPLASH_COUNT = 8
+private const val BLOCK_CENTRE = 0.5
 
 private fun isStillWater(block: Block): Boolean =
     block.type == Material.WATER && (block.blockData as? Levelled)?.level == 0

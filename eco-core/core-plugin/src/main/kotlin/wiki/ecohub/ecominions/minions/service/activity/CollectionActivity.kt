@@ -1,27 +1,20 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
-import wiki.ecohub.ecominions.api.event.MinionCollectItemEvent
-import wiki.ecohub.ecominions.core.event.EventDispatcher
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionCollectItem
-import wiki.ecohub.ecominions.minions.model.CollectionSettings
-import wiki.ecohub.ecominions.minions.service.ExperienceSink
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.minions.service.WorkAreaEntities
 import org.bukkit.block.Block
 import org.bukkit.entity.ExperienceOrb
 import org.bukkit.entity.Item
-import org.bukkit.event.HandlerList
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.api.event.MinionCollectItemEvent
+import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionCollectItem
+import wiki.ecohub.ecominions.minions.model.CollectionSettings
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.minions.service.WorkAreaEntities
 
 /** Picks up dropped items and XP orbs in its box. Earns nothing offline: nothing drops while nobody is there. */
 class CollectionActivity(
     private val entities: WorkAreaEntities,
-    private val dispatch: MinionTriggerDispatch,
-    private val events: EventDispatcher,
-    private val experience: ExperienceSink,
+    private val services: ActivityServices,
     private val isMinionItem: (ItemStack) -> Boolean,
-    private val listening: (HandlerList) -> Boolean = { it.registeredListeners.isNotEmpty() },
     private val canWork: (Minion, Block) -> Boolean = { _, _ -> true }
 ) : MinionActivity {
 
@@ -65,15 +58,16 @@ class CollectionActivity(
         !isMinionItem(stack) && (settings.targetItems.isEmpty() || settings.targetItems.any { it.matches(stack) })
 
     private fun allowedByListeners(minion: Minion, item: Item): Boolean =
-        !listening(MinionCollectItemEvent.getHandlerList()) || events.dispatch(MinionCollectItemEvent(minion, item))
+        !services.isListening(MinionCollectItemEvent.getHandlerList()) ||
+            services.events.dispatch(MinionCollectItemEvent(minion, item))
 
     private fun store(minion: Minion, item: Item, stack: ItemStack): Boolean {
-        val leftover = dispatch.storeAndDispatchCollect(minion, listOf(stack.clone())).sumOf { it.amount }
+        val leftover = services.dispatch.storeAndDispatchCollect(minion, listOf(stack.clone())).sumOf { it.amount }
         val stored = stack.amount - leftover
         if (stored <= 0) {
             return false
         }
-        dispatch.collect(minion, TriggerMinionCollectItem, stack, stored.toDouble())
+        services.dispatch.collect(minion, TriggerMinionCollectItem, stack, stored.toDouble())
         if (leftover > 0) {
             item.itemStack = stack.clone().apply { amount = leftover }
         } else {
@@ -87,7 +81,7 @@ class CollectionActivity(
             minion,
             ExperienceOrb::class.java
         ).filter { it.isValid && canWork(minion, it.location.block) }
-        experience.store(minion, orbs.sumOf { it.experience })
+        services.experience.store(minion, orbs.sumOf { it.experience })
         orbs.forEach { it.remove() }
         return orbs.size
     }

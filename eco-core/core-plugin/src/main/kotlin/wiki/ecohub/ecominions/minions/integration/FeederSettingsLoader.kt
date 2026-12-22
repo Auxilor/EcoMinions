@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.minions.integration
 
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.ecominions.fuel.service.FuelService
 import wiki.ecohub.ecominions.minions.model.FeederSettings
-import wiki.ecohub.config.Config
 
 /**
  * Reads a feeder's `fuels` filter, dropping ids that name no registered fuel.

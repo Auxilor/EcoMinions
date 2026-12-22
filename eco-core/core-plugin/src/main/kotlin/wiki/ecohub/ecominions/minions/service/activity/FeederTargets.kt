@@ -1,14 +1,14 @@
 package wiki.ecohub.ecominions.minions.service.activity
 
+import org.bukkit.Location
+import org.bukkit.entity.ArmorStand
+import org.bukkit.entity.Entity
 import wiki.ecohub.ecominions.api.island.MinionIsland
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.fuel.service.FuelService
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.WorkAreaEntities
-import org.bukkit.Location
-import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.Entity
 
 /**
  * Which minions around a feeder it may refuel.

@@ -1,18 +1,16 @@
 package wiki.ecohub.ecominions.minions.ui
 
-import wiki.ecohub.ecominions.core.config.SettingsHolder
+import org.bukkit.Bukkit
+import org.bukkit.Location
+import org.bukkit.entity.Player
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecominions.core.lifecycle.MinionClock
 import wiki.ecohub.ecominions.core.lifecycle.Tickable
-import wiki.ecohub.ecominions.minions.model.MinionSettings
 import wiki.ecohub.ecominions.minions.model.ParticleSettings
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionActivityService
 import wiki.ecohub.ecominions.minions.service.MinionService
 import wiki.ecohub.ecominions.minions.service.MinionWorkArea
-import org.bukkit.Bukkit
-import org.bukkit.Location
-import org.bukkit.entity.Player
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.isReachable
 import wiki.ecohub.game.entity.runOwned
 
@@ -28,7 +26,6 @@ class MinionRenderLoop(
     private val animator: MinionAnimator,
     private val hologram: MinionHologram,
     private val particles: ParticleEmitter,
-    private val settings: SettingsHolder<MinionSettings>,
     private val activity: MinionActivityService,
     private val plugin: EcoPlugin
 ) : Tickable {
@@ -37,9 +34,9 @@ class MinionRenderLoop(
 
     override fun tick() {
         val now = MinionClock.now
-        val hologramInterval = settings.value.hologramRefreshTicks
+        val hologramInterval = hologram.refreshTicks
 
-        for (minion in minions.all()) {
+        for (minion in minions.live.all()) {
             minion.entity.runOwned(plugin) { render(minion, now, hologramInterval) }
         }
     }

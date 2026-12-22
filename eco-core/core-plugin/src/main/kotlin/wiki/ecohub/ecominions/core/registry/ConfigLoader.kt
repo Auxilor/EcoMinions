@@ -1,7 +1,7 @@
 package wiki.ecohub.ecominions.core.registry
 
-import wiki.ecohub.ecominions.core.error.LoadContext
 import wiki.ecohub.config.Config
+import wiki.ecohub.ecominions.core.error.LoadContext
 
 /**
  * Turns one config file into one validated model object.

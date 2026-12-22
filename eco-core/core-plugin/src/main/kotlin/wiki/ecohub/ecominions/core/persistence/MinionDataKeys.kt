@@ -10,7 +10,7 @@ import wiki.ecohub.core.plugin.EcoPlugin
  * Keys are namespaced by the plugin, so the stored namespace stays `ecominions`.
  */
 class MinionDataKeys(plugin: EcoPlugin) {
-    val isMinion: NamespacedKey = NamespacedKey(plugin, "is_minion")
+    val minionMarker: NamespacedKey = NamespacedKey(plugin, "is_minion")
     val type: NamespacedKey = NamespacedKey(plugin, "type")
     val level: NamespacedKey = NamespacedKey(plugin, "level")
     val xp: NamespacedKey = NamespacedKey(plugin, "xp")

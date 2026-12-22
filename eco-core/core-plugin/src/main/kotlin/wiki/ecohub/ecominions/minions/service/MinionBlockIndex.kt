@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.minions.integration.VanillaBlockDefaults
-import wiki.ecohub.ecominions.minions.model.MinionBlock
 import org.bukkit.Material
 import org.bukkit.block.Block
+import wiki.ecohub.ecominions.minions.integration.VanillaBlockDefaults
+import wiki.ecohub.ecominions.minions.model.MinionBlock
 
 /**
  * Finds the `blocks/` definition that describes a block.

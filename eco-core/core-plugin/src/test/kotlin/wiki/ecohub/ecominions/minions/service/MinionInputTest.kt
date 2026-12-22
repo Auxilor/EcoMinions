@@ -1,5 +1,16 @@
 package wiki.ecohub.ecominions.minions.service
 
+import io.mockk.every
+import io.mockk.mockk
+import org.bukkit.Material
+import org.bukkit.entity.ArmorStand
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.event.MinionDepositEvent
 import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
 import wiki.ecohub.ecominions.fuel.model.Fuel
@@ -12,17 +23,6 @@ import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.model.MinionStats
 import wiki.ecohub.ecominions.minions.model.MinionStorage
 import wiki.ecohub.ecominions.testsupport.FakeItemLookup
-import io.mockk.every
-import io.mockk.mockk
-import org.bukkit.Material
-import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertSame
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
 import java.util.concurrent.CopyOnWriteArrayList
 
 class MinionInputTest {
@@ -66,12 +66,12 @@ class MinionInputTest {
         stats = stats
     )
 
-    private fun feeder() = minion(MinionDefinitionFixture.build(feeder = FeederSettings(listOf("coal"))))
+    private fun feeder() = minion(MinionDefinitionFixture(feeder = FeederSettings(listOf("coal"))).build())
 
     private fun breeder() = minion(
-        MinionDefinitionFixture.build(
+        MinionDefinitionFixture(
             breeder = BreederSettings(emptyList(), listOf(FakeItemLookup.testable(Material.WHEAT)), "8")
-        )
+        ).build()
     )
 
     @Test
@@ -154,7 +154,7 @@ class MinionInputTest {
 
     @Test
     fun `a miner takes no input`() {
-        assertFalse(input.takesInput(MinionDefinitionFixture.build()))
+        assertFalse(input.takesInput(MinionDefinitionFixture().build()))
         assertTrue(input.takesInput(feeder().state.definition))
         assertTrue(input.takesInput(breeder().state.definition))
     }

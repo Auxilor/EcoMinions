@@ -1,11 +1,11 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import wiki.ecohub.ecominions.minions.service.MinionService
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryCreativeEvent
+import wiki.ecohub.ecominions.minions.service.MinionService
 
 /**
  * Stops creative pick-block on a minion handing out a plain armor stand.
@@ -22,7 +22,7 @@ class MinionPickListener(
     fun onCreativePick(event: InventoryCreativeEvent) {
         val player = (event.whoClicked as? Player)?.takeIf { event.cursor.type == Material.ARMOR_STAND }
         val stand = player?.targetedArmorStand(PICK_RANGE)
-        if (stand != null && minions.getByEntity(stand) != null) {
+        if (stand != null && minions.live.getByEntity(stand) != null) {
             event.isCancelled = true
         }
     }

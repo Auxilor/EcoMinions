@@ -1,18 +1,18 @@
 package wiki.ecohub.ecominions.minions.service
 
+import org.bukkit.Location
+import org.bukkit.entity.ArmorStand
+import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
+import wiki.ecohub.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
 import wiki.ecohub.ecominions.fuel.service.FuelService
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.MinionModel
 import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.model.MinionStats
 import wiki.ecohub.ecominions.minions.model.MinionStorage
-import org.bukkit.Location
-import org.bukkit.entity.ArmorStand
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.provider.hologram.Hologram
 import java.util.UUID
-import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
-import wiki.ecohub.ecominions.api.minion.MinionDefinition as ApiMinionDefinition
 
 /**
  * A minion that exists in the world: its persisted state, its stand, its storage
@@ -174,7 +174,7 @@ class Minion(
     override val isStorageFull: Boolean
         get() = storage.isFull
 
-    override fun toString(): String = "Minion(uuid=$uuid, type=${state.definition.id}, owner=${state.owner})"
+    override fun toString(): String = "Minion(uuid=$uuid, type=${state.definition.id}, owner=${state.owner ?: "none"})"
 
     enum class AnimationState { IDLE, MINING, FULL, BLOCKED, OFFLINE }
 

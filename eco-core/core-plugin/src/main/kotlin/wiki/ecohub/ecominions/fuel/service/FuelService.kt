@@ -1,10 +1,10 @@
 package wiki.ecohub.ecominions.fuel.service
 
+import org.bukkit.inventory.ItemStack
+import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
 import wiki.ecohub.ecominions.core.registry.ConfigDrivenRegistry
 import wiki.ecohub.ecominions.fuel.model.Fuel
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.item.Items
-import wiki.ecohub.ecominions.api.minion.Minion as ApiMinion
 
 /**
  * Owns fuel lookups and burn state queries.

@@ -1,8 +1,8 @@
 package wiki.ecohub.ecominions.minions.ui
 
-import wiki.ecohub.ecominions.minions.model.ParticleSettings
 import org.bukkit.Location
 import org.bukkit.entity.Player
+import wiki.ecohub.ecominions.minions.model.ParticleSettings
 import kotlin.random.Random
 
 /**

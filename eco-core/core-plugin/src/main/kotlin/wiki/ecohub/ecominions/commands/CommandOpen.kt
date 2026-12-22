@@ -1,9 +1,9 @@
 package wiki.ecohub.ecominions.commands
 
-import wiki.ecohub.ecominions.minions.ui.TypeSelectMenu
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.ecominions.minions.ui.TypeSelectMenu
 
 /** `/minions open` - the type browser. */
 internal fun CommandBuilder<CommandSender>.openCommand(

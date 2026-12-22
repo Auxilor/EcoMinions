@@ -1,17 +1,17 @@
 package wiki.ecohub.ecominions.libreforge
 
-import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
-import wiki.ecohub.ecominions.minions.model.MinionState
-import wiki.ecohub.ecominions.minions.service.Minion
-import wiki.ecohub.ecominions.upgrades.model.TierCost
-import wiki.ecohub.ecominions.upgrades.model.Upgrade
-import wiki.ecohub.ecominions.upgrades.model.UpgradeTier
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
+import wiki.ecohub.ecominions.minions.model.MinionState
+import wiki.ecohub.ecominions.minions.service.Minion
+import wiki.ecohub.ecominions.upgrades.model.TierCost
+import wiki.ecohub.ecominions.upgrades.model.Upgrade
+import wiki.ecohub.ecominions.upgrades.model.UpgradeTier
 import wiki.ecohub.rules.holder.Holder
 
 class MinionHoldersTest {
@@ -36,7 +36,7 @@ class MinionHoldersTest {
     )
 
     private fun minion(upgrades: Map<String, Int>, typeHolder: Holder?): Minion {
-        val type = MinionDefinitionFixture.build(allowedUpgradeIds = listOf("speed"), holder = typeHolder)
+        val type = MinionDefinitionFixture(allowedUpgradeIds = listOf("speed"), holder = typeHolder).build()
         val state = MinionState(definition = type, upgrades = upgrades)
         return mockk<Minion>().also { mock -> every { mock.state } returns state }
     }
@@ -76,7 +76,7 @@ class MinionHoldersTest {
     @Test
     @DisplayName("an upgrade the type does not allow is ignored")
     fun upgradeTypeNotAllowIgnored() {
-        val type = MinionDefinitionFixture.build(allowedUpgradeIds = emptyList(), holder = null)
+        val type = MinionDefinitionFixture(allowedUpgradeIds = emptyList(), holder = null).build()
         val state = MinionState(definition = type, upgrades = mapOf("speed" to 1))
         val minion = mockk<Minion>().also { mock -> every { mock.state } returns state }
 
@@ -91,7 +91,7 @@ class MinionHoldersTest {
 
     @Test
     fun `disabled upgrade gives none`() {
-        val type = MinionDefinitionFixture.build(allowedUpgradeIds = listOf("speed"), holder = null)
+        val type = MinionDefinitionFixture(allowedUpgradeIds = listOf("speed"), holder = null).build()
         val state = MinionState(definition = type, upgrades = mapOf("speed" to 1), disabledUpgrades = setOf("speed"))
         val minion = mockk<Minion>().also { mock -> every { mock.state } returns state }
 
@@ -107,7 +107,7 @@ class MinionHoldersTest {
             tiers = speed.tiers,
             isToggleable = false
         )
-        val type = MinionDefinitionFixture.build(allowedUpgradeIds = listOf("speed"), holder = null)
+        val type = MinionDefinitionFixture(allowedUpgradeIds = listOf("speed"), holder = null).build()
         val state = MinionState(definition = type, upgrades = mapOf("speed" to 1), disabledUpgrades = setOf("speed"))
         val minion = mockk<Minion>().also { mock -> every { mock.state } returns state }
 

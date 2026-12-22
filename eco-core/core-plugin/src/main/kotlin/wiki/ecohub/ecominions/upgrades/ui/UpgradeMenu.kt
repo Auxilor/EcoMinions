@@ -1,12 +1,14 @@
 package wiki.ecohub.ecominions.upgrades.ui
 
+import org.bukkit.Material
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionCloseEvent
 import wiki.ecohub.ecominions.api.event.MinionOpenEvent
 import wiki.ecohub.ecominions.api.menu.MinionMenuType
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.core.placeholders.TemplateContext
-import wiki.ecohub.ecominions.core.text.Messages
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionUpgradeService
 import wiki.ecohub.ecominions.minions.ui.MenuChrome
@@ -18,15 +20,12 @@ import wiki.ecohub.ecominions.upgrades.model.Upgrade
 import wiki.ecohub.ecominions.upgrades.model.UpgradeMenuSettings
 import wiki.ecohub.ecominions.upgrades.model.UpgradeTier
 import wiki.ecohub.ecominions.upgrades.service.UpgradeService
-import org.bukkit.Material
-import org.bukkit.entity.Player
-import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.entity.isReachableOrWarn
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.math.toNumeral
+import wiki.ecohub.modules.menus.component.addComponent
 import wiki.ecohub.modules.menus.helper.SlotLocation
 import wiki.ecohub.modules.menus.helper.addCustomSlots
-import wiki.ecohub.modules.menus.component.addComponent
 import wiki.ecohub.modules.menus.helper.getSlotLocations
 import wiki.ecohub.modules.menus.helper.menu
 import wiki.ecohub.modules.menus.helper.slot
@@ -35,13 +34,14 @@ import wiki.ecohub.modules.menus.slot.Slot
 /** One upgrade's tier ladder, and the buy action for the next rung. */
 class UpgradeMenu(
     private val settings: SettingsHolder<UpgradeMenuSettings>,
-    private val messages: Messages,
     private val chrome: MenuChrome,
     private val upgrades: UpgradeService,
     private val purchases: MinionUpgradeService,
     private val costSelect: CostSelectMenu,
     private val events: EventDispatcher
 ) {
+    private val messages = chrome.messages
+
     /** Set by the composition root: where the back button leads. */
     var onBack: ((Player, Minion) -> Unit)? = null
 
@@ -54,7 +54,7 @@ class UpgradeMenu(
         val rows = current.upgradeRows
         val owned = upgrades.tierOf(minion, upgrade)
         val tierArea = chrome.area(current.upgradeSection, "tier-area", rows)
-        val context = TemplateContext.of(
+        val context = TemplateContext.from(
             UpgradePlaceholders.UPGRADE to upgrade,
             "tier" to owned
         )
@@ -102,7 +102,7 @@ class UpgradeMenu(
         tier: UpgradeTier,
         owned: Int
     ): Slot {
-        val state = TierState.of(tier.level, owned)
+        val state = TierState.forLevel(tier.level, owned)
         val item = chrome.named(
             state.material,
             messages.render("${prefixFor(state)}${upgrade.name} ${tier.level.toNumeral()}"),
@@ -120,7 +120,7 @@ class UpgradeMenu(
 
     private fun tierLore(player: Player, upgrade: Upgrade, tier: UpgradeTier): List<String> {
         val lore = mutableListOf<String>()
-        val context = TemplateContext.of(
+        val context = TemplateContext.from(
             UpgradePlaceholders.UPGRADE to upgrade,
             UpgradePlaceholders.TIER to tier
         )
@@ -140,15 +140,15 @@ class UpgradeMenu(
     private fun buy(player: Player, minion: Minion, upgrade: Upgrade, tier: UpgradeTier) {
         when (tier.costs.size) {
             0 -> player.sendMessage(messages.line("messages.no-payment-method"))
-            1 -> {
-                if (!minion.entity.isReachableOrWarn(MENU_ACTION)) {
-                    return
-                }
-                val result = purchases.purchase(player, minion, upgrade, tier, tier.costs.first())
-                finishPurchase(player, minion, upgrade, tier, result)
-            }
-
+            1 -> buyWithOnlyCost(player, minion, upgrade, tier)
             else -> costSelect.open(player, minion, upgrade, tier)
+        }
+    }
+
+    private fun buyWithOnlyCost(player: Player, minion: Minion, upgrade: Upgrade, tier: UpgradeTier) {
+        if (minion.entity.isReachableOrWarn(MENU_ACTION)) {
+            val result = purchases.purchase(player, minion, upgrade, tier, tier.costs.first())
+            finishPurchase(player, minion, upgrade, tier, result)
         }
     }
 
@@ -176,7 +176,7 @@ class UpgradeMenu(
         upgrade: Upgrade,
         tier: UpgradeTier
     ) {
-        val context = TemplateContext.of(
+        val context = TemplateContext.from(
             UpgradePlaceholders.UPGRADE to upgrade,
             "upgrade" to upgrade.name,
             "tier" to tier.level
@@ -211,7 +211,7 @@ class UpgradeMenu(
         LOCKED(Material.GRAY_STAINED_GLASS_PANE);
 
         companion object {
-            fun of(level: Int, owned: Int): TierState = when {
+            fun forLevel(level: Int, owned: Int): TierState = when {
                 level == owned -> CURRENT
                 level < owned -> OWNED
                 level == owned + 1 -> NEXT
