@@ -69,6 +69,7 @@ import wiki.ecohub.ecominions.minions.integration.MinionSettingsLoader
 import wiki.ecohub.ecominions.minions.integration.MinionSlayerListener
 import wiki.ecohub.ecominions.minions.integration.PaperMinionAttackListener
 import wiki.ecohub.ecominions.minions.integration.PaperMinionPickListener
+import wiki.ecohub.ecominions.minions.integration.SpigotMinionDamageListener
 import wiki.ecohub.ecominions.minions.integration.VanillaBlockDefaults
 import wiki.ecohub.ecominions.minions.integration.items.EcoItemsIntegrationService
 import wiki.ecohub.ecominions.minions.integration.model.EcoModelProvider
@@ -551,6 +552,7 @@ class EcoMinionsPlugin : EcoPlugin() {
         placementListener,
         MinionRenameListener(minionService, identity, minionAccess, minionSettings, messages),
         PaperMinionAttackListener(minionService, placementListener).takeIf { PaperMinionAttackListener.isSupported },
+        SpigotMinionDamageListener(minionService, minionSettings).takeIf { SpigotMinionDamageListener.isNeeded },
         MinionPickListener(minionService),
         if (PaperMinionPickListener.isSupported) PaperMinionPickListener(minionService) else null,
         MinionChunkListener(hydration),
