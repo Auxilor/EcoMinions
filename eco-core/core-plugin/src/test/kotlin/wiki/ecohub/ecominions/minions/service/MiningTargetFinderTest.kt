@@ -3,6 +3,7 @@ package wiki.ecohub.ecominions.minions.service
 import io.mockk.every
 import io.mockk.mockk
 import org.bukkit.Material
+import org.bukkit.block.data.Ageable
 import org.bukkit.block.data.BlockData
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -127,23 +128,35 @@ class MiningTargetFinderTest {
         assertEquals(2, finder.find(minionAt(world, height = 1, floorOffset = 2))?.y)
     }
 
+    @Test
+    @DisplayName("a young column is cut at its base once it has grown")
+    fun youngColumnIsCutAtBase() {
+        val world = FakeWorld()
+        val young = mockk<Ageable> {
+            every { age } returns 0
+            every { maximumAge } returns 15
+        }
+        world.set(x = 1, y = 0, z = 0, material = Material.SUGAR_CANE)
+        world.setData(x = 1, y = 0, z = 0, data = young)
+        val cane = targetOf(Material.SUGAR_CANE).copy(stackedColumn = true)
+        val minion = minionAt(world, height = 3, target = cane)
+
+        assertNull(finder.find(minion))
+
+        world.set(x = 1, y = 1, z = 0, material = Material.SUGAR_CANE)
+
+        assertEquals(0, finder.find(minion)?.y)
+    }
+
     private fun minionAt(
         world: FakeWorld,
         radius: Int = 1,
         height: Int,
-        floorOffset: Int = MinionDefinition.FALLBACK_FLOOR_OFFSET
+        floorOffset: Int = MinionDefinition.FALLBACK_FLOOR_OFFSET,
+        target: MinionBlock = targetOf(Material.OAK_LOG)
     ): Minion {
         val type = MinionDefinitionFixture(
-            targetBlocks = TargetSet(
-                listOf(
-                    MinionBlock.regenDefault(
-                        id = "oak",
-                        lookup = "OAK_LOG",
-                        block = FakeBlockLookup.testable(Material.OAK_LOG)
-                    )
-                        .copy(vanillaMaterial = Material.OAK_LOG)
-                )
-            ),
+            targetBlocks = TargetSet(listOf(target)),
             baseStats = MinionDefinitionFixture().build().baseStats.copy(floorOffset = floorOffset)
         ).build()
         return mockk<Minion>().also { minion ->
@@ -154,4 +167,10 @@ class MiningTargetFinderTest {
             every { minion.mining } returns MiningState()
         }
     }
+
+    private fun targetOf(material: Material): MinionBlock = MinionBlock.regenDefault(
+        id = material.name.lowercase(),
+        lookup = material.name,
+        block = FakeBlockLookup.testable(material)
+    ).copy(vanillaMaterial = material)
 }

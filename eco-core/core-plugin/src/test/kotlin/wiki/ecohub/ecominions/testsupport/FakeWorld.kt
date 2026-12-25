@@ -21,6 +21,8 @@ import java.util.concurrent.ConcurrentHashMap
 class FakeWorld {
     private val blocks = ConcurrentHashMap<Triple<Int, Int, Int>, Material>()
 
+    private val blockData = ConcurrentHashMap<Triple<Int, Int, Int>, BlockData>()
+
     init {
         mockkStatic("wiki.ecohub.ecominions.core.world.BlockSolidityKt")
     }
@@ -33,6 +35,10 @@ class FakeWorld {
 
     fun set(x: Int, y: Int, z: Int, material: Material) {
         blocks[Triple(first = x, second = y, third = z)] = material
+    }
+
+    fun setData(x: Int, y: Int, z: Int, data: BlockData) {
+        blockData[Triple(first = x, second = y, third = z)] = data
     }
 
     fun typeAt(x: Int, y: Int, z: Int): Material = blocks[Triple(first = x, second = y, third = z)] ?: Material.AIR
@@ -60,7 +66,7 @@ class FakeWorld {
         }
     }
 
-    // Real block data needs a running server; nothing under test is Ageable.
+    // Real block data needs a running server; a test that needs it uses setData.
     // Drops need the item factory, which needs a server. Tests assert on
     // what the world looks like afterwards, not on the items.
     // A plain state: nothing in a fake world is a tile entity.
@@ -73,7 +79,7 @@ class FakeWorld {
         every { block.isSolidBlock } answers { typeAt(x, y, z) != Material.AIR }
         every { block.isPassable } answers { typeAt(x, y, z) == Material.AIR || typeAt(x, y, z) == Material.WATER }
         every { block.type = any() } answers { set(x, y, z, firstArg()) }
-        every { block.blockData } returns mockk<BlockData>()
+        every { block.blockData } returns (blockData[Triple(first = x, second = y, third = z)] ?: mockk<BlockData>())
         every { block.getDrops() } returns emptyList()
         every { block.state } returns mockk<BlockState>()
         val location = mockk<Location>()
