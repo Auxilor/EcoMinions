@@ -140,6 +140,10 @@ class Minion(
     override var burningFuelEndsAt: Long = 0L
         internal set
 
+    /** Whether fuel is burning now. The last fuel's ID stays set after it runs out. */
+    val isBurningFuel: Boolean
+        get() = burningFuelId != null && System.currentTimeMillis() < burningFuelEndsAt
+
     /**
      * Fuel left when this minion went idle.
      *

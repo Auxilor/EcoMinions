@@ -22,6 +22,6 @@ object ConditionMinionHasFuel : Condition<NoCompileData>("minion_has_fuel") {
         compileData: NoCompileData
     ): Boolean {
         val minion = dispatcher.get<Minion>() ?: return false
-        return minion.burningFuelId != null
+        return minion.isBurningFuel
     }
 }
