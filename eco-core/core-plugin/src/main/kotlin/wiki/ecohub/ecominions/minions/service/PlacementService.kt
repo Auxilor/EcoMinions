@@ -89,8 +89,7 @@ class PlacementService(
             owner = event.owner?.uniqueId,
             uuid = state.uuid ?: UUID.randomUUID()
         )
-        val minion = spawner.spawn(placed, event.location)
-        triggers.trigger(minion, TriggerMinionPlace)
+        val minion = spawner.spawn(placed, event.location) { triggers.trigger(it, TriggerMinionPlace) }
         return PlaceResult.Placed(minion)
     }
 

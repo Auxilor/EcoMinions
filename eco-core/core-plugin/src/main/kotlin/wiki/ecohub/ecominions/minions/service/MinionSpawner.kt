@@ -4,6 +4,7 @@ import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.entity.ArmorStand
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.core.plugin.startup.Prerequisite
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.core.persistence.InventoryCodec
 import wiki.ecohub.ecominions.minions.model.MinionSettings
@@ -18,7 +19,11 @@ class MinionSpawner(
     private val itemFactory: MinionItemFactory,
     private val settings: SettingsHolder<MinionSettings>
 ) {
-    fun spawn(state: MinionState, location: Location): Minion {
+    /**
+     * Spawns [state] at [location] and runs [onReady] once its effects apply: before this returns, or a few
+     * ticks later on Folia.
+     */
+    fun spawn(state: MinionState, location: Location, onReady: (Minion) -> Unit = {}): Minion {
         val world = location.world ?: error("Cannot spawn a minion in a null world")
         val stand = world.spawn(location, ArmorStand::class.java) { stand ->
             dressStand(stand, state)
@@ -31,7 +36,7 @@ class MinionSpawner(
         }
         repository.save(minion)
         val registered = minions.register(minion)
-        minions.refreshEffects(registered)
+        minions.refreshEffects(registered) { onReady(registered) }
         return registered
     }
 
@@ -44,11 +49,12 @@ class MinionSpawner(
             )
         )
 
+    // Spigot fires no event when an invulnerable stand is hit, so there [SpigotMinionDamageListener] protects it.
     private fun dressStand(stand: ArmorStand, state: MinionState) {
         stand.isSmall = true
         stand.isVisible = true
         stand.setGravity(false)
-        stand.isInvulnerable = settings.value.invulnerable
+        stand.isInvulnerable = settings.value.invulnerable && Prerequisite.HAS_PAPER.isMet
         stand.isPersistent = true
         stand.setBasePlate(false)
         stand.setArms(true)

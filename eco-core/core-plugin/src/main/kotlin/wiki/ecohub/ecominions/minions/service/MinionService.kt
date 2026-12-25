@@ -1,6 +1,7 @@
 package wiki.ecohub.ecominions.minions.service
 
 import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.core.plugin.startup.Prerequisite
 import wiki.ecohub.ecominions.core.registry.ConfigDrivenRegistry
 import wiki.ecohub.ecominions.libreforge.toDispatcher
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
@@ -133,13 +134,20 @@ class MinionService(
      * global dispatcher - a minion dispatcher is never swept automatically.
      * Conditions are re-evaluated too, as unchanged holders keep their old
      * results, and the change is applied now so a trigger fired straight
-     * after (such as minion_place) already sees the holders.
+     * after (such as minion_place) already sees the holders. Folia can only
+     * apply it a few ticks later, so such a trigger belongs in [onApplied].
      */
-    fun refreshEffects(minion: Minion) {
+    fun refreshEffects(minion: Minion, onApplied: () -> Unit = {}) {
         minion.toDispatcher().apply {
             HolderStates.forceMarkAllProviders(this)
             updateEffects()
             HolderStates.flushNow(this)
+        }
+
+        if (Prerequisite.HAS_FOLIA.isMet) {
+            plugin.scheduler.onEntity(minion.entity).runLater(EFFECT_DELAY_TICKS) { onApplied() }
+        } else {
+            onApplied()
         }
     }
 
@@ -163,5 +171,9 @@ class MinionService(
 
             refreshEffects(minion)
         }
+    }
+
+    private companion object {
+        const val EFFECT_DELAY_TICKS = 3L
     }
 }
