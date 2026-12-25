@@ -24,7 +24,7 @@ class MinionBlockIndex(
     private var index: Index? = null
 
     /** @return The definition for a configured id, or null if nothing defines it. */
-    fun forLookup(lookup: String): MinionBlock? = index().byLookup[lookup]
+    fun forLookup(lookup: String): MinionBlock? = index().byLookup[lookup.lowercase()]
 
     /**
      * @return The definition matching a block in the world.
@@ -52,7 +52,7 @@ class MinionBlockIndex(
     private fun build(): Index {
         val all = defaults.all() + definitions()
         return Index(
-            byLookup = all.associateBy { it.lookup },
+            byLookup = all.associateBy { it.lookup.lowercase() },
             byMaterial = all.mapNotNull { definition ->
                 definition.vanillaMaterial?.let { it to definition }
             }.toMap(),

@@ -39,6 +39,12 @@ class MinionBlockIndexTest {
     }
 
     @Test
+    @DisplayName("finds a definition whatever the case of the ID")
+    fun findsDefinitionInAnyCase() {
+        assertEquals(oak, index(listOf(oak)).forLookup("oak_log"))
+    }
+
+    @Test
     @DisplayName("returns null for an undefined lookup")
     fun returnsNullUndefinedLookup() {
         assertNull(index(listOf(oak)).forLookup("DIAMOND_ORE"))
