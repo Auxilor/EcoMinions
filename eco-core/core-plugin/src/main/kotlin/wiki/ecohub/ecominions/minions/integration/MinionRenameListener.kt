@@ -1,6 +1,6 @@
 package wiki.ecohub.ecominions.minions.integration
 
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import org.bukkit.ChatColor
 import org.bukkit.GameMode
 import org.bukkit.Material
 import org.bukkit.entity.ArmorStand
@@ -53,7 +53,7 @@ class MinionRenameListener(
 
     private fun rename(player: Player, minion: Minion, item: ItemStack): String? {
         val formatted = StringUtils.format(item.itemMeta.displayName.replace(oldValue = "%", newValue = ""))
-        val plain = PlainTextComponentSerializer.plainText().serialize(StringUtils.toComponent(formatted)).trim()
+        val plain = ChatColor.stripColor(formatted).orEmpty().trim()
         val maxLength = settings.value.renameMaxLength
 
         return when {
