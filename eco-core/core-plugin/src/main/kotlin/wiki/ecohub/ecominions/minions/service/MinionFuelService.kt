@@ -139,6 +139,7 @@ class MinionFuelService(
     }
 
     private fun start(minion: Minion, fuel: Fuel, durationMillis: Long) {
+        minion.checkFuelExpiry(fuels, triggers, events)
         applyMillis(minion, fuel, durationMillis)
         triggers.fuelStarted(minion, fuel.id)
     }

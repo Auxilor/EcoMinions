@@ -1,6 +1,5 @@
 package wiki.ecohub.ecominions.minions.service
 
-import wiki.ecohub.ecominions.api.event.MinionFuelExpireEvent
 import wiki.ecohub.ecominions.api.event.MinionStorageFullEvent
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.event.EventDispatcher
@@ -9,7 +8,6 @@ import wiki.ecohub.ecominions.fuel.service.FuelService
 import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
 import wiki.ecohub.ecominions.libreforge.toDispatcher
 import wiki.ecohub.ecominions.libreforge.triggers.TriggerGroupMinionStatic
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionFuelExpire
 import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionStorageFull
 import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionTick
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
@@ -51,7 +49,7 @@ class MinionTicker(
             return
         }
 
-        checkFuelExpiry(minion)
+        minion.checkFuelExpiry(fuels, dispatch, events)
         pollConditions(minion, now)
 
         val activity = work.activityOf(minion.state.definition.type)
@@ -99,19 +97,6 @@ class MinionTicker(
                 minion.mining.nextActionAt = now + speed
             }
         }
-    }
-
-    // Fuel expiry is never announced - it is inferred from the clock - so the
-    // transition has to be spotted by comparing against the previous tick.
-    private fun checkFuelExpiry(minion: Minion) {
-        val burning = fuels.activeFuelOf(minion) != null
-
-        if (minion.mining.wasBurningFuel && !burning) {
-            dispatch.trigger(minion, TriggerMinionFuelExpire)
-            minion.burningFuelId?.let { fuels.getById(it) }?.let { events.dispatch(MinionFuelExpireEvent(minion, it)) }
-        }
-
-        minion.mining.wasBurningFuel = burning
     }
 
     // libreforge never polls a custom dispatcher, so conditions that read

@@ -2,10 +2,12 @@ package wiki.ecohub.ecominions.minions.service
 
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import org.bukkit.Material
 import org.bukkit.entity.ArmorStand
 import org.bukkit.inventory.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -13,6 +15,7 @@ import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
 import wiki.ecohub.ecominions.fuel.model.Fuel
 import wiki.ecohub.ecominions.fuel.service.FuelService
 import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
+import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionFuelExpire
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.MinionState
@@ -71,6 +74,25 @@ class MinionFuelServiceTest {
             triggers = mockk(relaxed = true),
             events = RecordingEventDispatcher()
         )
+    }
+
+    // The feeder's tick can come before the minion's, which would then never see the gap.
+    @Test
+    fun `refuelling fires a missed end`() {
+        val subject = minion().apply { mining.wasBurningFuel = true }
+        val triggers = mockk<MinionTriggerDispatch>(relaxed = true)
+        val spent = mockk<FuelService>(relaxed = true)
+        every { spent.activeFuelOf(any()) } returns null
+
+        MinionFuelService(
+            fuels = spent,
+            repository = mockk(relaxed = true),
+            triggers = triggers,
+            events = RecordingEventDispatcher()
+        ).applyDirect(subject, fuel("coal"), durationMillis = 1_000L)
+
+        verify { triggers.trigger(subject, TriggerMinionFuelExpire) }
+        assertFalse(subject.mining.wasBurningFuel)
     }
 
     @Test
