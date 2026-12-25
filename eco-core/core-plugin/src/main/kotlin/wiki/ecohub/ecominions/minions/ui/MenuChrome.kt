@@ -18,6 +18,7 @@ import wiki.ecohub.modules.menus.slot.Slot
 import wiki.ecohub.modules.menus.slot.SlotArea
 import wiki.ecohub.modules.menus.slot.getSlotArea
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
+import wiki.ecohub.modules.menus.slot.mask.FillerSlot
 import wiki.ecohub.modules.menus.slot.mask.MaskItems
 
 /** The shared furniture every menu in the plugin uses. */
@@ -25,7 +26,7 @@ class MenuChrome(
     val messages: Messages
 ) {
     fun fillerMask(rows: Int): FillerMask =
-        FillerMask(MaskItems(fillerMaterial()), *Array(rows) { FULL_ROW })
+        FullMask(fillerItem(), rows)
 
     /** The mask set by the `mask` keys of [section], or [fillerMask] when it sets none. */
     fun mask(section: Config, rows: Int): FillerMask =
@@ -35,7 +36,7 @@ class MenuChrome(
      * The same item [fillerMask] paints, for slots that are set on every render
      * and so have to draw their own background when they have nothing to show.
      */
-    fun fillerItem(): ItemStack = ItemStack(fillerMaterial())
+    fun fillerItem(): ItemStack = named(fillerMaterial(), messages.line("gui.filler.name"))
 
     /**
      * The empty-slot item for a minion that players fill, listing what it takes as `%accepted%`,
@@ -99,11 +100,21 @@ class MenuChrome(
             ?: Material.BLACK_STAINED_GLASS_PANE
 
     private companion object {
-        const val FULL_ROW = "111111111"
         const val AREA_ROW = 2
         const val AREA_COLUMN = 2
         const val AREA_COLUMNS = 7
     }
+}
+
+private const val FULL_ROW = "111111111"
+
+/** Paints [item] over the whole menu. A plain [FillerMask] drops the name of its item. */
+private class FullMask(item: ItemStack, rows: Int) : FillerMask(MaskItems(item.type), *Array(rows) { FULL_ROW }) {
+    private val slot = FillerSlot(item)
+
+    override fun getMask(): List<List<Slot?>> = super.getMask().map { row -> row.map { slot } }
+
+    override fun getSlotAt(row: Int, column: Int): Slot = slot
 }
 
 /** Set [slot] at every one of [locations]. */
