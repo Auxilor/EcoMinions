@@ -7,28 +7,42 @@ import wiki.ecohub.game.particle.EmptyParticle
 import wiki.ecohub.game.particle.Particles
 
 /** Parses the `particles` section of a minion definition. */
-class ParticleSettingsLoader {
+class ParticleSettingsLoader(private val defaults: () -> ParticleSettings = { ParticleSettings.DEFAULT }) {
 
     fun load(section: Config?, context: LoadContext): ParticleSettings {
         if (section == null) {
-            return ParticleSettings.DEFAULT
+            return defaults()
         }
 
+        val default = defaults()
+
         return ParticleSettings(
-            full = layer(section, "full", context) ?: ParticleSettings.DEFAULT.full,
+            full = layer(section, "full", default.full, context),
             fullPlayerRadius = section.getIntOrNull("full.nearby-player-radius") ?: DEFAULT_RADIUS,
-            idle = layer(section, "idle", context),
+            idle = layer(section, "idle", default.idle, context),
             idlePlayerRadius = section.getIntOrNull("idle.nearby-player-radius") ?: DEFAULT_RADIUS,
-            blocked = layer(section, "blocked", context) ?: ParticleSettings.DEFAULT.blocked,
+            blocked = layer(section, "blocked", default.blocked, context),
             blockedPlayerRadius = section.getIntOrNull("blocked.nearby-player-radius") ?: DEFAULT_RADIUS
         )
     }
 
-    // Returns the configured layer, or null when the type does not describe one -
-    // either because the section is absent, or because it is explicitly disabled.
-    private fun layer(section: Config, name: String, context: LoadContext): ParticleSettings.Layer? {
-        val layer = section.getSubsection(name).takeIf { it.has("enabled") && it.getBool("enabled") }
-        return layer?.let { readLayer(it, context.with("particles.$name")) }
+    // Returns the configured layer, null when it is explicitly disabled, or [default]
+    // when the section is absent or its particle is invalid.
+    private fun layer(
+        section: Config,
+        name: String,
+        default: ParticleSettings.Layer?,
+        context: LoadContext
+    ): ParticleSettings.Layer? {
+        val layer = section.getSubsection(name)
+
+        return if (!layer.has("enabled")) {
+            default
+        } else if (layer.getBool("enabled")) {
+            readLayer(layer, context.with("particles.$name")) ?: default
+        } else {
+            null
+        }
     }
 
     // `particle` is an eco particle string, so a type can use any particle eco
