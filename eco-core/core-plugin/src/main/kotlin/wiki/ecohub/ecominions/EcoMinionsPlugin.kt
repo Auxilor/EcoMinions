@@ -4,6 +4,7 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.Listener
 import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.config.ConfigYml
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
@@ -483,6 +484,9 @@ class EcoMinionsPlugin : EcoPlugin() {
         )
     }
 
+    /** Keeps keys the default config lacks, as `limits.per-type.types` can list any minion type. */
+    override fun createConfigYml(): ConfigYml = ConfigYml(this, false)
+
     override fun loadConfigCategories(): List<NativeConfigCategory> =
         LibreforgeRegistrations.configCategories(blockDefinitions, minionTypes, upgrades, fuels, compactorRecipes)
 
@@ -490,6 +494,7 @@ class EcoMinionsPlugin : EcoPlugin() {
         islandProviders.prepare()
     }
 
+    /** Menus form a cycle, so their navigation is wired here rather than injected. */
     override fun handleEnable() {
         islandProviders.registerAll()
         MinionModel.Provider.entries
@@ -503,7 +508,9 @@ class EcoMinionsPlugin : EcoPlugin() {
         )
         shopIntegration.init()
         ecoItemsIntegration.init()
-        wireMenuNavigation()
+        upgradeListMenu.onBack = { player, minion -> mainMenu.open(player, minion) }
+        upgradeMenu.onBack = { player, minion -> upgradeListMenu.open(player, minion) }
+        costSelectMenu.onResult = upgradeMenu::finishPurchase
         registerPlaceholders()
         Bukkit.getServicesManager().register(EcoMinionsApi::class.java, api, this, ServicePriority.Normal)
 
@@ -560,13 +567,6 @@ class EcoMinionsPlugin : EcoPlugin() {
             minionTypes.values().size
         }
     )
-
-    // Menus form a cycle, so navigation is wired here rather than injected.
-    private fun wireMenuNavigation() {
-        upgradeListMenu.onBack = { player, minion -> mainMenu.open(player, minion) }
-        upgradeMenu.onBack = { player, minion -> upgradeListMenu.open(player, minion) }
-        costSelectMenu.onResult = upgradeMenu::finishPurchase
-    }
 
     private fun registerPlaceholders() {
         placeholderRegistrar.registerAll(
