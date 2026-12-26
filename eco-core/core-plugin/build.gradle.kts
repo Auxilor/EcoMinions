@@ -27,17 +27,17 @@ dependencies {
 
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     compileOnly("com.willfp:eco:$ecoVersion")
-    compileOnly("com.willfp:EcoShop:2026.41.1")
-    compileOnly("com.willfp:EcoItems:2026.41.1")
+    compileOnly("com.willfp:EcoShop:2026.51")
+    compileOnly("com.willfp:EcoItems:2026.51")
     compileOnly("com.bgsoftware:SuperiorSkyblockAPI:2026.3")
     compileOnly("world.bentobox:bentobox:2.7.0")
-    compileOnly("com.iridium:IridiumSkyblock:4.1.5")
+    compileOnly("com.iridium:IridiumSkyblock:4.1.6")
     compileOnly("com.github.angeschossen:LandsAPI:7.25.4") { isTransitive = false }
 
     testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     testImplementation("com.willfp:eco:$ecoVersion")
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
-    testImplementation("io.mockk:mockk:1.13.13")
+    testImplementation("io.mockk:mockk:1.14.13")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 
