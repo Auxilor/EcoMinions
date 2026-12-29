@@ -31,13 +31,13 @@ dependencies {
     compileOnly("wiki.ecohub:EcoShop:2027.01")
     compileOnly("wiki.ecohub:EcoItems:2027.01")
     compileOnly("com.bgsoftware:SuperiorSkyblockAPI:2026.3")
-    compileOnly("world.bentobox:bentobox:2.7.0")
+    compileOnly("world.bentobox:bentobox:3.27.0")
     compileOnly("com.iridium:IridiumSkyblock:4.1.5")
     compileOnly("com.github.angeschossen:LandsAPI:7.25.4") { isTransitive = false }
 
     testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("io.mockk:mockk:1.14.13")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 

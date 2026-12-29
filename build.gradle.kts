@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import wiki.ecohub.gradle.modules.EcoModulesExtension
 
 plugins {
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
     id("java")
     id("java-library")
     id("maven-publish")
@@ -122,7 +122,7 @@ allprojects {
         // eco/libreforge are declared per-module, NOT here: the published
         // core-api module must not see them.
         compileOnly("org.jetbrains:annotations:26.1.0")
-        compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.4.21")
+        compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
     }
 
     tasks {
