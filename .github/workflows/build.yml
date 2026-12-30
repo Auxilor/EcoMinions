@@ -33,4 +33,4 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
       - name: Build
-        run: chmod +x gradlew && ./gradlew build --full-stacktrace
+        run: ./gradlew build --full-stacktrace
