@@ -73,8 +73,11 @@ val apiJar by tasks.registering(Jar::class) {
 // Neither publication is attached to a software component, so only the single jar
 // and its pom are published - no sources, javadoc, or classified variants.
 afterEvaluate {
+    // shadowJar has the "all" classifier, but EcoHub looks for the jar without one.
     publishing.publications.named<MavenPublication>("private") {
-        artifact(tasks.named("shadowJar"))
+        artifact(tasks.named("shadowJar")) {
+            classifier = ""
+        }
     }
     publishing.publications.named<MavenPublication>("release") {
         artifact(apiJar) {
