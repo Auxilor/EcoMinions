@@ -5,12 +5,14 @@ on:
     paths:
       - '**/*.kt'
       - '**/*.kts'
+      - 'gradle.properties'
   push:
     branches:
       - master
     paths:
       - '**/*.kt'
       - '**/*.kts'
+      - 'gradle.properties'
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -31,4 +33,4 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
       - name: Build
-        run: chmod +x gradlew && ./gradlew build --full-stacktrace
+        run: ./gradlew build --full-stacktrace
