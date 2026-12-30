@@ -54,6 +54,7 @@ import wiki.ecohub.ecominions.minions.integration.DefinitionLookups
 import wiki.ecohub.ecominions.minions.integration.MenuSettingsLoader
 import wiki.ecohub.ecominions.minions.integration.MinionBlockLoader
 import wiki.ecohub.ecominions.minions.integration.MinionBreedListener
+import wiki.ecohub.ecominions.minions.integration.MinionCharts
 import wiki.ecohub.ecominions.minions.integration.MinionChunkListener
 import wiki.ecohub.ecominions.minions.integration.MinionCustomItems
 import wiki.ecohub.ecominions.minions.integration.MinionDefinitionLoader
@@ -162,6 +163,7 @@ import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.math.toNumeral
 import wiki.ecohub.provider.content.ExternalModelService
+import wiki.ecohub.provider.metrics.EcoMetricsChart
 import wiki.ecohub.provider.protection.ExternalAntigriefService
 
 /**
@@ -419,6 +421,14 @@ class EcoMinionsPlugin : EcoPlugin() {
     private val collector = MinionCollectService(repository, events, ::dispatchMinionWithdraw)
     private val identity = MinionIdentityService(minionService, events) { Bukkit.getOfflinePlayer(it) }
 
+    private val placeholderSources by lazy {
+        val minionPlaceholders = MinionPlaceholders(minionService, fuelService, minionLimits, messages)
+        listOf(minionPlaceholders, UpgradePlaceholders(), levellingPlaceholders)
+    }
+    private val charts = MinionCharts(minionService.live::all, minionSettings) {
+        islandRegistry.providers().map { it.id }
+    }
+
     // Presentation
     private val chrome by lazy { MenuChrome(messages) }
     private val costSelectMenu by lazy { CostSelectMenu(upgradeMenuSettings, messages, chrome, purchases, events) }
@@ -512,7 +522,7 @@ class EcoMinionsPlugin : EcoPlugin() {
         upgradeListMenu.onBack = { player, minion -> mainMenu.open(player, minion) }
         upgradeMenu.onBack = { player, minion -> upgradeListMenu.open(player, minion) }
         costSelectMenu.onResult = upgradeMenu::finishPurchase
-        registerPlaceholders()
+        placeholderRegistrar.registerAll(placeholderSources)
         Bukkit.getServicesManager().register(EcoMinionsApi::class.java, api, this, ServicePriority.Normal)
 
         customItems.registerAll()
@@ -523,7 +533,7 @@ class EcoMinionsPlugin : EcoPlugin() {
     override fun handleReload() {
         blockIndex.invalidate()
         refreshSettings()
-        registerPlaceholders()
+        placeholderRegistrar.registerAll(placeholderSources)
         dropTables.clear()
 
         customItems.registerAll()
@@ -570,15 +580,12 @@ class EcoMinionsPlugin : EcoPlugin() {
         }
     )
 
-    private fun registerPlaceholders() {
-        placeholderRegistrar.registerAll(
-            listOf(
-                MinionPlaceholders(minionService, fuelService, minionLimits, messages),
-                UpgradePlaceholders(),
-                levellingPlaceholders
-            )
-        )
-    }
+    override fun getCustomCharts(): List<EcoMetricsChart> = listOf(
+        EcoMetricsChart.SingleLine("total_minion_types") { minionTypes.values().size },
+        EcoMetricsChart.SingleLine("total_upgrades") { upgrades.values().size },
+        EcoMetricsChart.SingleLine("total_fuels") { fuels.values().size },
+        EcoMetricsChart.SingleLine("total_compactor_recipes") { compactorRecipes.values().size }
+    ) + charts.all()
 
     private fun refreshSettings() {
         minionSettings.update(minionSettingsLoader.load())
