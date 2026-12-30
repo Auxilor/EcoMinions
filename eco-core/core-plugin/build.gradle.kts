@@ -30,9 +30,9 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     compileOnly("wiki.ecohub:EcoShop:2027.01")
     compileOnly("wiki.ecohub:EcoItems:2027.01")
-    compileOnly("com.bgsoftware:SuperiorSkyblockAPI:2026.3")
+    compileOnly("com.bgsoftware:SuperiorSkyblockAPI:2026.4")
     compileOnly("world.bentobox:bentobox:3.27.0")
-    compileOnly("com.iridium:IridiumSkyblock:4.1.5")
+    compileOnly("com.iridium:IridiumSkyblock:4.1.9")
     compileOnly("com.github.angeschossen:LandsAPI:7.25.4") { isTransitive = false }
 
     testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
