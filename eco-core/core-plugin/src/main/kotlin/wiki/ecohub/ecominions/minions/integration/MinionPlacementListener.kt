@@ -19,7 +19,7 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.core.islands.MinionAccess
 import wiki.ecohub.ecominions.core.placeholders.TemplateContext
 import wiki.ecohub.ecominions.core.text.Messages
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerClickMinion
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerClickMinion
 import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionItemFactory
@@ -118,7 +118,7 @@ class MinionPlacementListener(
 
     // Shift-right-click fires [TriggerClickMinion] for the player instead of opening the menu.
     //
-    // Dispatched before the event is cancelled, as libreforge skips effects on a cancelled event.
+    // Dispatched before the event is cancelled, as eco skips effects on a cancelled event.
     private fun clickIfAllowed(event: PlayerInteractAtEntityEvent, stand: ArmorStand, minion: Minion) {
         val player = event.player
         if (!access.canUse(player, minion)) {

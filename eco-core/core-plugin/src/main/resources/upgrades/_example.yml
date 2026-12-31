@@ -21,7 +21,7 @@ effects:
     args:
       ticks_faster: "%tier_value%"
 
-  # Any stock libreforge effect works too, as long as it has a trigger.
+  # Any stock effect works too, as long as it has a trigger.
   # - id: multiply_drops
   #   triggers:
   #     - minion_mine_block

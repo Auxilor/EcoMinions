@@ -2,9 +2,9 @@ package wiki.ecohub.ecominions.minions.service
 
 import wiki.ecohub.ecominions.api.event.MinionFuelExpireEvent
 import wiki.ecohub.ecominions.core.event.EventDispatcher
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionFuelExpire
 import wiki.ecohub.ecominions.fuel.service.FuelService
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionFuelExpire
 
 /**
  * Fires the expiry of a fuel that ran out since the last check.

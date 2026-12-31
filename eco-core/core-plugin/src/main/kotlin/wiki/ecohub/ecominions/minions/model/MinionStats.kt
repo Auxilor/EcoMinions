@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
  * A minion's live stats: its type's base values plus whatever its active effects
  * currently contribute.
  *
- * Mutable by design. Permanent libreforge effects add a contribution when they
+ * Mutable by design. Permanent effects add a contribution when they
  * enable and drop it when they disable, so the accumulator is the single place a
  * minion's effective numbers exist. Clamps are applied on read, never when a
  * contribution lands - see [MinionStat].

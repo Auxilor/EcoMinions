@@ -39,16 +39,16 @@ import wiki.ecohub.ecominions.core.world.EcoBlockLookup
 import wiki.ecohub.ecominions.core.world.EcoItemLookup
 import wiki.ecohub.ecominions.core.world.VanillaWorld
 import wiki.ecohub.ecominions.core.world.WorldSettings
+import wiki.ecohub.ecominions.effectssystem.EffectsSystemRegistrations
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.ownerPlayer
+import wiki.ecohub.ecominions.effectssystem.triggers.dispatchMinionWithdraw
 import wiki.ecohub.ecominions.fuel.integration.FuelLoader
 import wiki.ecohub.ecominions.fuel.model.Fuel
 import wiki.ecohub.ecominions.fuel.service.FuelService
 import wiki.ecohub.ecominions.fuel.service.FuelsApiService
 import wiki.ecohub.ecominions.levelling.integration.LevellingPlaceholders
 import wiki.ecohub.ecominions.levelling.service.MinionXpService
-import wiki.ecohub.ecominions.libreforge.LibreforgeRegistrations
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.ownerPlayer
-import wiki.ecohub.ecominions.libreforge.triggers.dispatchMinionWithdraw
 import wiki.ecohub.ecominions.minions.integration.DefinitionCatalogs
 import wiki.ecohub.ecominions.minions.integration.DefinitionLookups
 import wiki.ecohub.ecominions.minions.integration.MenuSettingsLoader
@@ -499,7 +499,7 @@ class EcoMinionsPlugin : EcoPlugin() {
     override fun createConfigYml(): ConfigYml = ConfigYml(this, false)
 
     override fun loadConfigCategories(): List<NativeConfigCategory> =
-        LibreforgeRegistrations.configCategories(blockDefinitions, minionTypes, upgrades, fuels, compactorRecipes)
+        EffectsSystemRegistrations.configCategories(blockDefinitions, minionTypes, upgrades, fuels, compactorRecipes)
 
     override fun handleLoad() {
         islandProviders.prepare()
@@ -511,10 +511,10 @@ class EcoMinionsPlugin : EcoPlugin() {
         MinionModel.Provider.entries
             .filter { ExternalModelService.getProvider(it.configName) != null }
             .forEach { minionModels.register(EcoModelProvider(it)) }
-        LibreforgeRegistrations.registerAll(
+        EffectsSystemRegistrations.registerAll(
             upgrades,
             worlds,
-            LibreforgeRegistrations.EffectServices(sellService, compactService, xpService),
+            EffectsSystemRegistrations.EffectServices(sellService, compactService, xpService),
             minionService.live::getByEntity
         )
         shopIntegration.init()

@@ -4,12 +4,12 @@ import wiki.ecohub.ecominions.api.event.MinionStorageFullEvent
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.core.world.WorldSettings
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.toDispatcher
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerGroupMinionStatic
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionStorageFull
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionTick
 import wiki.ecohub.ecominions.fuel.service.FuelService
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.toDispatcher
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerGroupMinionStatic
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionStorageFull
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionTick
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.service.activity.ActivityResult
 import wiki.ecohub.ecominions.minions.service.activity.MinionActivity
@@ -37,10 +37,9 @@ class MinionTicker(
         val takesInput: (MinionDefinition) -> Boolean = { false }
     )
 
-    /** What libreforge needs run for a minion, as it never polls one itself. */
+    /** What eco needs run for a minion, as it never polls one itself. */
     data class Polling(
-        /** A lambda, not a reference: libreforge is not on the classpath yet when the plugin is constructed. */
-        val dueTriggers: (Long) -> List<Trigger> = { TriggerGroupMinionStatic.dueOn(it) },
+            val dueTriggers: (Long) -> List<Trigger> = { TriggerGroupMinionStatic.dueOn(it) },
         val updateConditions: (Minion) -> Unit = { it.toDispatcher().updateEffects() }
     )
 
@@ -99,9 +98,9 @@ class MinionTicker(
         }
     }
 
-    // libreforge never polls a custom dispatcher, so conditions that read
+    // eco never polls a custom dispatcher, so conditions that read
     // minion state (fuel, upgrades, storage, level) are re-evaluated here on
-    // the same interval libreforge uses for players.
+    // the same interval eco uses for players.
     private fun pollConditions(minion: Minion, now: Long) {
         if (now - minion.mining.conditionsPolledAt < CONDITION_POLL_TICKS) {
             return

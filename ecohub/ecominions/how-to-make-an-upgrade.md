@@ -101,7 +101,7 @@ Two placeholders work inside the effects:
 | `%tier_value%` | The `value` of the tier the minion owns. |
 | `%tier%` | The tier number the minion owns. |
 
-Permanent effects such as `minion_speed` need no `triggers`: they are active while the tier is owned. Triggered effects, which is almost every stock libreforge effect, need a `triggers` list:
+Permanent effects such as `minion_speed` need no `triggers`: they are active while the tier is owned. Triggered effects, which is almost every stock effect, need a `triggers` list:
 
 ```yaml
 effects:
@@ -126,7 +126,7 @@ A tier can have its own `effects` block. It replaces the upgrade's `effects` for
 :::
 
 :::tip
-EcoMinions adds its own triggers, effects, conditions and mutators, such as `minion_mine_block`, `minion_speed` and `minion_owner_online`. They are listed with the rest on the [EcoMinions wiki](https://ecohub.wiki/wiki/ecominions), and only work on minions. Any stock libreforge effect also works with a minion trigger, see [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect).
+EcoMinions adds its own triggers, effects, conditions and mutators, such as `minion_mine_block`, `minion_speed` and `minion_owner_online`. They are listed with the rest on the [EcoMinions wiki](https://ecohub.wiki/wiki/ecominions), and only work on minions. Any stock effect also works with a minion trigger, see [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect).
 :::
 
 ### Tiers

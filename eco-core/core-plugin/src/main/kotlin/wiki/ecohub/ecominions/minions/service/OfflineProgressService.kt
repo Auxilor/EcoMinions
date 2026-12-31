@@ -5,10 +5,10 @@ import wiki.ecohub.ecominions.api.event.MinionOfflineProgressEvent
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.config.SettingsHolder
 import wiki.ecohub.ecominions.core.event.EventDispatcher
+import wiki.ecohub.ecominions.effectssystem.DropSource
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionMineBlock
 import wiki.ecohub.ecominions.fuel.service.FuelService
-import wiki.ecohub.ecominions.libreforge.DropSource
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionMineBlock
 import wiki.ecohub.ecominions.minions.model.MinionSettings
 import wiki.ecohub.ecominions.minions.model.OfflineProgress
 import wiki.ecohub.ecominions.minions.service.activity.MinionActivity

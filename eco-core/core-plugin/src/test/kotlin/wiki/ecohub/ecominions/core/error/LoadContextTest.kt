@@ -9,7 +9,7 @@ import wiki.ecohub.config.ViolationContext
 class LoadContextTest {
 
     @Test
-    @DisplayName("exposes the violation context libreforge compilation needs")
+    @DisplayName("exposes the violation context effect compilation needs")
     fun exposesViolationContext() {
         val violations = mockk<ViolationContext>()
         val context = LoadContext(violations, LoadReport())

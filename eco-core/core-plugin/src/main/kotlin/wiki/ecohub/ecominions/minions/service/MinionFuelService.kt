@@ -5,9 +5,9 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionFuelEvent
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.core.items.takeFromSlots
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
 import wiki.ecohub.ecominions.fuel.model.Fuel
 import wiki.ecohub.ecominions.fuel.service.FuelService
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
 
 /** Fuelling a minion from a player's inventory. */
 class MinionFuelService(

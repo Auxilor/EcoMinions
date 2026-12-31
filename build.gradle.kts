@@ -125,7 +125,7 @@ allprojects {
     }
 
     dependencies {
-        // eco/libreforge are declared per-module, NOT here: the published
+        // eco is declared per-module, NOT here: the published
         // core-api module must not see them.
         compileOnly("org.jetbrains:annotations:26.1.0")
         compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")

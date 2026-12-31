@@ -1,7 +1,7 @@
 package wiki.ecohub.ecominions.minions.model
 
 /**
- * A minion stat that libreforge effects may contribute to.
+ * A minion stat that effects may contribute to.
  *
  * The bounds live here rather than in the effects, because they are properties of
  * the stat and must hold no matter which effect moved it. Applying them per

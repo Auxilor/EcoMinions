@@ -23,8 +23,8 @@ import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
-import wiki.ecohub.ecominions.libreforge.MinionDrops
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.MinionDrops
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.KillRecord
 import wiki.ecohub.ecominions.minions.model.MinionDefinition

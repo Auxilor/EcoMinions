@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.api.event.MinionUpgradeEvent
 import wiki.ecohub.ecominions.api.event.MinionUpgradeToggleEvent
 import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.upgrades.model.TierCost
@@ -71,7 +71,7 @@ class MinionUpgradeServiceTest {
     }
 
     // No test for a non-empty, unmet buy-conditions list: evaluating that branch
-    // constructs libreforge's `EmptyProvidedHolder`, which needs a live plugin
+    // constructs eco's `EmptyProvidedHolder`, which needs a live plugin
     // instance to initialize - same reason UpgradeLoader/CompactorService have
     // no unit tests either. Verified manually instead.
 

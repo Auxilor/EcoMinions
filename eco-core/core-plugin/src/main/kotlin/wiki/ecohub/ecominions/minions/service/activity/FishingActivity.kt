@@ -7,9 +7,9 @@ import org.bukkit.block.data.Levelled
 import org.bukkit.entity.Player
 import wiki.ecohub.ecominions.api.event.MinionCatchEvent
 import wiki.ecohub.ecominions.core.world.isSolidBlock
-import wiki.ecohub.ecominions.libreforge.DropSource
-import wiki.ecohub.ecominions.libreforge.ownerPlayer
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionCatchFish
+import wiki.ecohub.ecominions.effectssystem.DropSource
+import wiki.ecohub.ecominions.effectssystem.ownerPlayer
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionCatchFish
 import wiki.ecohub.ecominions.minions.service.FishingLootRoller
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionWorkArea
