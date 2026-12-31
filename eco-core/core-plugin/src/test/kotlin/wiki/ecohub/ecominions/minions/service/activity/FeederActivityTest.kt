@@ -18,10 +18,10 @@ import wiki.ecohub.ecominions.api.island.MinionIsland
 import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.core.event.EventDispatcher
 import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionFeed
 import wiki.ecohub.ecominions.fuel.model.Fuel
 import wiki.ecohub.ecominions.fuel.service.FuelService
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionFeed
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.FeederSettings
 import wiki.ecohub.ecominions.minions.model.MinionDefinition

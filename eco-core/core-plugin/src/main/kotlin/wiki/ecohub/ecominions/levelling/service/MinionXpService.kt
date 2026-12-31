@@ -4,10 +4,10 @@ import wiki.ecohub.ecominions.api.event.MinionLevelUpEvent
 import wiki.ecohub.ecominions.api.event.MinionXpGainEvent
 import wiki.ecohub.ecominions.core.event.BukkitEventDispatcher
 import wiki.ecohub.ecominions.core.event.EventDispatcher
-import wiki.ecohub.ecominions.libreforge.MinionTriggerListener
-import wiki.ecohub.ecominions.libreforge.ownerPlayer
-import wiki.ecohub.ecominions.libreforge.toDispatcher
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionLevelUp
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerListener
+import wiki.ecohub.ecominions.effectssystem.ownerPlayer
+import wiki.ecohub.ecominions.effectssystem.toDispatcher
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionLevelUp
 import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.modules.progression.curve.LevelProgression

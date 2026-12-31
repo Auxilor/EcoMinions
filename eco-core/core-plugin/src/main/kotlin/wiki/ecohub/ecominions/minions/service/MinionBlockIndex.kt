@@ -10,7 +10,7 @@ import wiki.ecohub.ecominions.minions.model.MinionBlock
  *
  * Two questions get asked, and they are not the same one. Loading a minion
  * resolves a configured id; mining resolves a block in the world, which may have
- * been broken by a libreforge effect and so carries no id at all.
+ * been broken by an effect and so carries no id at all.
  *
  * Definitions are read through a lambda rather than held, so this survives a
  * reload and does not care which config category loaded first.

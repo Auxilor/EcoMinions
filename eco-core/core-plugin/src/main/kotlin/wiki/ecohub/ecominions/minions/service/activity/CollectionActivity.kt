@@ -5,7 +5,7 @@ import org.bukkit.entity.ExperienceOrb
 import org.bukkit.entity.Item
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionCollectItemEvent
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionCollectItem
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionCollectItem
 import wiki.ecohub.ecominions.minions.model.CollectionSettings
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.WorkAreaEntities

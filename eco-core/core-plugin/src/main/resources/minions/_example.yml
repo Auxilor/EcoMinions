@@ -69,7 +69,7 @@ base-stats:
 #         message: "&aYour minion reached level %level%!"
 
 # (Optional) Effects that are always active on this minion, with no upgrade needed.
-# Any libreforge effect works. The minion effects are listed on the EcoMinions wiki.
+# Any effect works. The minion effects are listed on the EcoMinions wiki.
 # effects:
 #   - id: minion_radius
 #     args:

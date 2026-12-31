@@ -18,7 +18,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.core.config.SettingsHolder
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.MinionBlock
 import wiki.ecohub.ecominions.minions.model.MinionSettings

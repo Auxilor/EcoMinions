@@ -12,10 +12,10 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import wiki.ecohub.ecominions.core.event.RecordingEventDispatcher
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionFuelExpire
 import wiki.ecohub.ecominions.fuel.model.Fuel
 import wiki.ecohub.ecominions.fuel.service.FuelService
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionFuelExpire
 import wiki.ecohub.ecominions.minions.MinionDefinitionFixture
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.MinionState

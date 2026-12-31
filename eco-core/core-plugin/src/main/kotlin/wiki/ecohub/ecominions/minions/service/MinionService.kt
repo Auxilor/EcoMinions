@@ -3,7 +3,7 @@ package wiki.ecohub.ecominions.minions.service
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.plugin.startup.Prerequisite
 import wiki.ecohub.ecominions.core.registry.ConfigDrivenRegistry
-import wiki.ecohub.ecominions.libreforge.toDispatcher
+import wiki.ecohub.ecominions.effectssystem.toDispatcher
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.MinionState
 import wiki.ecohub.game.entity.runOwned
@@ -93,7 +93,7 @@ class MinionService(
     /**
      * Applies a state change and routes it through [refreshEffects], so any holder
      * whose active/inactive status changed as a result has its stat contributions
-     * updated via libreforge's enable/disable lifecycle.
+     * updated via eco's enable/disable lifecycle.
      */
     fun updateState(minion: Minion, state: MinionState) {
         minion.state = state
@@ -103,7 +103,7 @@ class MinionService(
 
     /**
      * Brings every live minion in step with reloaded configs: its type
-     * definition first, then its active holders, letting libreforge's
+     * definition first, then its active holders, letting eco's
      * enable/disable lifecycle bring stat contributions back in step.
      *
      * A minion whose type no longer exists keeps the definition it has, so it
@@ -130,7 +130,7 @@ class MinionService(
     /**
      * Recomputes which holders and effects apply.
      *
-     * Called explicitly because libreforge only polls players, entities and the
+     * Called explicitly because eco only polls players, entities and the
      * global dispatcher - a minion dispatcher is never swept automatically.
      * Conditions are re-evaluated too, as unchanged holders keep their old
      * results, and the change is applied now so a trigger fired straight

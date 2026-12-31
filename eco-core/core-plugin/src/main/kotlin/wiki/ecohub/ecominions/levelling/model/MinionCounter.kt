@@ -12,7 +12,7 @@ import java.util.UUID
 /**
  * One `xp-gain-method`, evaluated against a minion.
  *
- * Deliberately mirrors libreforge's own `Counter`/`BoundCounter` pair rather
+ * Deliberately mirrors eco's own `Counter`/`BoundCounter` pair rather
  * than reusing it: `BoundCounter.accept` opens with
  * `trigger.dispatcher.get<Player>() ?: return`, and a minion dispatcher wraps a
  * Minion, so every minion dispatch would return immediately. `BoundCounters` is

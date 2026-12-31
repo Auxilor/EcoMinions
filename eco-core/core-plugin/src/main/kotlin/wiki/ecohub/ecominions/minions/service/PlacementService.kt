@@ -14,9 +14,9 @@ import wiki.ecohub.ecominions.api.minion.MinionType
 import wiki.ecohub.ecominions.api.minion.PickUpResult
 import wiki.ecohub.ecominions.api.minion.PlaceResult
 import wiki.ecohub.ecominions.core.event.EventDispatcher
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionPickup
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionPlace
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionPickup
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionPlace
 import wiki.ecohub.ecominions.minions.model.MinionDefinition
 import wiki.ecohub.ecominions.minions.model.MinionState
 import java.util.UUID

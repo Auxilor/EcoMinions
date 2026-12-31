@@ -3,9 +3,9 @@ package wiki.ecohub.ecominions.minions.service.activity
 import org.bukkit.block.Block
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionFeedEvent
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionFeed
 import wiki.ecohub.ecominions.fuel.model.Fuel
 import wiki.ecohub.ecominions.fuel.service.FuelService
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionFeed
 import wiki.ecohub.ecominions.minions.model.FeederSettings
 import wiki.ecohub.ecominions.minions.model.accepts
 import wiki.ecohub.ecominions.minions.service.Minion

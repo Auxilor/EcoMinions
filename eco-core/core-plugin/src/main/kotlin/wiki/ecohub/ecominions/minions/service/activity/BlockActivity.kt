@@ -4,9 +4,9 @@ import org.bukkit.Material
 import org.bukkit.block.Block
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.ecominions.api.event.MinionMineEvent
-import wiki.ecohub.ecominions.libreforge.DropSource
-import wiki.ecohub.ecominions.libreforge.MinionDrops
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionMineBlock
+import wiki.ecohub.ecominions.effectssystem.DropSource
+import wiki.ecohub.ecominions.effectssystem.MinionDrops
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionMineBlock
 import wiki.ecohub.ecominions.minions.service.MiningTargetFinder
 import wiki.ecohub.ecominions.minions.service.Minion
 import wiki.ecohub.ecominions.minions.service.MinionBlockIndex

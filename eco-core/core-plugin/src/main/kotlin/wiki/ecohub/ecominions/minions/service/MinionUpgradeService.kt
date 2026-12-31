@@ -4,8 +4,8 @@ import org.bukkit.entity.Player
 import wiki.ecohub.ecominions.api.event.MinionUpgradeEvent
 import wiki.ecohub.ecominions.api.event.MinionUpgradeToggleEvent
 import wiki.ecohub.ecominions.core.event.EventDispatcher
-import wiki.ecohub.ecominions.libreforge.MinionTriggerDispatch
-import wiki.ecohub.ecominions.libreforge.toDispatcher
+import wiki.ecohub.ecominions.effectssystem.MinionTriggerDispatch
+import wiki.ecohub.ecominions.effectssystem.toDispatcher
 import wiki.ecohub.ecominions.upgrades.model.TierCost
 import wiki.ecohub.ecominions.upgrades.model.Upgrade
 import wiki.ecohub.ecominions.upgrades.model.UpgradeTier

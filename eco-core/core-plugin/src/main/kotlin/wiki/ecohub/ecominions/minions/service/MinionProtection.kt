@@ -2,7 +2,7 @@ package wiki.ecohub.ecominions.minions.service
 
 import org.bukkit.block.Block
 import org.bukkit.entity.Player
-import wiki.ecohub.ecominions.libreforge.ownerPlayer
+import wiki.ecohub.ecominions.effectssystem.ownerPlayer
 import wiki.ecohub.provider.protection.ExternalAntigriefService
 
 /**

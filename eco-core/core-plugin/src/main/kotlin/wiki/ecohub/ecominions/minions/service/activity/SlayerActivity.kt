@@ -9,9 +9,9 @@ import org.bukkit.entity.Tameable
 import org.bukkit.event.entity.EntityDeathEvent
 import wiki.ecohub.core.platform.Platform
 import wiki.ecohub.ecominions.api.event.MinionKillEvent
-import wiki.ecohub.ecominions.libreforge.DropSource
-import wiki.ecohub.ecominions.libreforge.ownerPlayer
-import wiki.ecohub.ecominions.libreforge.triggers.TriggerMinionKillMob
+import wiki.ecohub.ecominions.effectssystem.DropSource
+import wiki.ecohub.ecominions.effectssystem.ownerPlayer
+import wiki.ecohub.ecominions.effectssystem.triggers.TriggerMinionKillMob
 import wiki.ecohub.ecominions.minions.model.KillRecord
 import wiki.ecohub.ecominions.minions.model.KillSample
 import wiki.ecohub.ecominions.minions.model.SlayerSettings
@@ -25,7 +25,7 @@ import kotlin.random.Random
  * Kills mobs in its box, and spawns frozen ones to kill when it self-seeds.
  *
  * A kill is `health = 0`, not damage: no damage event means eco never builds an
- * `EntityDeathByEntityEvent`, so libreforge does not add mob loot a second time.
+ * `EntityDeathByEntityEvent`, so eco does not add mob loot a second time.
  */
 class SlayerActivity(
     val mobs: SlayerMobs,

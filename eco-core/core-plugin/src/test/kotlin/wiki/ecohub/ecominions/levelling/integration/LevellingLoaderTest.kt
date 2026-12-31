@@ -15,7 +15,7 @@ import wiki.ecohub.modules.progression.curve.LevelCurve
 
 /**
  * Exercises [LevellingLoader.readCurve] directly rather than [LevellingLoader.load]:
- * `load` also compiles conditions/effects through libreforge's registries, which
+ * `load` also compiles conditions/effects through eco's registries, which
  * require a live plugin instance and cannot run in a plain unit test.
  */
 class LevellingLoaderTest {

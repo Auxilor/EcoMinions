@@ -5,7 +5,7 @@ import wiki.ecohub.ecominions.api.event.MinionCompactEvent
 import wiki.ecohub.ecominions.compactor.model.CompactorRecipe
 import wiki.ecohub.ecominions.compactor.service.CompactorService
 import wiki.ecohub.ecominions.core.event.EventDispatcher
-import wiki.ecohub.ecominions.libreforge.toDispatcher
+import wiki.ecohub.ecominions.effectssystem.toDispatcher
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.rules.holder.EmptyProvidedHolder
 
