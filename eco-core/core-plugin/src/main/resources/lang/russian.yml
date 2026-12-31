@@ -1,0 +1,237 @@
+# Russian text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  # EcoMinions messages are written in full, so the prefix is only a colour reset.
+  # eco needs prefix, no-permission and not-player, and adds the prefix to the
+  # two messages below, which it sends itself.
+  prefix: "&r"
+  no-permission: "&cУ тебя нет прав на это."
+  not-player: "&cЭту команду может выполнить только игрок."
+  placed: "&aМиньон установлен!"
+  picked-up: "&7Миньон подобран."
+  limit-reached-player: "&cТы достиг лимита миньонов (&e%limit%&c)."
+  limit-reached-island: "&cНа этом острове достигнут лимит миньонов (&e%limit%&c)."
+  limit-reached-type: "&cТы достиг лимита миньонов типа %type% (&e%limit%&c)."
+  limit-reached-minion: "&cТы достиг лимита для %minion_name% (&e%limit%&c)."
+  placed-inactive: "&eЭтот миньон превышает твой лимит (%limit_name%), поэтому он будет неактивен, пока не освободится место."
+  world-disabled: "&cМиньоны отключены в этом мире."
+  cannot-place-here: "&cЗдесь нельзя поставить миньона."
+  not-owner: "&cТы не владелец этого миньона."
+  no-island-permission: "&cУ тебя нет прав делать это на этом острове."
+  no-such-type: "&cНет типа миньона с ID &e%id%&c."
+  no-such-player: "&cНет игрока с ником &e%name%&c."
+  reloaded: "Перезагружено за %time%мс! Загружено типов миньонов: %count%."
+  give-success: "&aВыдано игроку &e%player% &a1x &e%type%&a."
+  remove-success: "&aУдалено миньонов игрока &e%player%&a: &e%count%&a."
+  info-no-target: "&cТы не смотришь на миньона."
+  info-header: "&e%minion_name% &7(Ур. %level%) &8| &7Владелец: &f%owner%"
+  inventory-full: "&cТвой инвентарь заполнен!"
+  collected: "&aСобрано предметов: &e%count%&a."
+  dropped: "&aВыброшено предметов: &e%count%&a."
+  claimed-xp: "&aПолучено &e%amount% &aXP."
+  no-stored-xp: "&cУ этого миньона нет накопленного XP."
+  upgrade-purchased: "&aУлучшение &e%upgrade% &aповышено до уровня &e%tier%&a."
+  upgrade-cant-afford: "&cТебе не по карману это улучшение."
+  upgrade-conditions-not-met: "&cТы не выполняешь требования для покупки этого улучшения."
+  upgrade-already-max: "&cЭто улучшение уже на максимальном уровне."
+  no-payment-method: "&cНет доступных способов оплаты."
+  no-fuel: "&cУ тебя в инвентаре нет топлива."
+  input-not-accepted: "&cЭтот миньон не принимает этот предмет."
+  input-storage-full: "&cХранилище этого миньона заполнено."
+  fuel-applied: "&aЗаправлено: &e%count%x %fuel_name%&a."
+  level-up: "&aТвой &e%minion_name% &aдостиг уровня &e%level%&a!"
+  rename-success: "&aТвой миньон переименован в &f%minion_name%&a."
+  rename-no-permission: "&cУ тебя нет прав переименовывать миньонов."
+  rename-too-long: "&cЭто имя слишком длинное. Максимум &e%max% &cсимволов."
+
+infinity: "&7∞"
+
+hologram:
+  line-1: "&f%minion_name%"
+  line-2: "&7Уровень &e%level%"
+  # Uncomment for a progress line on levelling minions.
+  # line-3: "&7XP &e%xp%&7/&e%xp_required% &8(&7%progress%%&8)"
+  full: "&c&lИНВЕНТАРЬ ПОЛОН"
+  no-target: "&e&lНет блоков для добычи в зоне %diameter%x%height%x%diameter%"
+  nothing-to-collect: "&e&lНечего собирать в зоне %diameter%x%height%x%diameter%"
+  no-mobs: "&e&lНет мобов в зоне %diameter%x%height%x%diameter%"
+  no-water: "&e&lНет воды в зоне %diameter%x%height%x%diameter%"
+  nothing-to-feed: "&e&lНекого кормить в зоне %diameter%x%height%x%diameter%"
+  no-fuel-stored: "&e&lНет топлива в хранилище"
+  nothing-to-breed: "&e&lНекого разводить в зоне %diameter%x%height%x%diameter%"
+  no-food-stored: "&e&lНет еды в хранилище"
+  pen-full: "&e&lЗагон заполнен"
+  idle: "&7&lПРОСТОЙ &8- &7Владелец не в сети"
+  limited: "&c&lНЕАКТИВЕН &8- &7Превышен лимит (%limit_name%)"
+
+limit-names:
+  player: "общий"
+  island: "острова"
+
+gui:
+  main:
+    title-item:
+      name: "&f%minion_name% &7(Ур. %level%)"
+      lore:
+        - "&7Тип: &f%kind%"
+        - "&7Владелец: &f%owner%"
+    storage-item:
+      name: "&f%item_name% &7x %count%"
+      lore:
+        - "&7Количество: &f%count%"
+      withdraw-lore:
+        - ""
+        - "&eНажми, чтобы забрать стак"
+    collect-all:
+      name: "&aЗабрать всё &8(%used%&8/&7%total% слотов&8)"
+      lore:
+        - "&7Нажми, чтобы перенести все"
+        - "&7предметы в свой инвентарь."
+    drop-all:
+      name: "&cВыбросить всё &8(%used%&8/&7%total% слотов&8)"
+      lore:
+        - "&7Нажми, чтобы выбросить все"
+        - "&7предметы себе под ноги."
+    pickup:
+      name: "&cПодобрать миньона"
+      lore:
+        - "&7Убирает этого миньона и"
+        - "&7возвращает его как предмет."
+    fuel:
+      name: "&6Топливо"
+      idle-lore:
+        - "&7Нет активного топлива."
+        - "&7Нажми, чтобы заправить"
+        - "&7топливом из инвентаря."
+        - "&7Shift+клик, чтобы заправить всем."
+        - "&7Или брось сюда стак."
+      active-lore:
+        - "&7Активно: &f%fuel_name%"
+        - "&7Скорость: &f%multiplier%"
+        - "&7Осталось: &f%seconds%с"
+        - ""
+        - "&7Нажми, чтобы добавить ещё."
+        - "&7Shift+клик, чтобы заправить всем."
+        - "&7Или брось сюда стак."
+    stored-xp:
+      name: "&aНакоплено XP: &f%stored_experience%"
+      lore:
+        - "&7Нажми, чтобы забрать."
+    info:
+      name: "&bИнформация о миньоне"
+      lore:
+        - "&7Скорость: &f%speed%"
+        - "&7Эффективность: &f%efficiency%"
+        - "&7Радиус: &f%radius%"
+        - "&7Высота: &f%height%"
+        - "&7Вместимость: &f%capacity%"
+    limit:
+      name: "&eЛимиты"
+      status-active: "&a&lРаботает"
+      status-limited: "&c&lНеактивен"
+      active-lore:
+        - "%limit_status%"
+        - ""
+        - "&7%minion_name%: &f%minion_count%&7/&f%minion_limit%"
+        - "&7%kind%: &f%type_count%&7/&f%type_limit%"
+        - "&7Всего: &f%player_count%&7/&f%player_limit%"
+      limited-lore:
+        - "%limit_status%"
+        - "&7Превышен твой лимит (%limit_name%)"
+        - "&7(&f%limit_count%&7/&f%limit_max%&7)."
+        - ""
+        - "&7Подбери другого миньона,"
+        - "&7чтобы освободить место."
+    upgrades-button:
+      name: "&eУлучшения"
+      lore:
+        - "&7Нажми, чтобы увидеть все улучшения."
+    upgrade-button:
+      name: "&e%upgrade_name% &7(Уровень %tier%/%max_tier%)"
+      lore:
+        - "&7Далее: &f%next_cost%"
+        - "%multi_pay_indicator%"
+        - ""
+        - "&7Нажми, чтобы улучшить"
+      enabled-lore:
+        - "&7ПКМ, чтобы выключить"
+      disabled-lore:
+        - "&cВыключено"
+        - "&7ПКМ, чтобы включить"
+      cost-separator: " &7или &f"
+      maxed: "&aМаксимум"
+    multi-pay-indicator: "&8(Несколько способов оплаты)"
+
+  upgrade:
+    title-item:
+      name: "&e%upgrade_name%"
+      lore:
+        - "&7Текущий уровень: &e%tier%/%max_tier%"
+    tier:
+      current-prefix: "&a&l✓ "
+      next-prefix: "&e&l▶ "
+      locked-prefix: "&7"
+      cost-line: "&8 - &7%cost%"
+      stat-delta-line: "&7Эффект: &f%delta%"
+    back:
+      name: "&fНазад"
+
+  type-select:
+    title-item:
+      name: "&f%type_name%"
+      lore:
+        - "&7Цель: &f%targets%"
+        - "&7Скорость: &f%speed%"
+        - "&7Вместимость: &f%capacity%"
+    previous-page:
+      name: "&fПредыдущая страница"
+    next-page:
+      name: "&fСледующая страница"
+
+  cost-select:
+    option:
+      name: "&e%display%"
+      lore:
+        - "%status%"
+      affordable: "&a&lНажми, чтобы оплатить"
+      not-affordable: "&c&lНедостаточно"
+
+  filler:
+    material: "black_stained_glass_pane"
+    name: " "
+
+  input-filler: # Empty storage slots on minions that players fill, such as breeders and feeders.
+    material: "lime_stained_glass_pane"
+    name: "&aПоложи предметы сюда"
+    lore:
+      - "&7Нажми с предметом на курсоре, чтобы добавить его."
+      - "&7Принимает: &f%accepted%"
+
+action-bar:
+  interact: "&f%minion_name% &7Ур. %level% &8| &7Инвентарь &f%used%&7/&f%total%"
+
+configs:
+  config:
+    gui:
+      main:
+        title: "&8%minion_name% &8(&7Ур. %level%&8)"
+      upgrade:
+        title: "&8Улучшение: &f%upgrade_name%"
+      type-select:
+        title: "&8Выбери миньона"
+      upgrade-list:
+        title: "&8Улучшения: &f%minion_name%"
+      cost-select:
+        title: "&8Выбери способ оплаты"

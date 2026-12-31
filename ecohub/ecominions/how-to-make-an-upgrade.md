@@ -160,7 +160,7 @@ A cost option with no `display` is reported in the console on load and ignored. 
 
 ## Internal placeholders
 
-These work in the upgrade menus in `lang.yml`.
+These work in the upgrade menus in your language file.
 
 | Placeholder | Value |
 | --- | --- |

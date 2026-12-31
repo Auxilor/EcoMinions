@@ -210,7 +210,7 @@ allowed-upgrades:
 # The most mobs it keeps spawned at once when self-seeding. May use %level%.
 # max-mobs: 4
 # If kills count as the owner's while they are online: vanilla player-kill loot
-# drops, and the owner's own kill effects fire. Off by default.
+# drops, and the owner's own kill effects fire. Off by default. Needs Paper.
 # credit-owner: false
 # Replaces what the mob drops. Same fields as EcoItems loots.
 # drops:
