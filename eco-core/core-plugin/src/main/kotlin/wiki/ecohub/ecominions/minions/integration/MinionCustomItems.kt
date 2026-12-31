@@ -7,6 +7,7 @@ import wiki.ecohub.ecominions.minions.service.MinionItemFactory
 import wiki.ecohub.ecominions.minions.service.MinionService
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.Items
+import wiki.ecohub.game.lookup.LookupKey
 
 /**
  * Exposes every minion's spawn item to eco's item lookup system as
@@ -26,6 +27,7 @@ class MinionCustomItems(
             val key = NamespacedKey(plugin, type.id)
             Items.registerCustom(
                 key,
+                @LookupKey("ecominions:<id>")
                 CustomItem(
                     key,
                     { itemFactory.read(it)?.run { definition.id } == type.id },
