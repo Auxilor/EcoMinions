@@ -34,7 +34,7 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 | **Item** | The placeable item and its crafting recipe |
 | **Selling** | What its storage sells for |
 | **Upgrades** | Which upgrades and compactor recipes it can buy |
-| **Effects** | libreforge effects that are always active |
+| **Effects** | Effects that are always active |
 | **Appearance** | Its equipment, custom model and particles |
 | **Levelling** | Optional XP-based levels |
 | **Placement** | Where its work area starts and how it makes its own work |
@@ -208,7 +208,7 @@ An upgrade not in `allowed-upgrades` does not show in this minion's upgrade menu
 
 ### Effects
 
-libreforge effects that are always active on every minion of this type, with no upgrade needed.
+Effects that are always active on every minion of this type, with no upgrade needed.
 
 ```yaml
 effects:
@@ -224,7 +224,7 @@ conditions: [] # Optional. Conditions that must pass for the effects to be activ
 They work the same as an upgrade's effects (see [How to Make an Upgrade](https://ecohub.wiki/wiki/ecominions/how-to-make-an-upgrade#effects)), without `%tier_value%`. They add to upgrade effects on the same stat, so the example's `+1` radius stacks with the radius upgrade.
 
 :::tip
-EcoMinions' own triggers, effects, conditions, filters and mutators are listed on the [EcoMinions wiki](https://ecohub.wiki/wiki/ecominions). Minion triggers fire for the minion, so they go in a minion type's or an upgrade's effects, but any stock effect can run on them, including ones that reward the owner. Stock libreforge effects that change drops, like `multiply_drops` and `autosmelt`, work with `minion_mine_block`, `minion_kill_mob` and `minion_catch_fish`.
+EcoMinions' own triggers, effects, conditions, filters and mutators are listed on the [EcoMinions wiki](https://ecohub.wiki/wiki/ecominions). Minion triggers fire for the minion, so they go in a minion type's or an upgrade's effects, but any stock effect can run on them, including ones that reward the owner. Stock effects that change drops, like `multiply_drops` and `autosmelt`, work with `minion_mine_block`, `minion_kill_mob` and `minion_catch_fish`.
 :::
 
 :::warning Offline owners
@@ -233,7 +233,7 @@ A minion keeps working on triggers like `minion_mine_block` without its owner, a
 
 ### Rewarding players
 
-Minions can give players skill XP, money or anything else a libreforge effect can give. There are two ways to do it.
+Minions can give players skill XP, money or anything else an effect can give. There are two ways to do it.
 
 **When the minion makes the items.** Put a player effect on a minion trigger in the minion's `effects`. It goes to the owner, and only while they are online.
 

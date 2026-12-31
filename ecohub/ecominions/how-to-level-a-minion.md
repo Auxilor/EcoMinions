@@ -19,7 +19,7 @@ The shipped `minions/_example.yml` has a commented `levelling` block to copy fro
 
 ## Naming and IDs
 
-Levelling has no file or ID of its own. It belongs to the minion whose config it is in, and every minion type can have its own curve. `xp-gain-methods` use trigger IDs, and `conditions` and `level-up-effects` use the [libreforge](https://ecohub.wiki/wiki/eco/configuring-an-effect) format.
+Levelling has no file or ID of its own. It belongs to the minion whose config it is in, and every minion type can have its own curve. `xp-gain-methods` use trigger IDs, and `conditions` and `level-up-effects` use the [effects system](https://ecohub.wiki/wiki/eco/configuring-an-effect) format.
 
 :::warning
 A `levelling` block with `enabled: true` but no `xp-formula` or `xp-requirements` is reported at startup and treated as disabled. The rest of the minion still loads.
