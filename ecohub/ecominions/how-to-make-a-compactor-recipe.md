@@ -19,7 +19,7 @@ A **compactor recipe** turns items in a minion's storage into a more compact for
 
 ## Naming and IDs
 
-The file name without `.yml` is the recipe ID. This is what a minion's `compactor-recipes` list references. Each recipe is bought as its own upgrade, with the ID `compactor_<recipe id>`, so `coal_block` becomes `compactor_coal_block` for the `minion_has_upgrade` condition. `input`, `output` and `display.icon` use the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system).
+The file name without `.yml` is the recipe ID. This is what a minion's `compactor-recipes` list references. Each recipe is bought as its own upgrade, with the ID `compactor_<recipe id>`, so `coal_block` becomes `compactor_coal_block` for the `minion_has_upgrade` condition. `input`, `output` and `display.icon` use the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system).
 
 :::warning ID rules
 IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). No spaces, capitals, or hyphens, or the recipe will not load.
@@ -89,7 +89,7 @@ output-amount: 1 # How many are made each time.
 
 ### Price
 
-What the recipe costs. It is bought once, with no tiers, and uses the same `cost-options` as an upgrade tier. See [How to Make an Upgrade](https://hub.auxilor.io/wiki/ecominions/how-to-make-an-upgrade#tiers).
+What the recipe costs. It is bought once, with no tiers, and uses the same `cost-options` as an upgrade tier. See [How to Make an Upgrade](https://ecohub.wiki/wiki/ecominions/how-to-make-an-upgrade#tiers).
 
 ```yaml
 cost-options: # The ways a player can pay for the recipe. They pick one.
@@ -143,6 +143,6 @@ Listing a recipe also allows its upgrade, so it does not need to be in `allowed-
 
 ## Where to go next
 
-- **Minions:** list recipes with `compactor-recipes` in [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
-- **Upgrades:** the shared `cost-options` format is in [How to Make an Upgrade](https://hub.auxilor.io/wiki/ecominions/how-to-make-an-upgrade).
+- **Minions:** list recipes with `compactor-recipes` in [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
+- **Upgrades:** the shared `cost-options` format is in [How to Make an Upgrade](https://ecohub.wiki/wiki/ecominions/how-to-make-an-upgrade).
 - **Defaults:** the shipped recipes live [here](https://github.com/Auxilor/EcoMinions/tree/master/eco-core/core-plugin/src/main/resources/compactor-recipes).

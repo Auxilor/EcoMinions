@@ -19,7 +19,7 @@ A **feeder** refuels the minions around it from fuel that players put in its sto
 
 ## Naming and IDs
 
-The file name without `.yml` is the minion ID, as for every type. Everything not on this page is shared by every type and covered in [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
+The file name without `.yml` is the minion ID, as for every type. Everything not on this page is shared by every type and covered in [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
 
 :::warning ID rules
 IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). No spaces, capitals, or hyphens, or the minion will not load.
@@ -40,7 +40,7 @@ fuels: [] # Fuel IDs from fuels/. Leave this empty to use every fuel.
 
 ### Fuels
 
-Each entry is the ID of a fuel from the `fuels/` folder, see [How to Make a Fuel](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-fuel). An ID that names no fuel is reported on load and ignored. With an empty list, every fuel is accepted.
+Each entry is the ID of a fuel from the `fuels/` folder, see [How to Make a Fuel](https://ecohub.wiki/wiki/ecominions/how-to-make-a-fuel). An ID that names no fuel is reported on load and ignored. With an empty list, every fuel is accepted.
 
 ### Storage
 
@@ -74,6 +74,6 @@ It only feeds minions in spots where its owner can build, unless `bypass-antigri
 
 ## Where to go next
 
-- **Shared config:** [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion) for stats, item, upgrades and placement.
-- **Fuels:** [How to Make a Fuel](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-fuel) for the items a feeder can burn.
+- **Shared config:** [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion) for stats, item, upgrades and placement.
+- **Fuels:** [How to Make a Fuel](https://ecohub.wiki/wiki/ecominions/how-to-make-a-fuel) for the items a feeder can burn.
 - **Defaults:** the shipped minions live [here](https://github.com/Auxilor/EcoMinions/tree/master/eco-core/core-plugin/src/main/resources/minions).

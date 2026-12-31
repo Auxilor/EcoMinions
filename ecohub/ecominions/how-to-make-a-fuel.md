@@ -19,7 +19,7 @@ A **fuel** is an item players feed to a minion to make it work faster for a whil
 
 ## Naming and IDs
 
-The file name without `.yml` is the fuel ID. Every fuel works on every minion, so nothing else needs to reference it. `item` uses the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system), so you can use vanilla items, custom items, and modifiers.
+The file name without `.yml` is the fuel ID. Every fuel works on every minion, so nothing else needs to reference it. `item` uses the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system), so you can use vanilla items, custom items, and modifiers.
 
 :::warning ID rules
 IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). No spaces, capitals, or hyphens, or the fuel will not load.
@@ -82,6 +82,6 @@ Fuel only burns while the minion is working. An idle minion (its owner offline, 
 
 ## Where to go next
 
-- **Minions:** set the base `speed-ticks` a fuel speeds up in [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
-- **Upgrades:** make permanent speed upgrades in [How to Make an Upgrade](https://hub.auxilor.io/wiki/ecominions/how-to-make-an-upgrade).
+- **Minions:** set the base `speed-ticks` a fuel speeds up in [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
+- **Upgrades:** make permanent speed upgrades in [How to Make an Upgrade](https://ecohub.wiki/wiki/ecominions/how-to-make-an-upgrade).
 - **Defaults:** the shipped fuels live [here](https://github.com/Auxilor/EcoMinions/tree/master/eco-core/core-plugin/src/main/resources/fuels).

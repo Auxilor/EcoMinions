@@ -19,7 +19,7 @@ The shipped `minions/_example.yml` has a commented `levelling` block to copy fro
 
 ## Naming and IDs
 
-Levelling has no file or ID of its own. It belongs to the minion whose config it is in, and every minion type can have its own curve. `xp-gain-methods` use trigger IDs, and `conditions` and `level-up-effects` use the [libreforge](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect) format.
+Levelling has no file or ID of its own. It belongs to the minion whose config it is in, and every minion type can have its own curve. `xp-gain-methods` use trigger IDs, and `conditions` and `level-up-effects` use the [libreforge](https://ecohub.wiki/wiki/eco/configuring-an-effect) format.
 
 :::warning
 A `levelling` block with `enabled: true` but no `xp-formula` or `xp-requirements` is reported at startup and treated as disabled. The rest of the minion still loads.
@@ -76,7 +76,7 @@ Minions start at level 1. Set one of the two curves; if both are set, `xp-formul
 
 ### XP gain
 
-Which triggers give XP, and how much. Any trigger works, and the [EcoMinions wiki](https://hub.auxilor.io/wiki/ecominions) lists the minion triggers.
+Which triggers give XP, and how much. Any trigger works, and the [EcoMinions wiki](https://ecohub.wiki/wiki/ecominions) lists the minion triggers.
 
 ```yaml
 xp-gain-methods:
@@ -169,6 +169,6 @@ These work anywhere minion placeholders work, such as holograms, menus and the s
 
 ## Where to go next
 
-- **Minions:** scale `base-stats` with `%level%` in [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
-- **Upgrades:** lock tiers behind levels with `buy-conditions` in [How to Make an Upgrade](https://hub.auxilor.io/wiki/ecominions/how-to-make-an-upgrade).
+- **Minions:** scale `base-stats` with `%level%` in [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
+- **Upgrades:** lock tiers behind levels with `buy-conditions` in [How to Make an Upgrade](https://ecohub.wiki/wiki/ecominions/how-to-make-an-upgrade).
 - **Defaults:** the shipped minions live [here](https://github.com/Auxilor/EcoMinions/tree/master/eco-core/core-plugin/src/main/resources/minions).
