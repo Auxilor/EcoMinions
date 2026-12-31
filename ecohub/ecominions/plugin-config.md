@@ -277,11 +277,11 @@ gui:
 
 ### Limits
 
-`limits.per-player` caps how many minions one player can have placed. `default` is the cap for everyone. With `permission-overrides: true`, a player with `ecominions.limit.<number>` gets that cap instead when it is higher, e.g. `ecominions.limit.10`. Players with `ecominions.admin` have no cap. See [Commands and Permissions](https://hub.auxilor.io/wiki/ecominions/commands-and-permissions).
+`limits.per-player` caps how many minions one player can have placed. `default` is the cap for everyone. With `permission-overrides: true`, a player with `ecominions.limit.<number>` gets that cap instead when it is higher, e.g. `ecominions.limit.10`. Players with `ecominions.admin` have no cap. See [Commands and Permissions](https://ecohub.wiki/wiki/ecominions/commands-and-permissions).
 
-`limits.per-island` caps how many minions one island can hold, whoever placed them. It is off by default and needs an island plugin, see [Supported Plugins](https://hub.auxilor.io/wiki/ecominions/supported-plugins). `default` is the cap for every island. With `permission-overrides: true`, an island whose owner has `ecominions.island-limit.<number>` gets that cap instead when it is higher. Players with `ecominions.admin` skip this cap too. When both limits are on, both apply. Turn `per-player` off for an island-only cap. A Lands land counts as an island.
+`limits.per-island` caps how many minions one island can hold, whoever placed them. It is off by default and needs an island plugin, see [Supported Plugins](https://ecohub.wiki/wiki/ecominions/supported-plugins). `default` is the cap for every island. With `permission-overrides: true`, an island whose owner has `ecominions.island-limit.<number>` gets that cap instead when it is higher. Players with `ecominions.admin` skip this cap too. When both limits are on, both apply. Turn `per-player` off for an island-only cap. A Lands land counts as an island.
 
-`limits.per-type` caps how many minions of each `type` one player can have placed, e.g. at most 10 miners of any kind. It is off by default. Each key under `types` is a type (`miner`, `farmer`, `woodcutter`, `slayer`, `fishing`, `collector`, `feeder` or `breeder`); a type left out has no cap. With `permission-overrides: true`, a player with `ecominions.type-limit.<type>.<number>` gets that cap instead when it is higher, e.g. `ecominions.type-limit.miner.15`. A single minion can have its own cap too, with `limit` in its config, see [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion#limit).
+`limits.per-type` caps how many minions of each `type` one player can have placed, e.g. at most 10 miners of any kind. It is off by default. Each key under `types` is a type (`miner`, `farmer`, `woodcutter`, `slayer`, `fishing`, `collector`, `feeder` or `breeder`); a type left out has no cap. With `permission-overrides: true`, a player with `ecominions.type-limit.<type>.<number>` gets that cap instead when it is higher, e.g. `ecominions.type-limit.miner.15`. A single minion can have its own cap too, with `limit` in its config, see [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion#limit).
 
 Every limit counts the minions of the minion's owner, whoever places it. `limits.over-limit` decides what happens past any limit:
 
@@ -317,7 +317,7 @@ A minion's own `sell-prices` always win, and are never scaled. For items with no
 `xp.mode` decides where a minion's XP goes, from ores, kills, catches, effects, or EcoItems loot. With `store` it is kept on the minion and claimed from its menu. With `orb` it drops as an orb at the minion. A collector always stores the orbs it picks up.
 
 :::info
-There is no plugin-wide auto sell interval. Set it with the trigger on the auto sell upgrade's effect, see [How to Make an Upgrade](https://hub.auxilor.io/wiki/ecominions/how-to-make-an-upgrade#effects).
+There is no plugin-wide auto sell interval. Set it with the trigger on the auto sell upgrade's effect, see [How to Make an Upgrade](https://ecohub.wiki/wiki/ecominions/how-to-make-an-upgrade#effects).
 :::
 
 ### Rename
@@ -377,7 +377,7 @@ The shipped locations and areas fit the shipped patterns. If you add or remove p
 
 ## Where to go next
 
-- **Minions:** the per-minion config is in [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
-- **Island plugins:** ranks, privileges and the island limit are in [Supported Plugins](https://hub.auxilor.io/wiki/ecominions/supported-plugins).
-- **Permissions:** the limit and admin nodes are in [Commands and Permissions](https://hub.auxilor.io/wiki/ecominions/commands-and-permissions).
-- **Placeholders:** use minion counts and limits elsewhere with [PlaceholderAPI](https://hub.auxilor.io/wiki/ecominions/placeholderapi).
+- **Minions:** the per-minion config is in [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
+- **Island plugins:** ranks, privileges and the island limit are in [Supported Plugins](https://ecohub.wiki/wiki/ecominions/supported-plugins).
+- **Permissions:** the limit and admin nodes are in [Commands and Permissions](https://ecohub.wiki/wiki/ecominions/commands-and-permissions).
+- **Placeholders:** use minion counts and limits elsewhere with [PlaceholderAPI](https://ecohub.wiki/wiki/ecominions/placeholderapi).

@@ -19,7 +19,7 @@ A **minion** works an area around itself and fills its own storage for its owner
 
 ## Naming and IDs
 
-The file name without `.yml` is the minion ID. This is what `/minions give` and the `ecominions:<id>` item lookup use. Items, blocks and mobs use the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system), [Block Lookup System](https://hub.auxilor.io/wiki/eco/the-block-lookup-system) and [Entity Lookup System](https://hub.auxilor.io/wiki/eco/the-entity-lookup-system).
+The file name without `.yml` is the minion ID. This is what `/minions give` and the `ecominions:<id>` item lookup use. Items, blocks and mobs use the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system), [Block Lookup System](https://ecohub.wiki/wiki/eco/the-block-lookup-system) and [Entity Lookup System](https://ecohub.wiki/wiki/eco/the-entity-lookup-system).
 
 :::warning ID rules
 IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). No spaces, capitals, or hyphens, or the minion will not load.
@@ -108,18 +108,18 @@ placement:
 
 | Type | What it does | Page |
 | --- | --- | --- |
-| `miner` | Breaks blocks and puts them back after `regen-delay-ticks`. | [Configuring a Miner](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-miner) |
-| `farmer` | Harvests ripe crops and replants them. | [Configuring a Farmer](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-farmer) |
-| `woodcutter` | Fells trees and plants saplings to grow new ones. | [Configuring a Woodcutter](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-woodcutter) |
-| `slayer` | Kills mobs, and can spawn its own to kill. | [Configuring a Slayer](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-slayer) |
-| `fishing` | Catches fish from water in its area. | [Configuring a Fishing Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-fishing-minion) |
-| `collector` | Picks up dropped items and XP orbs in its area. | [Configuring a Collector](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-collector) |
-| `feeder` | Refuels nearby minions from fuel in its storage. | [Configuring a Feeder](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-feeder) |
-| `breeder` | Breeds nearby animals with food in its storage. | [Configuring a Breeder](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-breeder) |
+| `miner` | Breaks blocks and puts them back after `regen-delay-ticks`. | [Configuring a Miner](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-miner) |
+| `farmer` | Harvests ripe crops and replants them. | [Configuring a Farmer](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-farmer) |
+| `woodcutter` | Fells trees and plants saplings to grow new ones. | [Configuring a Woodcutter](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-woodcutter) |
+| `slayer` | Kills mobs, and can spawn its own to kill. | [Configuring a Slayer](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-slayer) |
+| `fishing` | Catches fish from water in its area. | [Configuring a Fishing Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-fishing-minion) |
+| `collector` | Picks up dropped items and XP orbs in its area. | [Configuring a Collector](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-collector) |
+| `feeder` | Refuels nearby minions from fuel in its storage. | [Configuring a Feeder](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-feeder) |
+| `breeder` | Breeds nearby animals with food in its storage. | [Configuring a Breeder](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-breeder) |
 
 ### Stats
 
-Level-one values before any upgrade. `storage-slots` and `max-storage-slots` are both capped by `minion.hard-slot-cap` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config). `regen-delay-ticks` only matters to types that break blocks.
+Level-one values before any upgrade. `storage-slots` and `max-storage-slots` are both capped by `minion.hard-slot-cap` in [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config). `regen-delay-ticks` only matters to types that break blocks.
 
 Every stat except `height` is required: a missing one is reported in the console. An expression that does not evaluate stops the minion loading. Every value may be a plain number or an expression in `%level%`: `"60 - %level%"` makes `speed-ticks` fall by one per level. A non-levelling minion is always evaluated at level 1.
 
@@ -169,7 +169,7 @@ spawn-item:
 Every minion is also an item lookup, `ecominions:<id>`, always at level 1, so shops, crates and other plugins can sell or hand out minions directly.
 
 :::tip
-Recipes support both shaped and shapeless layouts. See [Recipes](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes).
+Recipes support both shaped and shapeless layouts. See [Recipes](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes).
 :::
 
 ### Selling
@@ -182,7 +182,7 @@ sell-prices:
   "itemsadder:ruby": 100.0 # Custom items can be priced too.
 ```
 
-Prices here always win over EcoShop prices and are never scaled. Items with no price here use EcoShop's sell price if `sell-pricing.auto-from-ecoshop` is on in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config). The auto sell upgrade only pays for items that have a price one way or the other.
+Prices here always win over EcoShop prices and are never scaled. Items with no price here use EcoShop's sell price if `sell-pricing.auto-from-ecoshop` is on in [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config). The auto sell upgrade only pays for items that have a price one way or the other.
 
 ### Upgrades
 
@@ -204,7 +204,7 @@ compactor-recipes: # Optional. Compactor recipe IDs this minion can buy, in menu
   - iron_block
 ```
 
-An upgrade not in `allowed-upgrades` does not show in this minion's upgrade menu. Each compactor recipe is bought on its own and needs no entry in `allowed-upgrades`. Owned recipes only run with a `minion_compact` effect, see below and [How to Make a Compactor Recipe](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-compactor-recipe).
+An upgrade not in `allowed-upgrades` does not show in this minion's upgrade menu. Each compactor recipe is bought on its own and needs no entry in `allowed-upgrades`. Owned recipes only run with a `minion_compact` effect, see below and [How to Make a Compactor Recipe](https://ecohub.wiki/wiki/ecominions/how-to-make-a-compactor-recipe).
 
 ### Effects
 
@@ -221,10 +221,10 @@ effects:
 conditions: [] # Optional. Conditions that must pass for the effects to be active.
 ```
 
-They work the same as an upgrade's effects (see [How to Make an Upgrade](https://hub.auxilor.io/wiki/ecominions/how-to-make-an-upgrade#effects)), without `%tier_value%`. They add to upgrade effects on the same stat, so the example's `+1` radius stacks with the radius upgrade.
+They work the same as an upgrade's effects (see [How to Make an Upgrade](https://ecohub.wiki/wiki/ecominions/how-to-make-an-upgrade#effects)), without `%tier_value%`. They add to upgrade effects on the same stat, so the example's `+1` radius stacks with the radius upgrade.
 
 :::tip
-EcoMinions' own triggers, effects, conditions, filters and mutators are listed on the [EcoMinions wiki](https://hub.auxilor.io/wiki/ecominions). Minion triggers fire for the minion, so they go in a minion type's or an upgrade's effects, but any stock effect can run on them, including ones that reward the owner. Stock libreforge effects that change drops, like `multiply_drops` and `autosmelt`, work with `minion_mine_block`, `minion_kill_mob` and `minion_catch_fish`.
+EcoMinions' own triggers, effects, conditions, filters and mutators are listed on the [EcoMinions wiki](https://ecohub.wiki/wiki/ecominions). Minion triggers fire for the minion, so they go in a minion type's or an upgrade's effects, but any stock effect can run on them, including ones that reward the owner. Stock libreforge effects that change drops, like `multiply_drops` and `autosmelt`, work with `minion_mine_block`, `minion_kill_mob` and `minion_catch_fish`.
 :::
 
 :::warning Offline owners
@@ -337,7 +337,7 @@ levelling:
       multiplier: 1
 ```
 
-See [How to Level a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-level-a-minion) for the full block.
+See [How to Level a Minion](https://ecohub.wiki/wiki/ecominions/how-to-level-a-minion) for the full block.
 
 ### Placement
 
@@ -359,7 +359,7 @@ placement:
 | `floor-offset` | every type | The first layer of the work area, relative to the minion: `-1` is the layer one block below it, `0` its own level. Defaults by type (see the table above). |
 | `seed-block` | `miner`, `farmer`, `woodcutter` | What `self-seed` places. Leave blank to seed each target's `plant`, falling back to the target block itself. |
 | `spacing` | `miner`, `farmer`, `woodcutter` | Empty blocks `self-seed` keeps between plants, along each straight direction. `0` packs them side by side. |
-| `lift-regen` | `miner`, `farmer`, `woodcutter` | When a block regenerates, `surface-block` is placed under it first if it is missing, e.g. farmland under wheat. Left out, it is on when a target has a `surface` in its [block definition](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-block), as crops and trees do. |
+| `lift-regen` | `miner`, `farmer`, `woodcutter` | When a block regenerates, `surface-block` is placed under it first if it is missing, e.g. farmland under wheat. Left out, it is on when a target has a `surface` in its [block definition](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-block), as crops and trees do. |
 | `surface-block` | `miner`, `farmer`, `woodcutter` | The block placed under a regenerating block when `lift-regen` is on. |
 
 ### Land protection
@@ -380,11 +380,11 @@ A type with `bypass-antigrief: true` ignores land protection completely, so its 
 limit: 2 # Optional. The most of this minion each player can place.
 ```
 
-Leave `limit` out for no cap. A player with `ecominions.minion-limit.<minion>.<number>` gets that cap instead when it is higher, e.g. `ecominions.minion-limit.coal.4`. What happens at the cap is set by `limits.over-limit` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config#limits).
+Leave `limit` out for no cap. A player with `ecominions.minion-limit.<minion>.<number>` gets that cap instead when it is higher, e.g. `ecominions.minion-limit.coal.4`. What happens at the cap is set by `limits.over-limit` in [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config#limits).
 
 ### Stored XP
 
-Every minion keeps the XP it earns until its owner claims it from the stored XP button in its menu. The button's name and lore are under `gui.main.stored-xp` in your language file, and its item and location under `gui.main.stored-xp` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config). Set `gui.main.show-stored-xp: false` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to hide it. Set `minion.xp.mode: orb` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to drop XP as orbs instead.
+Every minion keeps the XP it earns until its owner claims it from the stored XP button in its menu. The button's name and lore are under `gui.main.stored-xp` in your language file, and its item and location under `gui.main.stored-xp` in [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config). Set `gui.main.show-stored-xp: false` in [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config) to hide it. Set `minion.xp.mode: orb` in [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config) to drop XP as orbs instead.
 
 ## Internal placeholders
 
@@ -413,7 +413,7 @@ These work in holograms, the language file, menu titles and item names, `spawn-i
 | `%type_count%`, `%type_limit%` | The owner's minions of this type, and their cap. |
 | `%player_count%`, `%player_limit%` | The owner's minions in total, and their cap. |
 
-Levelling adds `%xp%`, `%xp_required%`, `%progress%`, `%max_level%`, `%level_numeral%` and `%level_<offset>%`, see [How to Level a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-level-a-minion#internal-placeholders).
+Levelling adds `%xp%`, `%xp_required%`, `%progress%`, `%max_level%`, `%level_numeral%` and `%level_<offset>%`, see [How to Level a Minion](https://ecohub.wiki/wiki/ecominions/how-to-level-a-minion#internal-placeholders).
 
 :::tip Troubleshooting
 - **Minion not loading?** Check the file name is lowercase letters, numbers, and underscores only, and that `type` is one of the eight above.
@@ -425,8 +425,8 @@ Levelling adds `%xp%`, `%xp_required%`, `%progress%`, `%max_level%`, `%level_num
 
 ## Where to go next
 
-- **Types:** [Miner](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-miner), [Farmer](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-farmer), [Woodcutter](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-woodcutter), [Slayer](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-slayer), [Fishing](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-fishing-minion), [Collector](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-collector), [Feeder](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-feeder) and [Breeder](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-breeder).
-- **Blocks:** [Configuring a Block](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-block) for custom blocks and per-block overrides.
-- **Upgrades:** [How to Make an Upgrade](https://hub.auxilor.io/wiki/ecominions/how-to-make-an-upgrade) for the `allowed-upgrades` list.
-- **Levelling:** [How to Level a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-level-a-minion) for the `levelling:` block.
+- **Types:** [Miner](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-miner), [Farmer](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-farmer), [Woodcutter](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-woodcutter), [Slayer](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-slayer), [Fishing](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-fishing-minion), [Collector](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-collector), [Feeder](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-feeder) and [Breeder](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-breeder).
+- **Blocks:** [Configuring a Block](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-block) for custom blocks and per-block overrides.
+- **Upgrades:** [How to Make an Upgrade](https://ecohub.wiki/wiki/ecominions/how-to-make-an-upgrade) for the `allowed-upgrades` list.
+- **Levelling:** [How to Level a Minion](https://ecohub.wiki/wiki/ecominions/how-to-level-a-minion) for the `levelling:` block.
 - **Defaults:** the shipped minions live [here](https://github.com/Auxilor/EcoMinions/tree/master/eco-core/core-plugin/src/main/resources/minions).

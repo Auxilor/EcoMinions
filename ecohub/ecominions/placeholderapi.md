@@ -19,12 +19,12 @@ EcoMinions exposes placeholders you can use anywhere PlaceholderAPI is read, e.g
 | `%ecominions_inactive%` | The amount of a player's minions held back by a limit. Always `0` unless `limits.over-limit` is `inactive` |
 
 :::info
-The placeholders inside a minion's own holograms, menus and spawn item, such as `%level%` and `%used%`, are a separate, non-PlaceholderAPI mechanism. See [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion#internal-placeholders) for those.
+The placeholders inside a minion's own holograms, menus and spawn item, such as `%level%` and `%used%`, are a separate, non-PlaceholderAPI mechanism. See [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion#internal-placeholders) for those.
 :::
 
 <hr/>
 
 ## Where to go next
 
-- **Minion IDs:** minion IDs are file names, see [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
-- **Limits:** set the limit `%ecominions_limit%` shows in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config).
+- **Minion IDs:** minion IDs are file names, see [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
+- **Limits:** set the limit `%ecominions_limit%` shows in [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config).

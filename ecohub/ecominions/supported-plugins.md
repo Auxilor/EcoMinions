@@ -6,7 +6,7 @@ sidebar_position: 9
 EcoMinions works with island and land plugins, so island owners decide who can place, use and pick up minions on their island. It also integrates with a few other plugins. Install the supported plugin alongside EcoMinions and it works straight away. SuperiorSkyblock2 and Lands need a few setup steps for their menus and defaults, see below.
 
 :::tip Don't see your plugin?
-If a plugin isn't listed here, it doesn't necessarily mean it's incompatible, it just means there isn't a direct integration yet. Feel free to **request support** on the [Discord](https://hub.auxilor.io/discord)!
+If a plugin isn't listed here, it doesn't necessarily mean it's incompatible, it just means there isn't a direct integration yet. Feel free to **request support** on the [Discord](https://ecohub.wiki/discord)!
 :::
 
 <hr/>
@@ -49,7 +49,7 @@ Owners can change these defaults in the menus above, except for Lands, see [Land
 - Outside any island, only the minion's owner and players with `ecominions.admin` can use or pick it up.
 - `ecominions.admin` skips every island check and both limits.
 - Picking up someone else's minion does not change its owner. The item keeps the original owner, the minion stays in that owner's `per-player` count, and placing it again keeps that owner.
-- Island privileges are on by default. Set `islands.privileges: false` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config) to turn them off. With no island plugin installed, nothing changes.
+- Island privileges are on by default. Set `islands.privileges: false` in [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config) to turn them off. With no island plugin installed, nothing changes.
 
 ### SuperiorSkyblock2 setup
 
@@ -67,13 +67,13 @@ Lands has no way for a plugin to set per-role defaults. The first time Lands see
 
 `limits.per-island` caps how many minions an island can hold, counting every minion on it whoever placed it. It is off by default, with a cap of 10.
 
-- Give the island owner `ecominions.island-limit.<number>` to raise that island's cap, e.g. `ecominions.island-limit.20`. See [Commands and Permissions](https://hub.auxilor.io/wiki/ecominions/commands-and-permissions).
+- Give the island owner `ecominions.island-limit.<number>` to raise that island's cap, e.g. `ecominions.island-limit.20`. See [Commands and Permissions](https://ecohub.wiki/wiki/ecominions/commands-and-permissions).
 - With both limits on, a minion must fit under both. Turn off `limits.per-player` for an island-only cap.
 - The cap is read from the owner's permissions while they are online. When the owner is offline, the island uses the last cap EcoMinions worked out while they were online, or the default if there is none yet. An offline owner never means no cap.
 
 ### Working while members are online
 
-By default a minion works only while its owner is online. Set `islands.active-while-member-online: true` and a minion on an island works while its owner or any island member is online. See [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config#islands).
+By default a minion works only while its owner is online. Set `islands.active-while-member-online: true` and a minion on an island works while its owner or any island member is online. See [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config#islands).
 
 <hr/>
 
@@ -81,11 +81,11 @@ By default a minion works only while its owner is online. Set `islands.active-wh
 
 | Plugin | Support |
 | --- | --- |
-| EcoShop | Minions use EcoShop sell prices for items with no price of their own, see `sell-pricing` in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config#sell-pricing) |
+| EcoShop | Minions use EcoShop sell prices for items with no price of their own, see `sell-pricing` in [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config#sell-pricing) |
 | EcoItems | Fishing minions use EcoItems `fishing` loot while the owner is online, slayers apply EcoItems `mob` loot, and mining uses EcoItems block drops. EcoItems items also work as item lookups in minion configs. |
-| PlaceholderAPI | Minion counts and limits as placeholders, see [PlaceholderAPI](https://hub.auxilor.io/wiki/ecominions/placeholderapi) |
-| ModelEngine | Custom minion models and animations, see `model` in [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion) |
-| BetterModel | Custom minion models and animations, see `model` in [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion) |
+| PlaceholderAPI | Minion counts and limits as placeholders, see [PlaceholderAPI](https://ecohub.wiki/wiki/ecominions/placeholderapi) |
+| ModelEngine | Custom minion models and animations, see `model` in [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion) |
+| BetterModel | Custom minion models and animations, see `model` in [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion) |
 
 <hr/>
 
@@ -128,6 +128,6 @@ An island id must be unique within its provider and must not contain `|`.
 
 ## Where to go next
 
-- **Config:** the island and limit keys are in [Plugin Config](https://hub.auxilor.io/wiki/ecominions/plugin-config).
-- **Permissions:** `ecominions.island-limit.<number>` and `ecominions.admin` are in [Commands and Permissions](https://hub.auxilor.io/wiki/ecominions/commands-and-permissions).
-- **Placeholders:** see [PlaceholderAPI](https://hub.auxilor.io/wiki/ecominions/placeholderapi).
+- **Config:** the island and limit keys are in [Plugin Config](https://ecohub.wiki/wiki/ecominions/plugin-config).
+- **Permissions:** `ecominions.island-limit.<number>` and `ecominions.admin` are in [Commands and Permissions](https://ecohub.wiki/wiki/ecominions/commands-and-permissions).
+- **Placeholders:** see [PlaceholderAPI](https://ecohub.wiki/wiki/ecominions/placeholderapi).

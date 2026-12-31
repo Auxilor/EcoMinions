@@ -19,7 +19,7 @@ An **upgrade** is something players buy for a placed minion, one **tier** at a t
 
 ## Naming and IDs
 
-The file name without `.yml` is the upgrade ID. This is what a minion's `allowed-upgrades` list and the `minion_has_upgrade` condition reference. `display.icon` uses the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system), and `cost-options` use the [Price Lookup System](https://hub.auxilor.io/wiki/eco/the-price-lookup-system).
+The file name without `.yml` is the upgrade ID. This is what a minion's `allowed-upgrades` list and the `minion_has_upgrade` condition reference. `display.icon` uses the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system), and `cost-options` use the [Price Lookup System](https://ecohub.wiki/wiki/eco/the-price-lookup-system).
 
 :::warning ID rules
 IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). No spaces, capitals, or hyphens, or the upgrade will not load.
@@ -126,7 +126,7 @@ A tier can have its own `effects` block. It replaces the upgrade's `effects` for
 :::
 
 :::tip
-EcoMinions adds its own triggers, effects, conditions and mutators, such as `minion_mine_block`, `minion_speed` and `minion_owner_online`. They are listed with the rest on the [EcoMinions wiki](https://hub.auxilor.io/wiki/ecominions), and only work on minions. Any stock libreforge effect also works with a minion trigger, see [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect).
+EcoMinions adds its own triggers, effects, conditions and mutators, such as `minion_mine_block`, `minion_speed` and `minion_owner_online`. They are listed with the rest on the [EcoMinions wiki](https://ecohub.wiki/wiki/ecominions), and only work on minions. Any stock libreforge effect also works with a minion trigger, see [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect).
 :::
 
 ### Tiers
@@ -181,7 +181,7 @@ These work in the upgrade menus in your language file.
 
 ## Where to go next
 
-- **Minions:** expose the upgrade with `allowed-upgrades` in [Configuring a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
-- **Compacting:** compactor recipes make their own upgrades, see [How to Make a Compactor Recipe](https://hub.auxilor.io/wiki/ecominions/how-to-make-a-compactor-recipe).
-- **Levelling:** lock tiers behind minion levels with [How to Level a Minion](https://hub.auxilor.io/wiki/ecominions/how-to-level-a-minion).
+- **Minions:** expose the upgrade with `allowed-upgrades` in [Configuring a Minion](https://ecohub.wiki/wiki/ecominions/how-to-make-a-minion-configuring-a-minion).
+- **Compacting:** compactor recipes make their own upgrades, see [How to Make a Compactor Recipe](https://ecohub.wiki/wiki/ecominions/how-to-make-a-compactor-recipe).
+- **Levelling:** lock tiers behind minion levels with [How to Level a Minion](https://ecohub.wiki/wiki/ecominions/how-to-level-a-minion).
 - **Defaults:** the shipped upgrades live [here](https://github.com/Auxilor/EcoMinions/tree/master/eco-core/core-plugin/src/main/resources/upgrades).
